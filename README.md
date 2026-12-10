@@ -1,0 +1,53 @@
+# Adaptive Application Agent
+
+A multimodal agent that perceives, learns, and controls software applications through natural language, voice, visual input, and gestures.
+
+## Purpose
+
+The project explores a general-purpose agent capable of understanding a user's requested outcome, discovering the capabilities and current state of software applications, carrying out authorized operations, and checking whether those operations succeeded.
+
+The intended interaction loop is:
+
+`observe → interpret → act → verify → record`
+
+The agent should not depend on a single input modality or a single application. Voice, text, images, camera input, and gestures are possible ways to express intent or provide context. Application control is a separate concern: once an intent has been interpreted, the control system should resolve it using the capabilities available in the current application and state.
+
+## Scope
+
+The initial experimental environment is **Windows**, with **Notepad** as a deliberately small first application.
+
+Notepad is a starting point for validating general mechanisms, not an architectural boundary. The design should allow additional applications, operating systems, and interaction modalities to be introduced without redesigning the core concepts.
+
+The project includes these concerns:
+
+- **Perception:** observe applications, windows, interface elements, content, and relevant state.
+- **Intent interpretation:** transform natural-language or multimodal input into an explicit goal.
+- **Capability discovery and modeling:** identify operations an application can support and the conditions under which they are available.
+- **Action execution:** perform authorized interactions through suitable mechanisms.
+- **Verification:** determine whether an action or operation produced its expected effect.
+- **Learning and records:** retain validated knowledge about capabilities and procedures, with provenance and safeguards.
+
+## Architectural principles
+
+- Keep input modalities independent from application-control mechanisms.
+- Separate general action concepts from application-specific implementations.
+- Distinguish primitive actions, semantic operations, and multi-step procedures.
+- Treat discovered capability, executable knowledge, and authorization as separate facts.
+- Verify outcomes instead of assuming that issuing an input means the task succeeded.
+- Preserve traceability, reversibility where possible, and explicit permission boundaries.
+- Avoid coupling the core to one application or one automation technology.
+
+## First experimental direction
+
+The first implementation work is expected to establish reliable elementary perception and actions in a controlled application. Higher-level operations and procedures can then be composed from those primitives and validated incrementally.
+
+No particular programming language, automation framework, model provider, or internal data representation is mandated by this overview. Those are implementation decisions to be made when the relevant design is established.
+
+## Documentation
+
+- [Working rules](AGENTS.md)
+- [Concepts and terminology](docs/concepts.md)
+
+## Project status
+
+This repository is at the foundational design stage. The concepts described in the documentation are design agreements and working principles; they should not be read as claims that the corresponding functionality has already been implemented.
