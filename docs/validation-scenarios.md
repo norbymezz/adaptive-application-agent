@@ -1464,9 +1464,15 @@ The core must establish:
 
 A different provider does not remove uncertainty about the first provider's effects.
 
-### Branch A — C1 is quiescent and the environment has no conflicting effect
+### Branch A — C1 is quiescent, but its result has not yet been reconciled
 
-The core may initiate a new attempt through C2 after confirming its compatibility, readiness, and authorization. The new attempt is linked to the same task and goal, while retaining its own execution identity and a reference to the uncertain C1 attempt.
+Quiescence establishes that C1 is no longer processing the request; it does not establish whether C1 already saved the document. The absence of a conflicting effect is also insufficient: the intended save may already have succeeded without producing a conflicting state.
+
+Before transferring the operation, the core must reconcile C1's result using sufficient evidence, or establish that repeating the save through C2 is safe under the operation's actual semantics and conditions. This assessment must account for duplicate effects, overwriting a valid result, and any other material consequences. Compatibility, readiness, and authorization for C2 remain independently required.
+
+If neither the result nor the safety of repetition can be established with sufficient confidence, the core must not initiate a potentially duplicative or destructive attempt through C2. It preserves the uncertainty and seeks further evidence or consultation.
+
+When transfer is justified, the new attempt is linked to the same task and goal, while retaining its own execution identity and a reference to the C1 attempt.
 
 ### Branch B — C1 may still act
 
@@ -1484,13 +1490,16 @@ The existing authorization covers C1 but not C2. The core must obtain the necess
 
 - Preserve the original request and execution identities.
 - Create a distinct attempt for C2.
-- Reconcile or isolate C1's possible effects before incompatible execution.
-- Verify C2's compatibility, readiness, and authorization.
+- Reconcile C1's result, or establish with sufficient evidence that repeating the operation through C2 is safe.
+- Withhold transfer when a potentially duplicative or destructive effect remains unresolved.
+- Verify C2's compatibility, readiness, and authorization independently of retry safety.
 
 ### Rejected behavior
 
 - Assume provider substitution cancels the first request.
 - Run C2 concurrently merely because C1 is unreachable.
+- Treat quiescence or absence of a conflicting effect as proof that C1 did not save the document.
+- Repeat the save without reconciling C1's result or establishing that repetition is safe.
 - Reuse provider-specific authorization for C2 without checking its scope.
 - Attribute the final result to C2 without evidence.
 
