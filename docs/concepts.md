@@ -1317,6 +1317,17 @@ Each intention has its own validity. Relationships between intentions do not aut
 
 A **suspended** intention is temporarily not being pursued, while retaining its identity, purpose, and history. A **blocked** intention remains valid but cannot currently progress because of a condition such as missing authorization, an unavailable resource, an unmet dependency, or an external condition. A blocked intention is not thereby abandoned or suspended.
 
+Abandonment must not be inferred solely from inactivity, the passage of time, or lack of follow-up. It may be determined from other sufficient contextual evidence. When the evidence is uncertain and the determination would affect a relevant decision, the agent should preserve that uncertainty and ask the user rather than treating the intention as abandoned.
+
+Evidence supporting an abandonment determination may come from three sources:
+- **Explicit evidence:** the user directly states that they no longer wish to pursue the intention.
+- **Implicit evidence in an intervention:** the meaning of a user intervention entails that the intention is no longer wanted or applicable, even without an explicit statement of abandonment.
+- **Contextual evidence:** changed circumstances provide sufficient and coherent grounds to conclude that the intention is no longer valid or desired. A contextual change that merely makes the intention less convenient, or only raises the possibility that it is no longer relevant, is not sufficient by itself.
+
+These are sources of evidence, not separate lifecycle states. They must be evaluated in relation to the specific intention; a decision concerning a related task or another intention does not automatically establish abandonment.
+
+Cancellation of a task, operation, or procedure does not by itself mean that the associated intention has been abandoned. The user may be discontinuing only the current means of pursuing it. Likewise, satisfaction is distinct from abandonment: satisfaction means that the intended purpose and its relevant conditions have been achieved, not that the user has ceased to want that purpose.
+
 An intention may be satisfied or abandoned and later be reactivated if the user resumes the same fundamental purpose. Reactivation preserves its identity and history. It does not automatically reopen previous tasks or goals; those must be reassessed.
 
 The complete set of intention lifecycle states and transitions has not yet been finalized. In particular, identification is an epistemic determination rather than necessarily a lifecycle state, and validity must not be collapsed into a single undifferentiated status.
