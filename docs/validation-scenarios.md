@@ -680,7 +680,7 @@ Communication is restored and a correlated event or response establishes that th
 
 ### Branch B — Delivery is established not to have occurred
 
-A fresh observation or authoritative response establishes that the correction was not delivered. The core may initiate another attempt under the existing authorization, preserving the identity of the original request and distinguishing the new processing attempt.
+A fresh observation or authoritative response establishes that the correction was not delivered. The core may initiate another attempt only after confirming that the authorization remains valid and covers the retry, preserving the identity of the original request and distinguishing the new processing attempt.
 
 ### Branch C — Delivery remains uncertain
 
