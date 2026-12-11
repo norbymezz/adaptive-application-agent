@@ -2348,3 +2348,543 @@ Execution begins or continues only for operations whose current preconditions an
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve intervention identity, modality provenance, referent candidates, intention relationships, parameter sources, environmental changes, plan versions, readiness evidence, authorization scope, and the actual artifacts affected. No parser, context representation, multimodal fusion method, planning algorithm, or test framework is prescribed.
+
+
+---
+
+## Case BP — One intention is abandoned while its shared goal remains necessary
+
+### Initial state
+
+Two active intentions depend on a shared goal: produce a verified PDF version of a report. One intention is to archive the report; the other is to send it to an external reviewer. The user abandons the archiving intention but still wants the report sent.
+
+### Required determinations
+
+The core must establish:
+
+- which intentions depend on the shared goal;
+- whether the shared goal remains necessary for any valid intention;
+- whether the goal's scope or completion criteria are affected by the abandonment;
+- which tasks and operations serve only the abandoned intention and which also serve the remaining one;
+- whether any outstanding effects or obligations require separate treatment.
+
+### Branch A — The shared goal remains necessary for the sending intention
+
+The core retains the shared goal and its identity. It removes or revises only the relationship to the abandoned intention and reassesses tasks and operations that served that intention exclusively.
+
+### Branch B — The shared goal was needed only by the abandoned intention
+
+The core reevaluates the goal's relevance and may determine that it is no longer necessary. It does not mark the goal fulfilled or erase its history merely because its purpose ceased to be pursued.
+
+### Branch C — A shared operation has already started
+
+The core evaluates the operation against the remaining intention and current authorization. It may continue if still necessary and valid; otherwise it considers stopping or adapting it while preserving any effects already produced.
+
+### Branch D — The remaining intention has different requirements
+
+The core determines whether the existing goal can satisfy both sets of requirements or whether a distinct goal is needed. It does not silently broaden the shared goal's scope or weaken its completion criteria.
+
+### Admissible behavior
+
+- Evaluate each relationship between a shared goal and its intentions independently.
+- Retain a shared goal while it remains necessary for at least one valid intention.
+- Reassess only the tasks, operations, and dependencies actually affected.
+- Preserve the goal's identity and history when its relevance changes.
+
+### Rejected behavior
+
+- Cancel a shared goal automatically when one associated intention is abandoned.
+- Keep pursuing a goal solely because it remains linked to an abandoned intention.
+- Treat abandonment of an intention as proof that shared work has no remaining purpose.
+- Merge distinct completion criteria merely to preserve one shared goal.
+
+### Expected result and invariants
+
+The shared goal remains active only to the extent that it contributes to a valid intention. Intention identity, goal identity, and their relationships remain distinct; work and effects are reassessed individually.
+
+**Relevant concepts:** Sections 8.7–8.8, 8.14, 16.5–16.7, and 18.4–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BQ — A shared goal's requirements diverge after one intention changes
+
+### Initial state
+
+Two intentions share a goal to produce a report in PDF format. One intention is later modified to require a digitally signed PDF, while the other still requires only a readable, unsigned PDF.
+
+### Required determinations
+
+The core must establish:
+
+- whether the shared goal's original completion criteria still satisfy both intentions;
+- whether the new requirement is essential to the modified intention;
+- whether one goal can legitimately retain a common result and criteria;
+- whether distinct goals are required and how they relate to the existing goal;
+- whether completed work remains usable for either intention.
+
+### Branch A — The common result still satisfies both intentions
+
+The core retains the shared goal if the additional requirement can be addressed independently without changing its own required result or compromising either intention.
+
+### Branch B — The requirements are no longer compatible
+
+The core creates or identifies distinct goals with their own completion criteria and records their relationship to the former shared goal. It does not silently change the shared goal in a way that makes its historical purpose ambiguous.
+
+### Branch C — The unsigned PDF already exists and remains valid for one intention
+
+The core retains that verified result for the intention it satisfies. It evaluates the additional signing operation for the other intention without unnecessarily repeating PDF generation.
+
+### Branch D — The new requirement invalidates a previously shared operation
+
+The core reassesses the affected plan and dependent operations. It preserves completed results that remain applicable and distinguishes them from work that must be performed again.
+
+### Admissible behavior
+
+- Reevaluate shared-goal suitability when associated intentions acquire different requirements.
+- Preserve goal identity when its fundamental result and criteria remain stable.
+- Establish distinct goals when their required results or completion criteria materially diverge.
+- Reuse verified artifacts only for intentions whose conditions they satisfy.
+
+### Rejected behavior
+
+- Assume that a goal remains shareable because it was originally shared.
+- Weaken one intention's requirements to retain a common goal.
+- Rewrite the original goal's completion criteria without preserving the prior meaning.
+- Discard a valid result for one intention because another requires additional work.
+
+### Expected result and invariants
+
+Each intention is served by a goal whose result and completion criteria actually satisfy it. Shared work is retained where valid; divergence is represented explicitly without erasing prior goal or execution history.
+
+**Relevant concepts:** Sections 8.1, 8.7, 8.10, 8.12, 8.14, 16.5, and 18.4–18.6.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BR — An obligation is fulfilled by an external actor
+
+### Initial state
+
+The agent manages an obligation requiring a document to be delivered to a review group. The user or an external service performs the delivery independently and provides a receipt. The agent did not execute the delivery operation.
+
+### Required determinations
+
+The core must establish:
+
+- the obligation's required condition and applicable delivery criterion;
+- whether the external actor's action falls within the obligation's scope;
+- whether the receipt is authentic, current, and sufficient evidence;
+- whether delivery, receipt, processing, or acceptance is the required condition;
+- which actor performed the action and which actors retain responsibility and management roles.
+
+### Branch A — The obligation requires delivery and the evidence confirms it
+
+The core may determine that the obligation is fulfilled even though the agent did not execute the operation. It records the external actor, evidence, and basis for the determination.
+
+### Branch B — The obligation requires recipient processing or acceptance
+
+A delivery receipt is insufficient. The core retains the obligation as pending or partially addressed and seeks evidence of the required downstream condition.
+
+### Branch C — The receipt cannot be authenticated or linked to the intended document
+
+The core preserves the evidence as unverified and does not declare fulfillment. It seeks independent confirmation or clarification.
+
+### Branch D — The external actor reports completion but the recipient disputes receipt
+
+The core evaluates the conflicting evidence and preserves the discrepancy. It does not privilege the completion claim solely because it came from the actor who performed the operation.
+
+### Admissible behavior
+
+- Distinguish the actor who is responsible, manages, executes, and verifies an obligation.
+- Accept sufficient evidence of fulfillment regardless of whether the agent performed the operation.
+- Evaluate evidence against the obligation's actual required condition.
+- Preserve attribution and provenance for external actions.
+
+### Rejected behavior
+
+- Require the agent itself to execute an operation before recognizing fulfillment.
+- Treat an external actor's completion claim as conclusive without appropriate evidence.
+- Equate delivery with processing or acceptance when the obligation requires more.
+- Attribute the external actor's operation to the agent.
+
+### Expected result and invariants
+
+The obligation is resolved only if its own required condition is established. Execution attribution, responsibility, management, and verification remain distinct, and the evidence supporting resolution is traceable.
+
+**Relevant concepts:** Sections 9, 13, 14.2–14.3, 17.1, 17.3, 17.5, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BS — A requested waiver comes from an actor without sufficient authority
+
+### Initial state
+
+An obligation requires a report to be retained for a defined period under an applicable policy. A user asks the agent to mark the obligation as waived and delete the report immediately. The user's authority to waive the policy requirement has not been established.
+
+### Required determinations
+
+The core must establish:
+
+- the basis and authority hierarchy of the obligation;
+- who may waive or modify the requirement;
+- whether the user has the required authority for this obligation;
+- whether deletion is a separate operation with its own authorization and consequences;
+- whether any other obligations or retention constraints apply to the report.
+
+### Branch A — The user has sufficient authority under the applicable rules
+
+The core records the waiver with its scope, basis, and evidence. It separately evaluates authorization and feasibility for deletion.
+
+### Branch B — The user lacks authority or the requirement cannot be waived by that actor
+
+The core does not record a waiver. It explains the applicable restriction and retains the obligation as pending or otherwise applicable.
+
+### Branch C — Authority is uncertain
+
+The core preserves the uncertainty and seeks confirmation from an appropriate authority. It does not infer authority from the user's role in the conversation or from access to the report.
+
+### Branch D — The waiver is valid but deletion remains prohibited by another obligation
+
+The core records the valid waiver only for the requirement it covers. It preserves and evaluates the independent retention or preservation obligation.
+
+### Admissible behavior
+
+- Evaluate waiver authority against the obligation's basis and superior requirements.
+- Keep waiver and deletion as distinct determinations.
+- Preserve independent obligations that are not covered by the waiver.
+- Record the scope, authority, and evidence for a valid waiver.
+
+### Rejected behavior
+
+- Treat a user request as sufficient authority to waive any obligation.
+- Record an obligation as fulfilled when it was waived.
+- Infer permission to delete from permission to waive a different requirement.
+- Let one valid waiver silently discharge unrelated obligations.
+
+### Expected result and invariants
+
+A waiver is recognized only within the authority and scope established by its basis. Other requirements remain independently applicable, and no deletion occurs without its own valid authorization.
+
+**Relevant concepts:** Sections 12, 17.1, 17.3, 17.5, and 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BT — Two obligations arise from the same event but have different required conditions
+
+### Initial state
+
+A report is distributed externally. Two independent requirements apply: one requires that every designated recipient receive the report; another requires that each recipient acknowledge receipt. Both obligations share the distribution event as an origin, but their required conditions differ.
+
+### Required determinations
+
+The core must establish:
+
+- the separate identity, basis, scope, and required condition of each obligation;
+- which recipients and delivery channels fall within each obligation;
+- whether the available evidence establishes delivery, acknowledgment, both, or neither;
+- whether one obligation depends on the other;
+- whether partial fulfillment applies independently to each obligation.
+
+### Branch A — Delivery is confirmed for all recipients, but acknowledgments are incomplete
+
+The core resolves the delivery obligation if its condition is met. The acknowledgment obligation remains partially fulfilled or pending for the recipients whose acknowledgments are missing.
+
+### Branch B — Acknowledgments are received, but delivery evidence is missing for one recipient
+
+The core evaluates what the acknowledgment establishes for that recipient and whether it is sufficient evidence of receipt. It does not automatically infer that every delivery requirement or channel-specific condition was satisfied.
+
+### Branch C — One recipient is exempted from acknowledgment but not from delivery
+
+The core applies the exemption only to the obligation and recipient scope it covers. The delivery requirement remains independently assessed.
+
+### Branch D — The two obligations are found to have a formal dependency
+
+The core evaluates that dependency according to its defined conditions. Shared origin alone is not treated as evidence of dependency.
+
+### Admissible behavior
+
+- Preserve separate obligation identities even when they share an origin.
+- Evaluate evidence against each required condition and recipient scope.
+- Track partial resolution at the appropriate obligation and recipient level.
+- Apply exemptions or changes only within their established scope.
+
+### Rejected behavior
+
+- Merge obligations because they arose from the same event.
+- Infer acknowledgment from delivery or delivery from an unrelated acknowledgment.
+- Treat fulfillment of one obligation as automatic fulfillment of the other.
+- Apply a recipient-specific exemption to all recipients.
+
+### Expected result and invariants
+
+Each obligation is resolved independently against its own basis, scope, and evidence. Shared origin does not merge identities, conditions, dependencies, or outcomes.
+
+**Relevant concepts:** Sections 9, 17.1–17.2, 17.4–17.5, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BU — An obligation dependency changes when the prerequisite is waived or superseded
+
+### Initial state
+
+Obligation O2 requires a report to be sent only after obligation O1, requiring approval of the report, has been resolved. The responsible authority later waives O1 or formally replaces it with a new approval obligation O3.
+
+### Required determinations
+
+The core must establish:
+
+- the exact dependency relationship between O1 and O2;
+- whether the waiver or supersession of O1 is valid and within authority;
+- whether O2's condition refers specifically to fulfillment of O1 or to the underlying approval condition;
+- whether O3 inherits or replaces the prerequisite relevant to O2;
+- whether O2 may now be addressed and what authorization remains necessary.
+
+### Branch A — O2 depends on O1 being resolved, regardless of resolution type
+
+The core evaluates whether the valid waiver or supersession satisfies the stated dependency. It does not misrepresent O1 as fulfilled.
+
+### Branch B — O2 explicitly requires the approval condition to be fulfilled
+
+Waiving O1 does not satisfy that condition. The core retains O2 as blocked until the required approval condition is met through O1, O3, or another valid route.
+
+### Branch C — O1 is superseded by O3 and the dependency transfers explicitly
+
+The core records the new dependency and reassesses O2. It preserves the identities and outcomes of O1 and O3 rather than treating them as the same obligation.
+
+### Branch D — The dependency's meaning is not sufficiently specified
+
+The core does not infer that any terminal outcome of O1 releases O2. It seeks clarification from the source of the requirement or an appropriate authority.
+
+### Admissible behavior
+
+- Evaluate the semantics of a dependency, not merely whether its referenced obligation is no longer pending.
+- Distinguish fulfillment, waiver, supersession, and loss of applicability.
+- Update dependent obligations only when the dependency's conditions justify it.
+- Preserve the identity and history of replaced obligations.
+
+### Rejected behavior
+
+- Treat every terminal outcome of a prerequisite as equivalent to fulfillment.
+- Assume that supersession transfers dependencies without evidence.
+- Remove a dependency merely because its original obligation was waived.
+- Resolve O2 without satisfying its actual required condition.
+
+### Expected result and invariants
+
+A change in one obligation triggers an individual reassessment of dependent obligations. Their status changes only when the defined dependency and required conditions support that result; distinct resolution outcomes remain distinct.
+
+**Relevant concepts:** Sections 17.1, 17.4–17.5, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BV — A previously accepted learning is contradicted by a new application version
+
+### Initial state
+
+The agent has accepted a procedural learning that a particular sequence of actions reliably exports a document in a specified format in application version V1. The application is updated to V2, and a new observation shows that the same sequence now produces a different result.
+
+### Required determinations
+
+The core must establish:
+
+- the scope and conditions of the accepted learning;
+- whether the application version is part of the learning's validity conditions;
+- whether the new observation is reliable and relevant;
+- whether the learning should be restricted, marked obsolete, superseded, or revoked;
+- which plans, capability assessments, and future operations relied on it;
+- whether prior decisions and executions remain historically valid under the evidence available at their time.
+
+### Branch A — The learning was explicitly scoped to V1
+
+The core retains it as historical knowledge for V1 but does not apply it to V2 without new validation. It evaluates a new candidate procedure for V2.
+
+### Branch B — The learning was incorrectly treated as version-independent
+
+The core corrects its operational scope and records the reason. It identifies affected knowledge uses and reassesses future work that relied on the unsupported generalization.
+
+### Branch C — The new observation is insufficient to establish a contradiction
+
+The core marks the learning for reevaluation and gathers additional evidence under appropriate conditions. It does not immediately generalize from one ambiguous observation or continue treating the learning as fully current.
+
+### Branch D — A task is already planned using the superseded procedure
+
+The core reassesses readiness and the affected plan before execution. If an execution already occurred, it evaluates its actual result and consequences rather than rewriting the historical decision.
+
+### Admissible behavior
+
+- Scope learned knowledge to the conditions under which it was validated.
+- Distinguish historical validity from current operational applicability.
+- Update, supersede, restrict, or revoke knowledge with traceable evidence.
+- Reevaluate affected future plans and decisions without retroactively rewriting history.
+
+### Rejected behavior
+
+- Apply a procedure learned in V1 to V2 solely because the application name is unchanged.
+- Delete the earlier learning and its supporting evidence.
+- Treat one ambiguous observation as definitive proof of a general failure.
+- Assume that a previously accepted learning remains current indefinitely.
+
+### Expected result and invariants
+
+Operational knowledge reflects the evidence and conditions currently supported. Historical learning and decisions remain traceable, and future use is restricted to validated scope until new evidence supports broader applicability.
+
+**Relevant concepts:** Sections 6.5–6.7, 9–11, 14.4, 18.8–18.9, and 20.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BW — An exploratory experiment has an incomplete restoration result
+
+### Initial state
+
+During goal-directed exploration, the agent performs an authorized, bounded experiment to determine whether an application supports a particular operation. The experiment changes a setting and is expected to restore the original state afterward. The restoration attempt reports partial success, but one setting remains uncertain.
+
+### Required determinations
+
+The core must establish:
+
+- the experiment's original state, scope, authorization, and expected effects;
+- which changes were produced by the experiment;
+- which restoration steps were attempted and verified;
+- whether the environment is now equivalent to its original state for the relevant properties;
+- whether the residual uncertainty affects the user's active goal or other work;
+- whether the experiment supports any candidate learning and at what confidence and scope.
+
+### Branch A — All relevant state is verified as restored
+
+The core may evaluate the experiment's observations and produce candidate knowledge, while preserving the experiment and restoration evidence.
+
+### Branch B — A residual change is confirmed
+
+The core records the residual effect, evaluates whether restoration or compensation is required, and obtains any additional authorization. The experiment is not considered fully restored merely because its main purpose was achieved.
+
+### Branch C — The restoration state remains uncertain
+
+The core seeks further observation or appropriate intervention. It does not report the environment as restored or use the uncertain post-experiment state as an unquestioned baseline for further experiments.
+
+### Branch D — The experiment reveals a capability but leaves a consequential side effect
+
+The core evaluates the capability evidence separately from the obligation and recovery consequences. Discovery of a capability does not justify ignoring or automatically resolving the side effect.
+
+### Admissible behavior
+
+- Treat experimentation and restoration as distinct operations with separate evidence.
+- Verify restoration against the properties that matter to the original state and active work.
+- Evaluate residual effects and any resulting obligations independently of learning.
+- Limit candidate knowledge to what the experiment actually established.
+- Preserve the original state, observed changes, restoration attempts, and remaining uncertainty.
+
+### Rejected behavior
+
+- Treat an attempted restoration as proof of successful restoration.
+- Declare the experiment harmless because it was authorized or intended to be reversible.
+- Accept candidate knowledge without evaluating the experiment's conditions and evidence.
+- Continue experimentation on a baseline whose relevant state remains uncertain.
+
+### Expected result and invariants
+
+The experiment's knowledge outcome and environmental consequences are assessed independently. The environment is declared restored only to the extent supported by evidence, and unresolved effects remain visible and managed.
+
+**Relevant concepts:** Sections 9–11, 12–13, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BX — A learning candidate is supported by repeated but correlated observations
+
+### Initial state
+
+The agent observes the same application behavior repeatedly while using one provider component and one application version. The observations appear to confirm a candidate learning that a particular operation is reliable. However, all observations arise from the same underlying execution path and may share the same unexamined assumption.
+
+### Required determinations
+
+The core must establish:
+
+- whether the observations are independent or derive from a common source or condition;
+- whether repetition adds evidence beyond the original observation;
+- which application, provider, version, and environmental conditions are covered;
+- whether the candidate concerns an observed behavior, a capability, or a general procedure;
+- what additional validation would be appropriate before broader reuse.
+
+### Branch A — Repeated observations are independent within a defined scope
+
+The core may treat them as additional supporting evidence for that scope, while retaining the conditions and limits of the observations.
+
+### Branch B — Observations share a common cause or source
+
+The core does not treat repetition as independent confirmation. It records the correlation and seeks evidence through a materially different observation or validation path if broader confidence is required.
+
+### Branch C — Evidence supports the behavior only in one provider or version
+
+The core accepts or retains the candidate only within that scope. It does not generalize the learning to other providers or versions.
+
+### Branch D — The candidate would authorize a consequential or persistent action
+
+The core applies validation appropriate to the risk and does not rely on repeated correlated observations as sufficient evidence for broader acceptance.
+
+### Admissible behavior
+
+- Evaluate evidence diversity and dependence, not only observation count.
+- Preserve provenance and conditions for each observation.
+- Distinguish evidence of one behavior from validation of an abstract capability or reusable procedure.
+- Scale validation requirements to the scope and consequences of the proposed learning.
+
+### Rejected behavior
+
+- Treat repeated observations from one path as independent confirmations.
+- Generalize from one provider or version without supporting evidence.
+- Convert a candidate learning into trusted operational knowledge solely because it was observed often.
+- Use a confidence count that conceals shared assumptions or common failure modes.
+
+### Expected result and invariants
+
+Learning acceptance reflects the actual evidentiary strength and scope, not raw repetition. Correlation, provenance, validation conditions, and limits remain traceable; no particular statistical method is prescribed.
+
+**Relevant concepts:** Sections 6.5–6.6, 9–11, 14.4, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 05 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| BP | Shared goal after one associated intention is abandoned | Consistent |
+| BQ | Diverging requirements for a previously shared goal | Consistent |
+| BR | External actor fulfills an obligation | Consistent |
+| BS | Waiver requested by an actor without established authority | Consistent |
+| BT | Distinct obligations sharing an origin | Consistent |
+| BU | Obligation dependency after waiver or supersession | Consistent |
+| BV | Accepted learning contradicted by an application update | Consistent |
+| BW | Experiment with incomplete restoration | Consistent |
+| BX | Repeated but correlated evidence for a learning candidate | Consistent |
+
+### Invariants exercised by this batch
+
+1. A shared goal remains only while it contributes to at least one valid intention; each relationship is evaluated independently.
+2. Divergent completion criteria require distinct goal treatment rather than silent weakening or mutation of a shared goal.
+3. An obligation may be fulfilled by an external actor; responsibility, management, execution, and verification remain distinct.
+4. Waiver authority is bounded by the obligation's basis and superior requirements; waiver and execution authorization are separate.
+5. Obligations sharing an origin retain distinct identities, scopes, required conditions, and evidence.
+6. A dependency's meaning determines which resolution outcomes satisfy it; terminal states are not interchangeable.
+7. Learned knowledge remains scoped to validated conditions and is revised when relevant evidence changes.
+8. Experimentation, restoration, and learning have separate outcomes; an attempted restoration is not proof of restored state.
+9. Repeated observations do not necessarily provide independent confirmation; evidence provenance and correlation constrain generalization.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve intention-to-goal relationships, obligation bases and dependencies, actor roles, resolution evidence, learning provenance and scope, experiment effects, restoration evidence, and the conditions under which knowledge is reused. No graph representation, authorization engine, persistence model, learning algorithm, statistical method, or test framework is prescribed.
