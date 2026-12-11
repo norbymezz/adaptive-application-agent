@@ -1060,13 +1060,158 @@ Reintegration requires:
 
 Reintegration may be partial. A component may regain selected capabilities or communication channels without immediately regaining its full participation. Ending isolation does not end a separate suspension, and neither action automatically restores authorization.
 
-## 15. Initial experimental boundary
+## 15. User input, conversational context, and communicative functions
+
+This section describes how user interventions are normalized, interpreted in conversational context, and classified by their communicative function. It is a conceptual model; it does not prescribe a message schema, parser, state machine, or implementation.
+
+### 15.1 Input normalization and completion
+
+Input modalities are processed by the relevant external components. Examples include speech recognition for audio, text extraction for images, and gesture recognition for camera input. These components normalize the communicated content before it is interpreted by the core.
+
+Normalization must not prematurely impose an interpretation of what the user intends. It should preserve relevant ambiguity, uncertainty, and alternative readings when the available evidence does not justify a single interpretation.
+
+External components may process input incrementally. However, the core must not treat an instruction as definitive while the user is still expressing it. The normalized content is passed to the core when the input has reached a completion state. This does not prevent incremental processing by the modality-specific components.
+
+The normalized representation conveys what was communicated and relevant uncertainty in that representation. Interpretation of the user's intention remains a responsibility of the core.
+
+### 15.2 Conversational interventions and continuity
+
+After an input has been received, subsequent user interventions may relate to it in different ways. The model distinguishes:
+- **New input:** introduces a new contribution that is not a continuation or modification of an earlier one.
+- **Continuation:** adds to or continues an earlier contribution.
+- **Correction:** replaces information previously supplied because it was inaccurate.
+- **Rectification:** modifies or withdraws an earlier statement or instruction.
+- **Clarification:** makes the intended meaning of an earlier contribution more precise or resolves an ambiguity.
+
+These relationships must be considered in the context of the preceding interaction. A later intervention is not necessarily an independent instruction. The agent should preserve links between related interventions so that it can reconstruct how the user's expressed intention evolved.
+
+The relationship of an intervention to earlier contributions is distinct from its communicative function. For example, a continuation may be a directive, an informative contribution, or a consultation; a correction may also perform a corrective communicative function. The two dimensions must not be collapsed merely because some of their terms overlap.
+
+### 15.3 Conversational context for task-oriented interaction
+
+The conversation is oriented toward understanding, agreeing on, and carrying out tasks. Conversational context supports instruction interpretation, goal management, and execution; maintaining conversation for its own sake is not a separate system objective.
+
+The relevant context has four related dimensions:
+
+- **Task context:** the current assignment, its goals, completion conditions, constraints, and priorities.
+- **Execution context:** operations performed, current execution state, results, procedures used, and pending work.
+- **Interaction context:** instructions, clarifications, corrections, decisions, and consent or authorization-related exchanges with the user.
+- **Environmental context:** the active application, windows, documents, resources, and other relevant conditions of the environment.
+
+Conversational context and execution context are related but not equivalent. An instruction may remain relevant after the exchange in which it was given has ended. Conversely, information mentioned during a conversation may no longer be relevant to execution.
+
+The core maintains the context needed for continuity and selects the information relevant to each interpretation, planning decision, or operation. It need not process or transmit the entire conversation history at every step. Contextual information should retain its provenance, currency, and relationship to the relevant task or execution.
+
+A conversation may contain several active tasks. The agent must be able to move between them while preserving each task's state, context, and progress. A conversation does not imply that there is only one active task.
+
+Each user intervention should be associated, as applicable, with:
+- one task;
+- multiple tasks;
+- a goal or operation within a task; or
+- the general conversation when it does not concern a particular task.
+
+This association must be retained explicitly and must not be inferred solely from temporal proximity. If an intervention could refer to more than one active task and the available context does not resolve the ambiguity, the agent must ask the user to identify the intended task before acting. It must not arbitrarily select a task or modify task context based on an unsupported inference.
+
+An intervention may explicitly affect more than one active task. In that case, the agent identifies the affected tasks and evaluates the consequences for each. It must not extend the intervention to additional tasks by inference.
+
+The relevance and currency of contextual information depend on its nature, variability, and the consequences of using stale information, not only on elapsed time. When resuming a suspended task, the agent reconstructs its state from the relevant records and checks the currency of conditions that matter before continuing.
+
+### 15.4 Communicative functions
+
+A communicative function describes what an intervention does in the interaction. It is determined by its effective meaning in context, not solely by its grammatical form. A single intervention may perform more than one function at the same time.
+
+The initial function catalog is:
+
+- **Directive functions**
+  - **Order:** indicate that the agent should perform an action.
+  - **Instruct:** establish directions, conditions, or criteria that should guide the agent's work.
+  
+  An instruction may accompany an order. An order expresses the action to be carried out; it does not necessarily prescribe the technical procedure. The agent resolves the procedure using the relevant capabilities, mechanisms, and task conditions. If necessary information is missing and cannot be responsibly determined from context, the agent asks the user.
+
+- **Consultative function**
+  - **Consult:** request information or an explanation from the agent.
+  
+  The object of a consultation is a separate dimension. It may concern the application or environment, task state, execution, the agent's capabilities or knowledge, or external information. Requests for information and requests for explanation are covered by this one function; a separate function for merely asking a question is not required. The grammatical form alone does not determine whether an intervention is consultative. An indirect question may function as a directive when its contextual meaning is to request execution.
+
+- **Informative function**
+  - **Inform:** provide data, describe a situation, or communicate a result.
+  
+  Information may flow from the user to the agent or from the agent to the user. Direction and provenance are attributes of the communication, not separate communicative functions. Observations supplied by external perception components are distinct from conversational interventions made by the user.
+
+- **Propositive function**
+  - **Propose:** present alternatives, recommendations, or possible courses of action for consideration.
+  
+  This function is needed for the agent, which may propose alternatives when several capabilities or procedures are available, when an ambiguity cannot be resolved confidently, or when a provider, application, or procedure is unavailable or has failed. A proposal does not itself select or execute the proposed option.
+  
+  A separate propositive function is not required for user interventions in this catalog. User contributions that may appear to be proposals are interpreted according to their effective function, generally as directives or consultations. For example, “Use the other application” is directive, while “Can we use the other application?” is consultative.
+
+- **Decisive functions**
+  - **Choose:** select an alternative.
+  - **Accept:** agree to a proposal.
+  - **Reject:** decline a proposal.
+  
+  A decisive function may coexist with another function. For example, rejecting an option while instructing the agent to retain the current one performs both a rejection and a directive.
+
+- **Restrictive functions**
+  - **Set conditions:** establish requirements that must be satisfied.
+  - **Set limits:** delimit permitted actions, resources, or scope.
+  - **Express preferences:** identify criteria that should guide selection but are not necessarily mandatory.
+  
+  Conditions, limits, and preferences must remain distinguishable. Preferences do not automatically become mandatory constraints.
+
+- **Confirmatory functions**
+  - **Confirm understanding:** confirm that the agent has understood an intervention.
+  - **Confirm parameters:** confirm values or details relevant to a task or operation.
+  - **Confirm decisions:** confirm a selection or previously reached decision.
+  - **Express explicit consent when an additional confirmation is required:** provide the user's consent in response to a specific confirmation request.
+  
+  Confirmation of understanding, confirmation of parameters, and consent to execution are not interchangeable. An ordinary directive to execute an operation normally expresses the user's consent to that requested operation; the agent should not ask for redundant confirmation. A policy or risk safeguard may nevertheless require an additional confirmation before execution.
+
+- **Corrective functions**
+  - **Correct:** replace information that was inaccurate.
+  - **Rectify:** modify or withdraw an earlier statement or instruction.
+  - **Clarify:** make an ambiguous meaning more precise.
+  - **Complete:** supply missing information.
+  
+  Corrective interventions should retain an explicit relationship to the earlier contribution they affect.
+
+- **Evaluative functions**
+  - **Evaluate:** assess a result, identify an error, or express satisfaction or dissatisfaction.
+  
+  Evaluations may be subjective or based on verifiable criteria. Both may be useful. Subjective evaluations can inform the agent about user preferences and satisfaction, but they do not by themselves establish whether mandatory completion criteria were objectively met.
+
+- **Control functions**
+  - **Interrupt:** temporarily stop an activity without necessarily changing the formal lifecycle state of the task, goal, or operation.
+  - **Suspend:** formally change the state of a task, goal, or operation to suspended, preserving its context and progress.
+  - **Resume:** continue previously interrupted or suspended work, subject to checking relevant conditions.
+  - **Cancel:** abandon an activity or goal within the applicable scope; cancellation of one activity does not automatically cancel its entire task.
+  - **Reprioritize:** change the order in which work is attended to without thereby changing the goals themselves.
+  
+  Interruption and suspension are distinct because their effects on lifecycle state differ. Their treatment must remain consistent with the task, goal, and plan lifecycles defined in Section 8.
+
+The catalog groups functions according to their possible effect on the agent's work. The functions are not mutually exclusive, and their presence does not by itself determine what the agent may do. Their consequences depend on task context, current state, policies, constraints, and authorization.
+
+### 15.5 Consent and authorization
+
+A directive to execute an operation normally expresses the user's consent to that requested operation. The agent should not ask the user to repeat consent when it is already clear from the request.
+
+Consent and the core's authorization decision remain distinct:
+- **User consent** expresses that the user wants the requested operation performed. It is normally conveyed by the directive itself.
+- **Core authorization** determines whether the operation is permitted under applicable policies, restrictions, scope, and conditions.
+
+User consent does not override policies or restrictions. The core must evaluate authorization independently and must not infer permission merely from technical capability.
+
+An additional confirmation may be required as a safeguard for an operation with particular impact or risk. Such a confirmation is not evidence that the original directive lacked consent; it is an additional condition that must be satisfied before execution. If the applicable policy does not require it, the agent should not introduce a redundant confirmation.
+
+A later intervention such as “Do not delete it” is treated as a control intervention, such as interruption or cancellation depending on the execution state, rather than as a separate communicative function for withdrawing consent. The agent must evaluate whether the activity has stopped and what effects may already have occurred; a cancellation request does not itself prove that execution was stopped or that prior effects were reversed.
+
+## 16. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 16. Open design questions
+## 17. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
@@ -1079,6 +1224,7 @@ The following are intentionally not settled by this document:
 - the technical organization of traceability records, their correlation, retention, privacy, and deletion;
 - the learning, experimentation, and validation algorithms;
 - the model providers and multimodal processing pipeline;
+- the representation and lifecycle of normalized user input, conversational context, and communicative functions;
 - the concrete policy language, risk assessment, and authorization workflow;
 - the boundaries and implementation of persistence, event distribution, and background activity;
 - the mechanism for future proactive exploration and autonomous initiation of tasks.
