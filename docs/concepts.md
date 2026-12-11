@@ -365,7 +365,188 @@ The context may change while an operation is underway. Examples include an appli
 The agent should reassess the affected conditions and determine whether to continue, adapt the procedure, suspend execution, or ask the user. Adapting a procedure does not authorize changing the user's goal. The original goal and its completion conditions remain in force unless the user changes them.
 
 
-## 8. Traceability and related records
+## 8. Tasks, goals, and planning
+
+A **task** is a concrete assignment received from the user. A task may contain one or more **goals**. A **goal** describes a desired state or result to be achieved. An **operation** is a semantic unit of work that contributes to achieving a goal, while a **procedure** is a concrete strategy for carrying out an operation.
+
+These concepts must remain distinct. A task is not identical to any one of its goals, and a goal is not identical to the operations or procedures selected to achieve it. The goal and its completion conditions remain the reference for planning and execution, regardless of changes to the plan or procedure.
+
+### 8.1 Goal definition and structure
+
+A goal is described by:
+- **Desired state:** the result or state to be achieved.
+- **Completion criteria:** conditions and evidence by which achievement is determined.
+- **Constraints:** conditions that must be respected.
+- **Priorities:** the relative importance of relevant aspects when trade-offs arise.
+
+A goal may be decomposed into subgoals when its complexity requires it. The relationship between a goal and its subgoals must be retained.
+
+Two distinct relationships are relevant:
+- **Decomposition:** subgoals contribute jointly or alternatively to the achievement of a higher-level goal.
+- **Dependency:** achievement or execution of one subgoal requires another subgoal, condition, resource, or result to be available first.
+
+The relationships among subgoals may be:
+- **Conjunctive:** all required subgoals must be satisfied.
+- **Alternative:** satisfying one of the available alternatives is sufficient.
+- **Optional:** a subgoal may improve the result but is not required for the higher-level goal to be considered achieved.
+
+These relationships describe goal satisfaction and must not be confused with execution ordering or resource constraints.
+
+### 8.2 Planning levels
+
+Planning is conceptually divided into three related levels:
+- **Strategic planning:** determines which goals and subgoals must be achieved and how they relate.
+- **Operational planning:** determines which semantic operations contribute to those goals.
+- **Procedural planning:** determines how each operation may be carried out through concrete procedures, capabilities, and execution mechanisms.
+
+These levels are related but need not be fully resolved in advance. Planning may be progressive: the agent can establish the strategic structure first and develop operational and procedural details as relevant information becomes available.
+
+A plan may be:
+- **Complete:** it specifies all operations, dependencies, and procedures that can reasonably be determined from the available information.
+- **Partial:** it specifies only the stages needed to make progress and defers decisions that depend on unknown or changing information.
+
+A plan may combine both approaches. The agent should avoid both acting without sufficient planning and committing prematurely to details based on uncertain assumptions.
+
+### 8.3 Planning under uncertainty and plan evaluation
+
+Information used in planning should retain its epistemic status:
+- **Known:** supported by sufficient evidence.
+- **Assumed:** provisionally treated as true for planning purposes.
+- **Unknown:** not yet determined.
+- **Pending verification:** supported by a hypothesis or incomplete evidence but not yet confirmed.
+
+An assumption must not silently become a fact. The plan may include verification points to resolve uncertainties before dependent work proceeds.
+
+The agent should manage uncertainty in proportion to its potential impact and risk:
+- Low-impact, low-risk uncertainty may be handled through an explicit provisional assumption.
+- Relevant uncertainty should prompt information gathering or a verification step.
+- Critical uncertainty should suspend the affected decision until sufficient evidence is obtained or human intervention is requested.
+
+When comparing alternative plans, the agent should consider:
+- likelihood of achieving the goal;
+- time and resources required;
+- risks and consequences;
+- reversibility of actions;
+- applicable constraints and authorizations;
+- user preferences and goal priorities.
+
+The agent should not assume that the fastest or least costly plan is necessarily preferable. If no alternative is clearly preferable under the applicable criteria, it may present relevant alternatives to the user.
+
+### 8.4 Adaptive planning and execution
+
+A plan is a reference structure for execution, not an immutable sequence of instructions. Execution should retain a reference to the plan that originated it. Results should be recorded and compared with expected outcomes; deviations should inform reassessment.
+
+The agent should reevaluate the plan when relevant information changes, a capability becomes unavailable, an operation produces an unexpected result, constraints change, or a materially better alternative is discovered.
+
+Replanning should modify the minimum level necessary:
+1. change a procedure while preserving the operation;
+2. change the operations while preserving the goal;
+3. reorganize subgoals while preserving the higher-level goal;
+4. request user input when a change affects the goal's conditions, priorities, or authorization.
+
+Adapting a procedure or plan does not by itself modify the goal. Goals persist during execution but may be revised through a justified decision or an explicit user instruction. Changes to the environment or failure of a procedure do not automatically authorize redefining the desired result.
+
+If a goal or subgoal becomes infeasible, the agent should reevaluate the plan and communicate the limitation. It must not silently discard a goal or change its completion conditions.
+
+Operations may be executed concurrently when their logical dependencies, resource requirements, execution constraints, risks, and authorizations permit it. **Logical dependency** describes a necessary relationship between work items; an **execution constraint** may prevent simultaneous execution even when no logical dependency exists.
+
+### 8.5 Goal states and transitions
+
+Each goal and subgoal has an explicit lifecycle state:
+- **Pending:** work has not yet entered planning or execution.
+- **In planning:** the goal is being analyzed or planned.
+- **In progress:** execution is underway.
+- **Blocked:** progress cannot continue because a required condition, resource, or dependency is unavailable.
+- **Suspended:** execution has been deliberately paused, although resumption may be possible.
+- **Completed:** the goal has reached a terminal evaluation state.
+- **Cancelled:** the goal has been abandoned by an applicable decision.
+- **Failed:** an attempt did not achieve the expected result and is not currently progressing.
+
+Blocked, suspended, and pending are distinct: a blocked goal cannot proceed under current conditions; a suspended goal has been deliberately paused; a pending goal has not yet started.
+
+States have valid transitions rather than being independent labels. A transition should record its cause and relevant evidence. Completed, cancelled, and failed are terminal states for the current lifecycle and must not be reopened automatically.
+
+A later challenge to a completed goal may result in:
+- **Reopening:** continuing the same goal because new evidence questions its previously recorded result.
+- **Revision:** changing its desired state, constraints, priorities, or completion criteria.
+- **A new goal:** creating a separate but related goal without altering the history of the earlier one.
+
+Reopening preserves the earlier completion record and adds the new state transitions and evidence.
+
+### 8.6 Goal completion and evidence
+
+Goal state and completion outcome are related but distinct. Completion outcomes include:
+- **Fulfilled:** all mandatory completion criteria have been verified.
+- **Partially fulfilled:** some criteria have been met, but one or more mandatory criteria remain unmet.
+- **Not fulfilled:** the desired result was not achieved.
+
+A goal may be closed with partial or no fulfillment. Finishing the planned operations does not itself establish that the goal was fulfilled. Fulfillment requires sufficient evidence that the desired state and mandatory criteria were achieved.
+
+Each completion criterion should have an appropriate verification method. Evidence should make it possible to determine:
+- which criterion was evaluated;
+- what result was observed;
+- what evidence supports the result;
+- under which conditions it was obtained;
+- the confidence associated with the conclusion.
+
+Insufficient or contradictory evidence must not be represented as confirmed fulfillment.
+
+Completion criteria may be:
+- **Mandatory:** must be satisfied for the goal to be considered fulfilled.
+- **Desirable:** improve the result but do not necessarily determine whether the goal was achieved.
+
+Criteria must retain their provenance:
+- **Explicit:** stated directly by the user.
+- **Derived:** necessary to satisfy the goal or its constraints.
+- **Inferred:** deduced from context or known preferences.
+- **Proposed:** suggested by the agent to clarify or improve the goal.
+
+The agent must not present inferred or proposed criteria as if the user had explicitly established them. Desirable criteria must not override mandatory criteria unless the applicable conditions are changed.
+
+Criteria may be modified during execution, but each modification must preserve the previous version, its origin and justification, the affected goals and subgoals, and its consequences for planning. The system must retain enough information to distinguish evaluation under the original criteria from evaluation under modified criteria. Criteria must not be changed retrospectively to make an earlier result appear fulfilled.
+
+### 8.7 Conflicts and propagation between goals
+
+When goals conflict, the agent should identify and record the affected goals, constraints, or priorities; determine whether a joint solution exists; and evaluate alternatives according to established priorities. If the conflict cannot be resolved legitimately, it should request user intervention. It must not silently discard a goal or modify its conditions to hide the conflict.
+
+Changes to one goal should propagate to related goals only when their actual relationships or dependencies require reassessment. For example:
+- cancellation of a higher-level goal may require reevaluation of its subgoals;
+- modification of a subgoal may affect the completion criteria of its parent goal;
+- failure of a subgoal may require reevaluation of goals that depend on it;
+- independent goals should retain their state and plan.
+
+Propagation is based on effective relationships and dependencies, not hierarchy alone.
+
+### 8.8 Task lifecycle and outcome
+
+A task has a lifecycle independent of the states of its goals. Its states are:
+- **Received:** the assignment has been registered but its treatment has not yet begun.
+- **In progress:** the task is being interpreted, planned, or executed.
+- **Suspended:** treatment of the task has been deliberately paused.
+- **Closed:** its completion conditions and overall outcome have been evaluated and recorded.
+
+A task may remain in progress while some goals are blocked, failed, or cancelled, provided that work remains to be done.
+
+Task evaluation considers:
+- **General conditions:** requirements applying to the assignment as a whole.
+- **Goal-specific criteria:** results required for individual goals.
+- **Closure conditions:** requirements for considering the task finished, including when some goals remain unfulfilled.
+
+A task may close with full fulfillment, partial fulfillment, or no fulfillment. Its outcome must be determined by evaluating its conditions and the outcomes of its goals, not by simply aggregating goal states.
+
+A closed task may be reopened when new evidence questions its recorded outcome. Reopening preserves the earlier closure and records the reason and subsequent work. A new assignment, even if related to an earlier task, creates a new task rather than modifying the identity of the earlier one.
+
+### 8.9 Interruptions and changes to active tasks
+
+While a task is active, the agent may receive new instructions. It should distinguish:
+- **Interruption:** temporarily pause an activity.
+- **Cancellation:** abandon an activity or goal.
+- **Reprioritization:** change the order in which goals receive attention.
+- **Incorporation:** add a new goal without discarding existing ones.
+
+A new instruction must not automatically erase context or cancel earlier work. The agent should assess dependencies, consequences, and authorizations before reorganizing execution. A suspended activity should retain its context, progress, partial results, and planning information so that it can be resumed when appropriate.
+
+## 9. Traceability and related records
 
 The agent should maintain traceability through related records rather than relying on one undifferentiated log. The conceptual record categories include:
 - **Observation records:** what was observed and under which conditions.
@@ -387,7 +568,7 @@ This conceptual distinction does not decide a storage technology or require a pa
 
 
 
-## 9. Knowledge and learning
+## 10. Knowledge and learning
 
 The agent's knowledge is conceptually divided into categories that serve different purposes:
 
@@ -413,7 +594,7 @@ Knowledge should retain useful provenance and supporting evidence so that decisi
 
 The agent's learning responsibility belongs conceptually to the core. Persistence and retrieval may be delegated to interchangeable supporting services.
 
-## 10. Exploration and experimentation
+## 11. Exploration and experimentation
 
 The agent should be able to discover procedures through exploration and controlled experimentation, not only learn as a side effect of completing user-requested tasks.
 
@@ -424,7 +605,7 @@ Two forms of exploration are distinguished:
 
 Exploration may include observation, hypothesis generation, experiment selection, risk assessment, execution of an authorized experiment, analysis of evidence, and creation of candidate knowledge.
 
-### 8.1 Experimentation boundaries
+### 11.1 Experimentation boundaries
 
 For conceptual purposes, exploration is divided into three broad categories:
 
@@ -445,7 +626,7 @@ Before an automatically permitted modifying experiment, the agent must:
 
 If the agent cannot establish a sufficiently reliable restoration path, it must not treat the experiment as automatically authorized. Evidence of the experiment and its restoration outcome should be retained.
 
-## 11. Policies and authorization
+## 12. Policies and authorization
 
 Exploration and execution are subject to configurable policies. Policies should support different levels of granularity rather than relying on one global rule for every application and operation.
 
@@ -471,7 +652,7 @@ Authorization is a general decision responsibility and should not be scattered a
 
 The concrete policy language, precedence mechanics, authorization workflow, and risk classification remain implementation and design questions.
 
-## 12. Perception, execution, and verification
+## 13. Perception, execution, and verification
 
 Perception and execution are separate responsibilities.
 
@@ -494,13 +675,13 @@ This task-related observation and adaptation is part of the initial functional s
 
 The ability to observe the environment continuously and initiate new tasks autonomously without an active user-requested goal is a future capability. The architecture should not preclude it, but it is not required for the initial system.
 
-## 13. Initial experimental boundary
+## 14. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 14. Open design questions
+## 15. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
