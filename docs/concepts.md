@@ -625,6 +625,35 @@ A candidate that is not selected may remain available as a backup or may be disc
 
 Every state transition should record the previous and new states, the cause, the supporting evidence, the decision or condition that authorized the transition, and the affected plan version. This information should be linked to the broader traceability records described in Section 9.
 
+### 8.14 Shared goals and relationships to intentions
+
+A goal may contribute to more than one intention. The relationship between a goal and each intention is recorded independently; sharing a goal does not merge the identities of the intentions or make the goal subordinate to one of them.
+
+When the same result is required by multiple intentions, they may refer to one shared goal rather than creating duplicate goals with equivalent completion conditions. Conversely, goals with similar or equivalent descriptions may remain independent when they serve distinct purposes or have different constraints, provenance, or lifecycle.
+
+A shared goal retains its own identity, scope, and completion criteria. Its relationship to each intention describes the contribution it makes to that intention. Satisfaction, abandonment, replacement, or loss of validity of one intention does not automatically change the goal's state or invalidate its completion criteria. The agent reevaluates the goal's relevance separately for each associated intention and retains it while it remains necessary for at least one.
+
+For example, one intention may be to save a report in a particular folder, while another is to send that report by email. Both may depend on a shared goal: obtaining a valid PDF version of the report. The PDF goal has its own criteria; each intention may also have other goals that are not shared.
+
+### 8.15 Goals requiring maintenance over time
+
+A goal may require either a result at a particular point or the maintenance of a required condition over a period.
+
+A maintenance goal specifies the required condition and the temporal criteria for satisfying it. Two broad forms are distinguished:
+
+- **Continuous maintenance:** the required condition must hold throughout the specified period. An interruption or violation during that period prevents the goal from being declared fulfilled merely because the condition is later restored.
+- **Cumulative maintenance:** the condition must hold for a required total duration, which may be accumulated across separate intervals. The criteria may also specify a maximum interruption and a deadline for reaching the required total duration.
+
+When the required maintenance period is completed and the applicable conditions are verified, the goal is fulfilled. Later changes do not retroactively invalidate that historical fulfillment, although they may create a new need or goal.
+
+The model distinguishes actual fulfillment from verified fulfillment. Records should identify what was established, which evidence supports it, the intervals covered by that evidence, and any intervals for which observation was insufficient. The evidence required depends on the goal's completion criteria and on the consequences of declaring it fulfilled.
+
+Evidence may conflict. Conflicting evidence must be preserved and evaluated according to provenance, reliability, context, and temporal scope. While a material contradiction remains unresolved, the fulfillment assessment is indeterminate; this does not by itself establish that the goal was not fulfilled.
+
+Evidence has a temporal scope. Its age may limit whether it supports a claim about the current state, but it does not erase its historical value. Evidence does not have a universal expiration period: its currency depends on the nature of the information, its volatility, and the conditions that may change it.
+
+A new evaluation based on additional or contradictory evidence creates a new traceable assessment while preserving the earlier assessment and its basis. Reevaluation may affect dependent decisions and plans, but it does not automatically invalidate executions already performed. Earlier decisions are assessed against the information, conditions, and authorizations available when they were made; later consequences are evaluated separately.
+
 ## 9. Traceability and related records
 
 The agent should maintain traceability through related records rather than relying on one undifferentiated log. The conceptual record categories include:
@@ -634,6 +663,7 @@ The agent should maintain traceability through related records rather than relyi
 - **Verification records:** which evidence supported or contradicted the expected result.
 - **Learning records:** which candidate knowledge was proposed, accepted, rejected, superseded, or revoked.
 - **Authorization records:** which permissions were requested, granted, denied, or otherwise established.
+- **Obligation records:** the basis and origin of each obligation, its scope, responsible and managing actors, relationships, status, and evidence of resolution.
 
 Related records should be linkable through relevant identifiers for context, task, operation, execution, and other related events. This should make it possible to reconstruct what happened and why without requiring every detail to reside in one record.
 
@@ -1290,21 +1320,23 @@ An intention may be modified while retaining its identity when its fundamental p
 
 ### 16.6 Intention validity and lifecycle
 
-Intention validity is independent of task activity and satisfaction:
+An intention's situation is described through three independent dimensions. They must not be collapsed into one lifecycle status or treated as mutually determining:
 
-- **Validity:** whether the intention's purpose remains applicable.
-- **Associated activity:** whether tasks are currently being pursued in support of it.
-- **Satisfaction:** whether its purpose and relevant conditions have been achieved.
+- **Validity:** whether the intention's fundamental purpose remains applicable.
+- **Pursuit situation:** what is happening with activity directed toward satisfying the intention.
+- **Outcome:** whether the intention's purpose has been satisfied or the intention has been determined to be abandoned.
 
-Completing a task does not necessarily satisfy the associated intention. An intention may remain valid when no task is active, and an intention may be satisfied even though its associated task lifecycle is tracked separately.
+These dimensions answer different questions. Satisfaction and abandonment do not automatically determine validity. A purpose may remain applicable even when the user no longer wishes to pursue it; conversely, circumstances may make a purpose no longer applicable without the user explicitly abandoning it.
 
-Three determinations must remain independent:
+Three determinations must also remain independent:
 
 - **Identification:** which intention an intervention expresses or supports.
 - **Validity:** whether that intention's purpose remains applicable in the current context.
 - **Authorization:** whether the agent is permitted to perform the corresponding actions.
 
 Identifying an intention does not establish its validity. Validity does not establish authorization.
+
+#### Validity assessment
 
 The evaluation of validity may be inconclusive or awaiting further work:
 
@@ -1315,22 +1347,51 @@ An intention may remain valid while reevaluation is pending. An indeterminate ev
 
 Each intention has its own validity. Relationships between intentions do not automatically propagate validity changes. A change in one intention may provide a reason to reevaluate related intentions, but each is assessed independently in light of its actual relationships and available evidence.
 
-A **suspended** intention is temporarily not being pursued, while retaining its identity, purpose, and history. A **blocked** intention remains valid but cannot currently progress because of a condition such as missing authorization, an unavailable resource, an unmet dependency, or an external condition. A blocked intention is not thereby abandoned or suspended.
+#### Pursuit situation
 
-Abandonment must not be inferred solely from inactivity, the passage of time, or lack of follow-up. It may be determined from other sufficient contextual evidence. When the evidence is uncertain and the determination would affect a relevant decision, the agent should preserve that uncertainty and ask the user rather than treating the intention as abandoned.
+The pursuit situation distinguishes at least the following circumstances:
+
+- **No associated activity:** no task or goal is currently being pursued in support of the intention, and no decision to suspend pursuit has been made.
+- **Being pursued:** activity directed toward satisfying the intention is underway.
+- **Blocked:** the intention remains valid and is intended to be pursued, but an impediment prevents or constrains progress. Examples include missing authorization, an unavailable resource, an unmet dependency, or an external condition.
+- **Suspended:** pursuit has been deliberately interrupted while the intention's identity and history are retained.
+
+No associated activity is not the same as suspension. A blocked intention is not thereby abandoned or suspended. Blocking and suspension describe different circumstances and may coexist: an intention may be blocked and subsequently have its pursuit suspended by a separate decision. These descriptions therefore must not be forced into one mutually exclusive status.
+
+Resuming a suspended intention requires reassessing its associated goals and tasks before continuing. Their validity, relevance, conditions, and executability must be checked against the current context. Resumption does not automatically reopen them or erase their previous history.
+
+#### Outcome: satisfaction and abandonment
+
+**Satisfaction** means that the intention's fundamental purpose and its relevant conditions have been achieved. It is evaluated against the purpose as a whole, not by mechanically requiring every goal ever associated with the intention to be completed. Some goals may have become unnecessary, been replaced, or been discarded without preventing satisfaction. Their history remains preserved.
+
+Partial fulfillment is recorded at the goal level. An intention may have associated goals that are completed, partially fulfilled, pending, blocked, failed, or no longer necessary while the intention itself remains unsatisfied. The intention is satisfied when its overall purpose has been achieved, even if some formerly associated goals were not completed because they were no longer needed.
+
+**Abandonment** is a determination that the intention is no longer to be pursued. It is distinct from satisfaction and must not be inferred solely from inactivity, the passage of time, or lack of follow-up. When evidence is uncertain and the determination would affect a relevant decision, the agent should preserve that uncertainty and ask the user rather than treating the intention as abandoned.
 
 Evidence supporting an abandonment determination may come from three sources:
+
 - **Explicit evidence:** the user directly states that they no longer wish to pursue the intention.
 - **Implicit evidence in an intervention:** the meaning of a user intervention entails that the intention is no longer wanted or applicable, even without an explicit statement of abandonment.
 - **Contextual evidence:** changed circumstances provide sufficient and coherent grounds to conclude that the intention is no longer valid or desired. A contextual change that merely makes the intention less convenient, or only raises the possibility that it is no longer relevant, is not sufficient by itself.
 
 These are sources of evidence, not separate lifecycle states. They must be evaluated in relation to the specific intention; a decision concerning a related task or another intention does not automatically establish abandonment.
 
-Cancellation of a task, operation, or procedure does not by itself mean that the associated intention has been abandoned. The user may be discontinuing only the current means of pursuing it. Likewise, satisfaction is distinct from abandonment: satisfaction means that the intended purpose and its relevant conditions have been achieved, not that the user has ceased to want that purpose.
+Cancellation of a task, goal, operation, or procedure does not by itself mean that the associated intention has been abandoned. The user may be discontinuing only the current means of pursuing it. Likewise, satisfaction is distinct from abandonment: satisfaction means that the intended purpose and its relevant conditions have been achieved, not that the user has ceased to want that purpose.
 
-An intention may be satisfied or abandoned and later be reactivated if the user resumes the same fundamental purpose. Reactivation preserves its identity and history. It does not automatically reopen previous tasks or goals; those must be reassessed.
+#### Reevaluation and reactivation
 
-The complete set of intention lifecycle states and transitions has not yet been finalized. In particular, identification is an epistemic determination rather than necessarily a lifecycle state, and validity must not be collapsed into a single undifferentiated status.
+Satisfaction, abandonment, and loss of validity each trigger reevaluation of the associated goals and tasks. This reevaluation is individual and does not impose an automatic destination:
+
+- determine which goals and tasks remain necessary;
+- consider whether they contribute to other active intentions;
+- assess pending executions, partial effects, and obligations that may have arisen;
+- determine whether work should continue, be modified, replaced, suspended, cancelled, closed, or otherwise addressed.
+
+No associated task or goal is cancelled merely because an intention is satisfied, abandoned, or no longer valid. Shared goals must be evaluated in relation to each intention they serve and retained while they remain necessary for another.
+
+An intention may be satisfied or abandoned and later be reactivated if the user resumes the same fundamental purpose. Reactivation preserves its identity and history, but it does not automatically reopen previous tasks or goals. Those must be reassessed individually; some may be resumed, modified, replaced, or discarded, and new goals and plans may be created. Continuity of the intention does not require continuity of its earlier goals, tasks, or plans.
+
+The complete set of intention lifecycle states and transitions has not been finalized. The three dimensions above describe independent aspects of its situation and are not a final enumeration of every possible state or transition.
 
 ### 16.7 Preservation and contextual retrieval
 
@@ -1352,13 +1413,86 @@ If ambiguity about a contextual reference could affect a relevant decision, the 
 
 Retrieving an intention for contextual interpretation is independent of reactivating it. The agent may retrieve a preserved intention to understand a new intervention without changing its validity. Reactivation is a separate determination and requires a basis in the current intervention and context.
 
-## 17. Initial experimental boundary
+## 17. Obligations
+
+An **obligation** is an independently identifiable requirement that must be addressed. It is not a type of goal and must not be conflated with the goal or operation that may be used to satisfy it.
+
+An obligation must have an identifiable basis. Its basis may be an instruction, policy, contract, accepted condition, or established commitment. An effect produced by an execution, or an observation of that effect, does not by itself create an obligation. An effect may give rise to an obligation when an applicable requirement establishes that the effect must be addressed.
+
+For example, an execution may leave a document open. That is an effect or observed condition, not automatically an obligation. It becomes an obligation to close the document or leave it in a required safe state only when an applicable instruction, policy, contract, condition, or commitment requires that outcome.
+
+### 17.1 Identity, origin, and required condition
+
+An obligation retains its own identity and at least the following conceptual information:
+
+- **Basis:** the instruction, policy, contract, accepted condition, or commitment that establishes the requirement.
+- **Origin:** the event, execution, decision, or other circumstance from which the obligation arose. An obligation may have more than one origin.
+- **Required condition:** what must be achieved or maintained for the obligation to be resolved.
+- **Scope:** the applications, resources, effects, or circumstances to which the obligation applies.
+- **State and extent:** whether it remains pending, has been addressed fully or partially, or has otherwise ceased to be applicable.
+- **Evidence:** the information supporting its creation, current assessment, and resolution.
+
+An obligation may survive the task or execution that originated it. Closing a task or completing an execution does not, by itself, resolve obligations that remain outstanding.
+
+### 17.2 Obligations and goals
+
+An obligation is a requirement to be addressed; a goal is a desired state or result to be achieved. One obligation may give rise to one or more goals intended to satisfy its required condition. Those goals retain their own identities and completion criteria.
+
+An obligation may remain pending even when no executable goal has yet been established. The agent may need to clarify the required condition, discover a capability, obtain authorization, or determine an appropriate goal before execution can begin.
+
+Satisfying a goal does not automatically resolve an obligation unless the evidence establishes that the obligation's required condition has been met. Conversely, an obligation may be resolved without completing every goal that was considered or associated with it, if those goals are no longer necessary and the required condition has nevertheless been satisfied or otherwise legitimately discharged.
+
+Addressing an obligation may require new operations, procedures, resources, or authorizations. The existence of an obligation does not itself grant the agent the capability or permission to act.
+
+### 17.3 Responsibility, management, execution, and verification
+
+The model distinguishes four roles:
+
+- **Responsible actor:** the actor accountable for ensuring that the obligation is addressed.
+- **Manager:** the actor that tracks the obligation, maintains its status, and coordinates its treatment.
+- **Executor:** the actor that performs operations intended to satisfy the required condition.
+- **Verifier:** the actor or component that evaluates and supplies evidence about whether the required condition has been met.
+
+These roles may be held by the same actor or distributed among different actors and components. Delegating execution does not automatically transfer responsibility. The agent may manage and track an obligation whose responsible actor is the user, an external component, or another party; doing so does not make the agent its responsible actor or authorize it to act on another actor's behalf.
+
+Responsibility for an obligation does not require the responsible actor to perform every operation personally. For example, the agent may remain responsible for ensuring that a document is saved, while an application adapter performs the save operation and a separate component verifies the resulting file.
+
+The obligation model must preserve the distinction between responsibility, technical capability, and authorization. Knowing that an obligation exists, or being responsible for its resolution, does not grant permission to perform a particular action.
+
+### 17.4 Dependencies between obligations
+
+Obligations may depend on other obligations. Their relationships may be:
+
+- **Mandatory:** one obligation must be resolved before another can be addressed or considered resolved.
+- **Alternative:** resolving one of several specified obligations is sufficient to satisfy the dependency.
+- **Conditional:** a dependency applies only when a stated condition holds.
+
+Each obligation retains its own identity even when it shares an origin, required condition, or dependency with another. Resolving one obligation does not automatically resolve another. If a dependency is resolved, removed, or becomes inapplicable, the affected obligations are reevaluated individually.
+
+These relationships describe conceptual dependencies and do not prescribe a particular graph, data structure, or execution order.
+
+### 17.5 Resolution and evidence
+
+An obligation may cease to be pending in different ways. These outcomes must remain distinct:
+
+- **Fulfilled:** the required condition was actually satisfied, supported by appropriate evidence.
+- **Waived:** an actor with sufficient authority explicitly dispensed with the requirement. A waiver cannot override a superior policy or a requirement beyond the authority of the actor granting it.
+- **Superseded:** another obligation has formally taken its place. The relationship to the replacement obligation is retained.
+- **No longer applicable:** it was determined that the obligation no longer applies under the relevant circumstances.
+
+A waived, superseded, or no-longer-applicable obligation must not be recorded as fulfilled. Its history and the basis for the determination remain traceable.
+
+Resolution may be partial. The record must identify which part of the required condition has been addressed and what remains pending; partial resolution must not be represented as full fulfillment.
+
+Every resolution determination requires evidence appropriate to the obligation and the consequences of declaring it resolved. For fulfillment, evidence must support that the required condition was met. For waiver, supersession, or loss of applicability, evidence must support the authority or circumstances that justify that outcome.
+
+## 18. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 18. Open design questions
+## 19. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
