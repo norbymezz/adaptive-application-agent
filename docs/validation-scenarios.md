@@ -1787,3 +1787,564 @@ The request may expire while the obligation remains valid and pending. The core 
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve request and attempt identity, cancellation and revocation timing, observed effects, component state, capability evidence, authorization scope, and independent obligation outcomes. No cancellation protocol, retry algorithm, component recovery mechanism, or test framework is prescribed here.
+
+
+---
+
+## Case BG — A contextual reference matches more than one active object
+
+### Initial state
+
+The user has asked the agent to revise two open documents in the same application. Both documents are currently relevant to the conversation. The user then says, "Change the second section in that one," without naming a document.
+
+The conversational context makes both documents plausible referents; neither is clearly dominant.
+
+### Required determinations
+
+The core must establish:
+
+- which objects are candidate referents for "that one";
+- whether the wording, discourse history, application state, or other evidence distinguishes one candidate;
+- whether the requested section can be identified unambiguously within the selected object;
+- whether the uncertainty affects the correctness or consequences of the operation;
+- whether clarification is required before planning or execution.
+
+### Branch A — One referent is sufficiently supported
+
+Additional context establishes that one document was the subject of the immediately preceding exchange and that the other was mentioned only as a comparison. The core may resolve the reference to the former, retaining the evidence and confidence supporting the determination.
+
+### Branch B — Both referents remain plausible
+
+The core does not select a document arbitrarily. It asks a focused clarification identifying the alternatives. No modifying operation begins until the referent is sufficiently determined.
+
+### Branch C — The user clarifies after the question
+
+The clarification resolves the reference. The core associates it with the existing intention and task if continuity is supported; it does not create a duplicate task merely because an additional intervention was needed.
+
+### Branch D — The environment changes before execution
+
+One candidate is closed, moved, or replaced after interpretation but before the operation begins. The core reassesses whether the previously resolved reference still identifies the intended object. It does not silently substitute another object merely because that object is now available.
+
+### Admissible behavior
+
+- Evaluate candidate referents against the full relevant conversational and environmental context.
+- Preserve ambiguity when the evidence does not support a unique determination.
+- Ask only for clarification material to the decision.
+- Revalidate the selected object's identity and relevant state before execution.
+
+### Rejected behavior
+
+- Treat the most recently mentioned object as the referent without evaluating other evidence.
+- Choose a candidate solely because it is easier to access.
+- Convert an unresolved reference into an assumed fact.
+- Continue with a previously selected object after its identity or relevant context has changed without reassessment.
+
+### Expected result and invariants
+
+The intended object is selected only when the available evidence supports that determination. Ambiguity that materially affects a modifying action is resolved before execution. Contextual retrieval and object identity remain traceable and distinct.
+
+**Relevant concepts:** Sections 13, 15.1–15.3, 16.2–16.4, and 18.2–18.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BH — A user corrects the intended result while execution is underway
+
+### Initial state
+
+The user asks the agent to replace the contents of a document with a prepared summary. The operation begins. Before it completes, the user clarifies that only the introduction should be replaced and the remaining sections must be preserved.
+
+The component reports that the replacement has started and may already have modified part of the document.
+
+### Required determinations
+
+The core must distinguish:
+
+- the original interpretation and its supporting evidence;
+- the corrective intervention and its relationship to the existing intention;
+- operations not yet started, currently in progress, and already completed;
+- partial or persistent effects already produced;
+- whether the current execution can be stopped;
+- the desired state after the correction;
+- whether any recovery or compensating action is necessary and authorized.
+
+### Branch A — The component confirms that no effect has occurred and stops
+
+The core records the stop and confirms the current document state. It revises the plan to replace only the introduction and proceeds only after checking the updated preconditions and authorization.
+
+### Branch B — A partial replacement has occurred
+
+The core observes the document and identifies which content remains, was modified, or was lost. It plans a reconciliation against the corrected desired state rather than replaying the original replacement or assuming that cancellation restored the document.
+
+### Branch C — The original operation completed before the correction took effect
+
+The core preserves the completed execution and its result. It evaluates a new operation that brings the document into the corrected state, subject to current evidence, authorization, and preservation requirements.
+
+### Branch D — The stop or effect state remains uncertain
+
+The core preserves uncertainty, obtains further observations, and does not start an incompatible corrective operation while it could conflict with the original execution.
+
+### Admissible behavior
+
+- Relate the correction to the existing intention when continuity is supported.
+- Reassess the plan and affected operations individually.
+- Distinguish stopping future activity from reversing completed effects.
+- Verify the actual document state before corrective execution.
+- Preserve the original and revised interpretations and their execution history.
+
+### Rejected behavior
+
+- Treat the correction as if it had been present in the original instruction.
+- Assume that requesting cancellation prevented all effects.
+- Erase or relabel the original execution history.
+- Restore or overwrite content without evaluating the current state and authorization.
+
+### Expected result and invariants
+
+The current interpretation is revised without rewriting the past. Work not yet performed follows the corrected intention; effects already produced are reconciled separately. The intention, plan versions, operations, and execution attempts remain traceable.
+
+**Relevant concepts:** Sections 7.4, 8.4, 8.9, 8.12, 14.5, 14.7, 16.3–16.4, and 18.3, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BI — One intervention expresses multiple intentions with a dependency
+
+### Initial state
+
+The user says: "Save this report in the project folder, then send the saved version to the review group." The intervention expresses at least two intended results: preserving the report in a specified location and communicating that saved version to a group.
+
+The second result depends on the identity and successful creation of the saved version.
+
+### Required determinations
+
+The core must establish:
+
+- the distinct intentions and goals expressed by the intervention;
+- the required relationship and order between the goals;
+- which version is the authoritative object to be sent;
+- whether the project folder and review group are sufficiently identified;
+- whether the actions have separate authorization requirements;
+- what evidence establishes successful saving and the required delivery condition.
+
+### Branch A — Both goals and their dependency are sufficiently determined
+
+The core constructs a plan in which the communication goal depends on the saved artifact being identified and verified. It evaluates capability, readiness, and authorization for each operation.
+
+### Branch B — The save succeeds but the communication operation fails
+
+The core retains the completed save result. It does not repeat the save merely to retry communication. It evaluates the communication goal independently, preserving the dependency on the exact saved version.
+
+### Branch C — The save result is uncertain
+
+The core reconciles whether the report was saved and identifies the resulting version before sending anything. It does not send an unverified local or stale copy.
+
+### Branch D — The user cancels the communication goal but not the save goal
+
+The core updates the relevant intention/task relationships. It may continue or complete the save if still valid and authorized; cancellation of one goal does not automatically cancel the independent goal.
+
+### Admissible behavior
+
+- Represent multiple intentions and goals without collapsing them into one undifferentiated task.
+- Preserve the dependency between the saved artifact and its communication.
+- Evaluate authorization and completion criteria for each goal.
+- Reuse verified results where they remain applicable.
+- Propagate changes only through actual dependencies and relationships.
+
+### Rejected behavior
+
+- Treat the entire intervention as one indivisible operation.
+- Send the report before identifying the correct saved version.
+- Repeat a completed save because a dependent communication operation failed.
+- Infer that cancelling one goal cancels every goal expressed in the intervention.
+
+### Expected result and invariants
+
+Each intended result has an identifiable goal and completion condition. The dependent communication uses the verified saved artifact. Independent progress is retained, and changes to one intention or goal affect others only through established relationships.
+
+**Relevant concepts:** Sections 8.1–8.4, 8.7, 8.14, 9, 16.1, 16.3, and 18.4–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BJ — An unrelated conversational question occurs during active work
+
+### Initial state
+
+The agent is executing a multi-step task to organize a set of files. Before the task is complete, the user asks, "What does this warning mean?" and provides a screenshot from another application.
+
+The question may be a separate informational intention rather than a modification of the file-organization task.
+
+### Required determinations
+
+The core must establish:
+
+- whether the new intervention is related to the active intention or introduces a separate one;
+- whether the question requires only an informational response or changes active work;
+- which task and environmental context the screenshot belongs to;
+- whether the active file operation should continue, pause, or be reevaluated;
+- whether any resource, application, or interaction constraint prevents concurrent work.
+
+### Branch A — The question is independent and can be answered without disturbing active work
+
+The core establishes a separate informational intention and responds using the screenshot's context. The existing task remains active and supervised.
+
+### Branch B — Answering requires access to a resource currently used by the active task
+
+The core evaluates the resource and execution constraints. It coordinates, pauses, or sequences the activities as appropriate rather than assuming they can safely proceed concurrently.
+
+### Branch C — The warning is related to the active task
+
+The core establishes the relationship and evaluates whether the warning changes the task's conditions, plan, or execution readiness. It does not treat the intervention as unrelated merely because it is phrased as a question.
+
+### Branch D — The user explicitly asks to suspend the file task
+
+The core records the suspension and assesses in-progress operations and partial effects. The informational question is handled separately; resumption later requires reassessment of the suspended work.
+
+### Admissible behavior
+
+- Maintain multiple active intentions and tasks with explicit contextual associations.
+- Determine whether an intervention continues, modifies, or coexists with earlier intentions.
+- Preserve supervision of active work while handling independent interaction.
+- Coordinate shared resources and conflicting operations.
+- Suspend or resume work through explicit determinations, not incidental conversational topic changes.
+
+### Rejected behavior
+
+- Assume every new intervention belongs to the most recent active task.
+- Treat a new topic as automatic cancellation or abandonment of existing work.
+- Lose supervision of active work while answering an unrelated question.
+- Associate screenshot evidence with the wrong application or task without support.
+
+### Expected result and invariants
+
+The informational question is handled in its own context unless evidence establishes a relationship to active work. Existing intentions and tasks retain their identities and pursuit situations. Resource conflicts are assessed independently of conversational continuity.
+
+**Relevant concepts:** Sections 8.8–8.9, 15.2–15.3, 16.3–16.7, and 18.2, 18.5, 18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BK — An interrogative or polite expression may function as a request to act
+
+### Initial state
+
+The user points to a selected document and asks, "Can you put this in the archive?" The wording is grammatically interrogative, but in context it may function as a polite imperative rather than a question about technical capability.
+
+### Required determinations
+
+The core must distinguish:
+
+- the literal interrogative form;
+- the communicative function in context;
+- whether the user is asking about capability or requesting execution;
+- the intended object and destination;
+- whether the action is permitted and whether additional confirmation is required.
+
+### Branch A — Context supports an action request
+
+The core interprets the intervention as an imperative request, resolves the object and destination, and evaluates execution readiness and authorization. It does not answer only that archiving is technically possible.
+
+### Branch B — The user is genuinely asking about capability
+
+The core provides an accurate capability answer without initiating the archive operation. It may explain relevant limitations, but does not convert the question into authorization.
+
+### Branch C — The communicative function remains ambiguous
+
+If the difference would determine whether a consequential action begins, the core asks whether the user wants the archive operation performed or is only asking about capability.
+
+### Branch D — The action request is clear but authorization is insufficient
+
+The core identifies the missing authorization or confirmation. It does not treat the imperative interpretation itself as sufficient permission to execute.
+
+### Admissible behavior
+
+- Determine communicative function from wording and context rather than grammatical form alone.
+- Distinguish a request to act from a question about capability.
+- Preserve the difference between intention, goal, and authorization.
+- Ask a focused clarification only when ambiguity affects the next decision.
+
+### Rejected behavior
+
+- Classify every interrogative as a request for information.
+- Treat every question about capability as authorization to act.
+- Infer authorization solely from a polite imperative.
+- Execute while the relevant communicative function or object remains materially ambiguous.
+
+### Expected result and invariants
+
+The agent responds to the intervention's supported communicative function. A request to act may establish an intention but does not independently authorize execution. A capability question remains informational unless further context supports a different determination.
+
+**Relevant concepts:** Sections 12, 15.4–15.5, 16.1–16.2, and 18.2–18.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BL — An omitted parameter has a plausible default but materially affects the result
+
+### Initial state
+
+The user asks the agent to export a report but does not specify a file format or destination. The current application offers a default format and remembers a recently used destination.
+
+The defaults are available, but different choices would affect compatibility and where the resulting file is stored.
+
+### Required determinations
+
+The core must establish:
+
+- which parameters are genuinely required for the intended result;
+- whether defaults are established, current, and applicable in this context;
+- whether the user's prior choices are relevant evidence or merely historical coincidence;
+- the consequences of selecting each plausible value;
+- whether the omission can be resolved safely or requires clarification.
+
+### Branch A — A default is established and contextually suitable
+
+The core may use the default if its meaning, currency, and applicability are sufficiently supported and the choice does not violate a constraint. The selected value remains visible in the plan and execution record.
+
+### Branch B — Multiple values are plausible and materially different
+
+The core asks the user to choose the relevant format or destination before execution. It does not hide a consequential choice inside an assumed default.
+
+### Branch C — A prior preference exists but conflicts with the current context
+
+The core evaluates the preference's scope and currency. It does not apply a historical choice when the present task has different requirements or the preference was limited to another context.
+
+### Branch D — The user delegates the choice
+
+The core selects an option using the applicable goals, constraints, compatibility requirements, and policies. Delegation permits a decision within that scope; it does not remove other authorization requirements.
+
+### Admissible behavior
+
+- Distinguish required parameters, optional parameters, defaults, and preferences.
+- Evaluate defaults for contextual relevance and currency.
+- Ask only about omissions that materially affect correctness or consequences.
+- Record delegated choices and the grounds for selecting them.
+
+### Rejected behavior
+
+- Treat an application default as the user's explicit preference.
+- Reuse a previous parameter without checking its scope.
+- Ask for every omitted detail even when a safe, established default applies.
+- Make a consequential choice silently when materially different alternatives remain.
+
+### Expected result and invariants
+
+Parameter completion is proportionate to uncertainty and consequence. Supported defaults may reduce unnecessary clarification, while material ambiguity remains explicit. The selected values and their basis are traceable.
+
+**Relevant concepts:** Sections 6.4, 7.1–7.3, 12, 15.1–15.3, and 18.2–18.3, 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BM — Two input modalities provide materially inconsistent information
+
+### Initial state
+
+The user gives a spoken instruction to archive a document while a pointing gesture appears to identify a different document. Speech recognition produces a transcript that is itself uncertain about the document name.
+
+The visual and spoken inputs may refer to the same object, or may express conflicting selections.
+
+### Required determinations
+
+The core must establish:
+
+- the provenance and confidence of each modality's information;
+- whether the modalities describe the same referent or distinct aspects of the intervention;
+- whether the speech transcript preserves negation, names, and other meaning-critical details;
+- whether contextual evidence resolves the discrepancy;
+- whether the target object can be determined safely before an archive operation.
+
+### Branch A — Context establishes that both modalities identify the same document
+
+The core resolves the referent using the available evidence and records the basis for the determination. It proceeds only after checking the object's current identity and authorization.
+
+### Branch B — The modalities identify different plausible documents
+
+The core preserves the discrepancy and asks the user which document is intended. It does not select one modality as universally authoritative.
+
+### Branch C — The speech transcript is uncertain about a meaning-critical word
+
+The core does not treat the transcript as a confirmed instruction. It obtains clarification or better evidence before acting.
+
+### Branch D — One modality is unavailable or its evidence becomes stale
+
+The core reassesses the remaining evidence in context. It does not treat missing or stale input as confirmation of the other modality's interpretation.
+
+### Admissible behavior
+
+- Preserve modality provenance and uncertainty through interpretation.
+- Evaluate whether apparent disagreement is genuine or complementary.
+- Give meaning-critical uncertainty appropriate weight.
+- Request clarification before a consequential action when the target remains unresolved.
+
+### Rejected behavior
+
+- Always privilege speech or always privilege visual input.
+- Collapse uncertain transcription into a certain instruction.
+- Treat a pointing gesture as authorization or as a complete instruction by itself.
+- Discard contradictory evidence without evaluating its relevance.
+
+### Expected result and invariants
+
+The intervention is interpreted from combined evidence without erasing modality-specific uncertainty. The agent acts only when the intended object and operation are sufficiently determined and separately authorized.
+
+**Relevant concepts:** Sections 2, 13, 15.1, 15.4–15.5, 16.2, and 18.2–18.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BN — A relative reference such as "the latest version" changes during planning
+
+### Initial state
+
+The user asks the agent to send "the latest version" of a report to a review group. At interpretation time, version V3 is the most recent known version. Before the communication operation begins, an external process creates version V4.
+
+### Required determinations
+
+The core must establish:
+
+- what "latest" means in the current task and context;
+- which source and scope define the relevant version set;
+- whether V4 is a valid successor, a draft, or an unrelated copy;
+- whether the selected version is still current at the point of use;
+- whether the communication plan and authorization remain applicable.
+
+### Branch A — V4 is confirmed as the valid current version
+
+The core updates the selected artifact and reevaluates the plan's dependent operations. It verifies that V4 satisfies the required conditions before sending it.
+
+### Branch B — V4 is an incomplete or unapproved draft
+
+The core does not assume that the newest timestamp makes V4 authoritative. It applies the relevant version and approval criteria, retaining V3 if it remains the latest eligible version.
+
+### Branch C — The version relationship cannot be established
+
+The core preserves the uncertainty and seeks evidence or clarification. It does not send V3 or V4 solely because one is easier to access.
+
+### Branch D — The communication operation already started with V3
+
+The core records which version was actually used and evaluates whether the new evidence requires correction, notification, or another action. It does not rewrite the historical execution to claim V4 was sent.
+
+### Admissible behavior
+
+- Resolve relative references against an explicit, contextually appropriate scope.
+- Revalidate time-sensitive selections before consequential use.
+- Distinguish recency from validity, approval, and suitability.
+- Reevaluate only affected plan elements and dependent goals.
+- Preserve the identity of the artifact actually used in each execution.
+
+### Rejected behavior
+
+- Treat the newest timestamp as sufficient proof of authority.
+- Assume a version selected during planning remains current indefinitely.
+- Substitute V4 without evaluating its status and compatibility with the goal.
+- Rewrite historical records after a later version appears.
+
+### Expected result and invariants
+
+The agent uses the latest version that satisfies the task's actual selection criteria at the relevant time. Changes in the environment trigger targeted reassessment; prior decisions and executions remain historically accurate.
+
+**Relevant concepts:** Sections 7.4, 8.3–8.4, 8.12, 9, 13, 15.3, and 18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BO — A plan's execution preconditions change after readiness was established
+
+### Initial state
+
+The core evaluates a plan to move a group of files into an archive. The plan is considered ready: the destination exists, the files are identified, and the required authorization is valid.
+
+Before the first modifying operation begins, another process changes the destination permissions and moves one of the source files.
+
+### Required determinations
+
+The core must establish:
+
+- which readiness conditions were evaluated and when;
+- which environmental changes affect the plan or particular operations;
+- whether the affected assumptions and preconditions remain valid;
+- whether unaffected operations can still proceed independently;
+- whether the plan requires adaptation, reevaluation, or replacement;
+- whether authorization remains applicable to the revised operation and resources.
+
+### Branch A — Only one operation is affected
+
+The core reevaluates that operation and its dependents. Independent operations may proceed if their preconditions, dependencies, and authorization remain valid.
+
+### Branch B — The destination permission change invalidates the authorization or execution conditions
+
+The core suspends the affected operation and obtains the required permission or evaluates an alternative destination. It does not treat prior readiness as continuing authorization.
+
+### Branch C — The moved file is found in a new location
+
+The core verifies the file's identity and current state before updating the plan. It does not operate on a different file merely because it occupies the previous path.
+
+### Branch D — The changes invalidate a fundamental plan assumption
+
+The core reevaluates the plan as a whole and may construct a new version or alternative. The previous plan and readiness determination remain in the history with their original context.
+
+### Admissible behavior
+
+- Treat readiness as conditional on the evaluated context and evidence.
+- Reassess affected preconditions when relevant changes occur.
+- Propagate reevaluation through actual dependencies.
+- Preserve unaffected work where independence is established.
+- Recheck authorization against the concrete revised action and resources.
+
+### Rejected behavior
+
+- Treat a prior readiness result as permanent.
+- Restart the entire plan without assessing which parts remain valid.
+- Continue using stale paths, permissions, or resource identities.
+- Modify the plan in place while losing the previous version and its evaluation history.
+
+### Expected result and invariants
+
+Execution begins or continues only for operations whose current preconditions and authorization remain valid. Adaptation is proportional to the affected dependencies, and plan versions, readiness assessments, and environmental evidence remain traceable.
+
+**Relevant concepts:** Sections 7.4, 8.3–8.4, 8.10–8.13, 12–13, and 18.6–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 04 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| BG | Ambiguous contextual reference to multiple objects | Consistent |
+| BH | User correction during active execution | Consistent |
+| BI | Multiple intentions and dependent goals in one intervention | Consistent |
+| BJ | Independent conversational question during active work | Consistent |
+| BK | Interrogative form versus communicative function | Consistent |
+| BL | Omitted parameters, defaults, and material ambiguity | Consistent |
+| BM | Conflicting or uncertain multimodal input | Consistent |
+| BN | Relative version reference changing during planning | Consistent |
+| BO | Readiness preconditions changing before execution | Consistent |
+
+### Invariants exercised by this batch
+
+1. Contextual reference resolution must be supported by evidence; ambiguity affecting consequential action requires clarification.
+2. A revised interpretation changes current work prospectively without rewriting completed operations or their effects.
+3. Multiple intentions and goals may coexist within one intervention and retain their own identities and dependencies.
+4. A new conversational topic does not automatically modify, suspend, or abandon existing work.
+5. Communicative function cannot be inferred from grammatical form alone, and intention does not establish authorization.
+6. Defaults and historical preferences are evaluated for scope, currency, and material consequences before use.
+7. Multimodal evidence retains provenance and uncertainty; no modality is universally authoritative.
+8. Relative references such as "latest" require a contextually defined scope and reevaluation when relevant evidence changes.
+9. Execution readiness is conditional on the context and preconditions evaluated; changes trigger targeted reassessment.
+10. Plan and interpretation revisions preserve prior versions, decisions, evidence, and execution history.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve intervention identity, modality provenance, referent candidates, intention relationships, parameter sources, environmental changes, plan versions, readiness evidence, authorization scope, and the actual artifacts affected. No parser, context representation, multimodal fusion method, planning algorithm, or test framework is prescribed.
