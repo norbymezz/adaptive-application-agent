@@ -754,7 +754,337 @@ This task-related observation and adaptation is part of the initial functional s
 
 The ability to observe the environment continuously and initiate new tasks autonomously without an active user-requested goal is a future capability. The architecture should not preclude it, but it is not required for the initial system.
 
-## 14. Initial experimental boundary
+## 14. Contracts and interaction with external components
+
+The core and external components interact through general contracts. These contracts define the meaning and responsibilities of exchanges without prescribing a protocol, serialization format, transport, process boundary, or implementation technology.
+
+The conceptual model covers requests and responses, event notifications, and capability declarations. These interaction forms are complementary: a component may respond to a request, notify the core of a relevant change, and declare the capabilities it offers.
+
+### 14.1 Forms of interaction
+
+Three forms of interaction are distinguished:
+
+- **Request and response:** the core requests an observation, capability information, or execution. The component returns a result and the available supporting evidence.
+- **Event notification:** a component communicates a relevant environmental or operational change without a specific request being made at that moment.
+- **Capability declaration:** a component describes the functions it can provide, their scope, conditions, and limitations.
+
+These forms do not determine the transport or timing model. In particular, event notification may be spontaneous or based on a subscription established by the core.
+
+### 14.2 Requests and responses
+
+Requests are classified by their purpose:
+
+1. **Observation:** obtain information about an application, resource, or environment.
+2. **Capability inquiry:** obtain information about functions that may be provided and the conditions for using them.
+3. **Execution:** request an authorized action or operation.
+4. **Verification:** obtain evidence about the effects of an execution.
+
+A request has common information and class-specific content. Its common information may include:
+
+- identity of the request;
+- origin;
+- destination, when applicable;
+- relevant context;
+- links to the task, goal, operation, plan, or execution;
+- applicable conditions;
+- correlation information for matching responses and subsequent communications to the request.
+
+The required information depends on the request class and context. The class-specific content describes what is requested, its parameters, and any particular conditions.
+
+A response distinguishes:
+
+- the identity or reference of the request;
+- the result;
+- the resolution status;
+- supporting evidence, when applicable;
+- limitations, missing information, or uncertainty that affected the result;
+- relevant execution context.
+
+The response resolution status may be **completed**, **partial**, **rejected**, **failed**, or **pending**. This status describes the response to the request; it must not be confused with the lifecycle state of the requested operation. A component may successfully respond that an execution failed. A completed response therefore does not, by itself, establish that the requested operation succeeded.
+
+### 14.3 Event notifications
+
+An event notification should identify:
+
+- the event;
+- its origin;
+- its type;
+- the affected object, such as an application, window, document, or resource;
+- relevant context;
+- the time at which the event was observed;
+- the change and its relevant details;
+- supporting evidence, when available.
+
+The notification should distinguish the observed fact from any interpretation of its meaning or consequences. Communicating a change does not automatically determine its relevance to a task, goal, or plan; that assessment remains the core's responsibility.
+
+Events may be:
+
+- **Spontaneous:** communicated by a component without a preceding request or subscription for that specific event.
+- **Subscription-based:** communicated when they match interests or criteria established by the core.
+
+The observation time must be distinguished from the time the notification is received. Event identity should allow repeated notifications to be recognized. Reception order does not necessarily represent the order in which events occurred. Delayed or potentially obsolete events must be evaluated before they are used to alter a decision or plan.
+
+### 14.4 Capability declarations and validation
+
+A capability declaration identifies:
+
+- the component making the declaration;
+- the capabilities it offers;
+- their scope, including relevant applications, environments, and resources;
+- their conditions, including preconditions, dependencies, and parameters;
+- their behavior as observational, actuating, or hybrid;
+- their effects and risks;
+- their limitations;
+- their stated availability.
+
+A declaration records what a component claims it can provide. It does not, by itself, prove that the capability has been validated, is currently available, or is authorized for a particular use.
+
+Declarations may be registered, expanded, modified, or withdrawn. Temporary changes in availability should be communicated separately when they do not change the underlying declaration. Each declaration has its own identity. A significant modification creates a new version linked to the previous one; withdrawal preserves the historical declaration and its evidence. The core determines which declaration version applies at a given time.
+
+Validation may use inspection, observation, controlled experimentation, or historical evidence whose relevance and currency have been assessed. Validation applies to a concrete implementation under the conditions examined. It does not automatically transfer to another provider of the same abstract capability.
+
+Validation outcomes are:
+
+- **Confirmed:** the examined implementation satisfies the requirements evaluated.
+- **Partially confirmed:** some requirements are supported, while others remain unconfirmed or are not satisfied.
+- **Not confirmed:** available evidence is insufficient to establish that the requirements are met.
+- **Refuted:** evidence contradicts one or more requirements.
+- **Obsolete:** a previous validation is no longer current or applicable.
+
+These outcomes are distinct from current availability and authorization. Validation should be reconsidered when the implementation or its version changes significantly, relevant environmental conditions change, the contract requirements change, contradictory evidence appears, or the validation loses currency because of its time-dependent nature. Earlier validation results and their evidence remain part of the history.
+
+### 14.5 Request lifecycle, delivery, and coordination
+
+A request has a lifecycle independent of the operation it may ask a component to perform. Its states are:
+
+1. **Received.**
+2. **Accepted.**
+3. **In progress.**
+4. **Completed.**
+5. **Rejected.**
+6. **Failed.**
+7. **Cancelled.**
+8. **Expired.**
+
+The ordinary transitions are:
+
+- Received → Accepted or Rejected.
+- Accepted → In progress or Cancelled.
+- In progress → Completed, Failed, or Cancelled.
+- Any non-terminal state → Expired when an applicable deadline is reached.
+
+Terminal states do not automatically return to earlier states. Each transition should record its cause, time, and relevant evidence. Partial results may be communicated before a terminal state is reached.
+
+Cancellation must distinguish:
+
+- **Cancellation requested:** the core has asked the component to stop processing.
+- **Cancellation confirmed:** the component has reported that processing has stopped.
+- **Cancellation ineffective:** the component could not stop processing, or processing had already finished.
+
+Until cancellation is confirmed, the core must not assume that execution has stopped. It should continue to assess observations and possible effects. Cancellation does not imply that effects already produced have been reversed.
+
+Repeated delivery of the same request must not automatically cause repeated execution. The request retains its identity throughout its lifecycle, while each processing attempt has a separate identity. Before retrying an operation that may have persistent effects, the core should establish whether an earlier attempt produced effects. An uncertain response does not prove that execution did not occur.
+
+Progress updates are distinct from lifecycle transitions and partial results:
+
+- **State change:** a transition in the request lifecycle.
+- **Progress update:** information about advancement without a lifecycle transition.
+- **Partial result:** an intermediate result that can be evaluated or used.
+- **Final result:** the resolution of the request.
+
+These communications retain the request identity so that their sequence can be reconstructed. A reported percentage does not guarantee remaining time or eventual success.
+
+Delivery and processing must also be distinguished:
+
+- **Not delivered:** there is no evidence that the recipient received the request.
+- **Delivery confirmed:** the recipient confirms receipt.
+- **Processing confirmed:** the recipient reports that processing has begun.
+- **Delivery uncertain:** it cannot be determined whether the request arrived.
+
+Delivery confirmation does not imply acceptance or processing. For critical requests, the core should require evidence of receipt before treating the component as having knowledge of the request. Re-sending must account for request identity and the possibility of duplicate effects.
+
+When communication is interrupted, lost events that could affect a decision may justify requesting a fresh observation. Uncertain communication does not imply that an operation did not execute. Once communication is restored, the core should reconcile its known state with current information from the component. The appropriate strategy depends on the interaction and the consequences; it is not a universal retry rule.
+
+Independent requests may be processed concurrently when their dependencies, resource requirements, execution constraints, risks, and authorizations permit it. Requests whose effects are incompatible must not be executed simultaneously. Components should declare relevant concurrency and resource constraints. The core coordinates requests in light of dependencies and priorities; components must not silently reorder work in a way that violates a required dependency. This agreement does not prescribe a technical parallel-execution mechanism.
+
+### 14.6 Technical acceptance and authorization
+
+Technical acceptance and authorization are separate decisions.
+
+A receiving component may determine whether it understands the request and its parameters, has the required capability, can satisfy the technical preconditions, and is subject to local constraints that prevent processing. It may reject a technically invalid or infeasible request.
+
+These checks do not give the component authority to decide that an action is permitted. Authorization remains the responsibility of the core under the applicable policies. A component may enforce additional restrictions, but it must not expand the permissions granted by the core.
+
+An execution request must refer to an identifiable authorization whose scope can be checked by the receiving component. The authorization describes, as applicable:
+
+- the actions or operations permitted;
+- the resources within scope;
+- the applicable conditions and limits;
+- its period of validity;
+- the restrictions that remain in force.
+
+The component must check that the authorization covers the concrete action before executing it. If relevant conditions change, the authorization must be reevaluated before the component continues. Technical capability, successful request acceptance, component trust, and prior authorization do not independently establish permission for an action outside the authorization's scope.
+
+### 14.7 Errors, effects, and recovery responsibilities
+
+Error and exceptional-condition reports distinguish at least:
+
+1. **Request error:** the request is invalid, incomplete, or incompatible.
+2. **Capability error:** the required capability does not exist or is unavailable.
+3. **Execution error:** the action could not be performed as intended.
+4. **Verification error:** the expected result could not be established.
+5. **Condition conflict:** restrictions, dependencies, or authorization conditions are incompatible.
+6. **Communication error:** communication between components could not be established or maintained.
+
+An error report should identify the affected stage, describe the detected condition, and indicate whether recovery appears technically possible or intervention by the core or a human is required.
+
+An error does not establish that no effects occurred. Where possible, the report must state whether execution began, whether it produced confirmed or partial effects, which effects were verified, which remain uncertain, and whether recovery or restoration was attempted and with what result. The core must not assume that a failed operation left the environment unchanged.
+
+Responsibility is divided as follows:
+
+- The component reports and characterizes the problem, the execution state, and technically available recovery possibilities.
+- The core evaluates the consequences for tasks, goals, and plans.
+- The core decides whether to retry, adapt the procedure, restore a state, suspend work, or request human intervention.
+- The component performs only recovery actions covered by its current authorization.
+
+A component's technical ability to recover does not grant it independent authority to choose a recovery action or exceed the authorization it received.
+
+### 14.8 Contract identity, versioning, and compatibility
+
+Contracts have identity and version. Components declare which contract versions they support. A change that is incompatible with a previous contract creates a new version and does not retroactively alter the meaning of earlier versions. The core checks compatibility before relying on an exchange.
+
+Compatibility is semantic as well as version-based:
+
+- Required fields and requirements must be understood and satisfied.
+- Unknown optional fields may be ignored only when doing so does not change the meaning or required behavior of the request.
+- An unrecognized optional extension that materially affects the requested behavior prevents the request from being treated as fully compatible.
+- Extensions should be identifiable so that they cannot be interpreted ambiguously.
+- The component reports which parts it processed, ignored, or could not understand.
+
+A component must not silently treat a partially understood request as though it fully understood it. The response should expose limitations that affect the result.
+
+### 14.9 Component identity, trust, and lifecycle
+
+The model distinguishes:
+
+- **Declared identity:** the identity a component claims.
+- **Verified identity:** an identity whose authenticity has been checked.
+- **Integrity:** evidence that the component and its contracts have not been improperly altered.
+- **Trust level:** the core's assessment of the component based on its origin, validation, history, and context.
+
+Trust is not capability or authorization. A trusted component does not thereby gain permission to perform an action, and a declared identity does not prove authenticity.
+
+The component lifecycle includes:
+
+1. **Discovery:** the core becomes aware of the component.
+2. **Registration:** the core records its identity, capability declarations, contracts, and supported versions.
+3. **Evaluation:** identity, integrity, compatibility, and trust are assessed as appropriate.
+4. **Enablement:** the component is admitted to the exchanges for which it is suitable.
+5. **Update:** changes to capabilities, contracts, or conditions are recorded.
+6. **Suspension:** participation is temporarily interrupted.
+7. **Retirement:** the component is no longer considered for new requests.
+
+Registration does not automatically enable a component. Suspension and retirement do not erase historical records or evidence of earlier executions.
+
+The administrative lifecycle is distinct from operational condition. Operational condition is described as:
+
+- **Operational:** the component responds and can handle admitted requests.
+- **Degraded:** it functions with partial capability or limitations.
+- **Unavailable:** there is evidence that it cannot handle requests.
+- **Unknown:** there is insufficient current evidence to determine its condition.
+
+These component-level states do not replace the availability assessment of each individual capability. A degraded component may still provide some capabilities but not others.
+
+Every observation of operational condition retains its observation time and provenance. Its useful currency depends on the component, the variability of its environment, and the risk of the contemplated operation. When evidence is no longer sufficiently current, the condition becomes unknown; it does not automatically become unavailable. The core may request a fresh check before an operation whose safety or outcome depends on current condition. Notifications of change may update the known condition, subject to evaluation of their currency and reliability.
+
+Suspension, isolation, and retirement are distinct:
+
+- **Suspension:** temporary interruption for operational, administrative, or coordination reasons.
+- **Isolation:** restriction of communication or interaction because of a security or integrity concern.
+- **Retirement:** end of the component's participation in the system.
+
+Suspension and isolation may coexist. Lifting one does not automatically lift the other.
+
+### 14.10 Changes during execution and reassignment
+
+When a component's condition changes while requests or executions are in progress, the change should be communicated to the core when known. The core identifies potentially affected requests and executions and evaluates each individually. A change of condition does not automatically make them fail.
+
+If execution remains viable, it may continue. If it is compromised, the core may suspend or cancel it, or evaluate another component. Before transferring work, the core must investigate whether the original component already produced effects. The original goal is not abandoned merely because one component becomes unavailable.
+
+Reassignment is not an automatic repetition of the request. The core must:
+
+- determine whether the replacement offers a compatible and validated implementation of the required capability;
+- transmit the context needed to continue, including partial results, evidence, and the known state of the earlier execution;
+- verify authorization for the replacement component and the concrete action;
+- preserve the identity of the original request while recording the replacement component and each distinct attempt;
+- avoid starting an action that could duplicate material effects when the previous execution state cannot be established with sufficient confidence.
+
+If uncertainty about the earlier execution cannot be resolved, the core must not treat reassignment as permission to repeat potentially consequential effects.
+
+### 14.11 Context exchanged between components
+
+The core transmits only the information needed by a component to process the particular request. Each datum should retain its provenance and, where relevant, whether it is known, inferred, or assumed.
+
+The receiving component must distinguish contextual information from instructions. Information supplied to explain a situation does not become an instruction merely because it appears in a request. Privacy and access restrictions apply to internal exchanges as well as external communication.
+
+A component that needs additional information should identify what is missing and why it is necessary. Receiving information does not grant permission to retain or reuse it outside the purpose and scope of the request.
+
+Contextual data should be associated with the time at which it was observed or established. Changes should make it possible to identify which value or version is current. If components provide contradictory information, the core evaluates provenance, currency, and reliability before resolving the discrepancy. A receiving component should report information that is insufficient, contradictory, or potentially obsolete. Context updates do not retroactively alter the information used in earlier decisions; traceability preserves what was available at the time.
+
+### 14.12 Communication security and incident response
+
+Security and integrity requirements apply to requests, responses, event notifications, and capability declarations. They include:
+
+- authenticity of the origin and destination;
+- protection against unauthorized modification or impersonation;
+- confidentiality of transmitted information;
+- detection of repeated or manipulated messages;
+- recording of incidents and their consequences for requests and executions in progress.
+
+A component that detects an incident should notify the core and provide available evidence. The core evaluates the scope and identifies communications, components, capabilities, and executions that may be affected. It may restrict or suspend the affected interaction in proportion to the evidence and risk.
+
+Requests and authorizations whose authenticity or integrity is doubtful must not be treated as valid until checked. Resumption requires verification that the relevant security conditions have been restored. Incidents and response measures should be recorded while preserving available evidence. Detection of an incident does not, by itself, prove that the entire system is compromised.
+
+Isolation should be selective where possible. The core should be able to restrict a component, particular capabilities, resources, or communication channels without necessarily stopping the rest of the system. Requests and executions in progress are evaluated individually to determine whether they may continue, must be suspended, or should be cancelled. Restoring communication does not automatically restore previous permissions.
+
+The core may order isolation based on evidence or risk assessment. A component may request its own isolation when it detects a condition that could compromise its integrity or security. In the face of an immediate threat, it may apply local containment within its existing authority, without expanding its own permissions. Every isolation measure must be reported to the core with its cause, scope, time, and effects on ongoing work. The core retains responsibility for evaluating the situation and deciding the conditions for reintegration.
+
+Reintegration requires:
+
+1. identifying and assessing the cause of isolation;
+2. establishing that the originating condition has been corrected or sufficiently contained;
+3. rechecking identity, integrity, and contract compatibility where relevant;
+4. reassessing affected capabilities and their availability;
+5. reconciling requests and executions left pending or uncertain;
+6. explicitly reassessing and restoring the necessary authorizations.
+
+Reintegration may be partial. A component may regain selected capabilities or communication channels without immediately regaining its full participation. Ending isolation does not end a separate suspension, and neither action automatically restores authorization.
+
+## 15. Initial experimental boundary
+
+Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
+
+They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
+
+## 16. Open design questions
+
+The following are intentionally not settled by this document:
+- the programming language and runtime;
+- the UI automation and input mechanisms;
+- the perception and application-discovery technologies;
+- the technical form, protocol, and transport of contracts between the core and external components;
+- the representation and persistence of actions, capabilities, knowledge, and procedures;
+- the discovery, characterization, compatibility assessment, and contextual resolution of capabilities;
+- the concrete representation of capability contracts, dependencies, parameters, and provider implementations;
+- the technical organization of traceability records, their correlation, retention, privacy, and deletion;
+- the learning, experimentation, and validation algorithms;
+- the model providers and multimodal processing pipeline;
+- the concrete policy language, risk assessment, and authorization workflow;
+- the boundaries and implementation of persistence, event distribution, and background activity;
+- the mechanism for future proactive exploration and autonomous initiation of tasks.
+
+These questions require explicit design decisions before implementation. This document should be updated when those decisions are made.
+
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
