@@ -1123,10 +1123,10 @@ A communicative function describes what an intervention does in the interaction.
 The initial function catalog is:
 
 - **Directive functions**
-  - **Order:** indicate that the agent should perform an action.
+  - **Imperative:** indicate that the agent should perform an action.
   - **Instruct:** establish directions, conditions, or criteria that should guide the agent's work.
   
-  An instruction may accompany an order. An order expresses the action to be carried out; it does not necessarily prescribe the technical procedure. The agent resolves the procedure using the relevant capabilities, mechanisms, and task conditions. If necessary information is missing and cannot be responsibly determined from context, the agent asks the user.
+  An instruction may accompany an imperative. An imperative expresses the action to be carried out; it does not necessarily prescribe the technical procedure. The agent resolves the procedure using the relevant capabilities, mechanisms, and task conditions. If necessary information is missing and cannot be responsibly determined from context, the agent asks the user.
 
 - **Consultative function**
   - **Consult:** request information or an explanation from the agent.
@@ -1205,13 +1205,149 @@ An additional confirmation may be required as a safeguard for an operation with 
 
 A later intervention such as “Do not delete it” is treated as a control intervention, such as interruption or cancellation depending on the execution state, rather than as a separate communicative function for withdrawing consent. The agent must evaluate whether the activity has stopped and what effects may already have occurred; a cancellation request does not itself prove that execution was stopped or that prior effects were reversed.
 
-## 16. Initial experimental boundary
+## 16. Intent interpretation
+
+This section defines the conceptual relationship between communicative functions, user intentions, and goals. It records agreed behavior without prescribing a parser, data model, state machine, or implementation.
+
+### 16.1 Communicative function, intention, and goal
+
+The interpretation of a user intervention distinguishes three levels:
+
+- **Communicative function:** what the intervention does within the interaction.
+- **Intention:** what the user wants to achieve through the intervention.
+- **Goal:** the concrete state or result that must be reached to satisfy an intention.
+
+These levels are related but are not in one-to-one correspondence. A single intervention may express multiple intentions; an intention may require multiple goals; and a goal may require multiple operations. A communicative function does not, by itself, determine the intention or goal.
+
+The directive function is named **Imperative** to avoid ambiguity in the term “order.” It indicates that the agent should perform an action and remains distinct from the instructive function.
+
+### 16.2 Origin and determination of an intention
+
+Two independent dimensions characterize an interpreted intention:
+
+- **Origin:** explicit or inferred.
+- **Determination:** determined, ambiguous, or indeterminate.
+
+An inferred intention may be sufficiently determined to guide further work. Conversely, an explicitly expressed intention may remain ambiguous. The agent must not act when uncertainty affects a relevant decision and cannot be resolved responsibly from the available context.
+
+Identification of an intention does not by itself establish that it is currently valid or that the agent is authorized to act on it.
+
+### 16.3 Multiple intentions and their relationships to interventions
+
+A single intervention may express more than one intention. An intention may also develop across several user interventions.
+
+A later intervention may continue, complete parameters for, clarify, correct, modify, replace, or abandon an earlier intention. It must not be assumed to refer only to the most recently mentioned intention. An intervention may relate to several earlier intentions, and each relationship must be evaluated separately.
+
+The relationship between an intervention and an intention is explicit and granular. One intervention may have multiple links to intentions, each with its own relationship and supporting evidence. For example, the same intervention may modify one intention, introduce another, and leave a third unchanged.
+
+An intention may be associated with multiple tasks, and a task may contribute to multiple intentions. Intention identity is therefore independent of task identity. An intention may exist before a concrete task is established, may remain valid when no task is active, and may continue through a different task after an earlier task is closed.
+
+### 16.4 Evaluating continuity
+
+Continuity is a general judgment that may apply to interventions, intentions, goals, tasks, and plans. Its criteria must respect the identity and continuity conditions of the particular element being evaluated. Continuity evaluation is distinct from deciding what action to take next.
+
+Contextual factors such as time, environment, application, execution state, antecedents, and dependencies may modify the evaluation. They do not determine identity by themselves.
+
+Continuity is multidimensional rather than a single binary value. Initial dimensions include:
+
+- **Semantic continuity:** continuity of meaning or purpose.
+- **Contextual continuity:** continuity or relationship between relevant circumstances and antecedents.
+- **Functional continuity:** continuity of the role an element performs within a task or process.
+
+These dimensions are extensible and need not all apply to every element or situation. Each applicable dimension is evaluated independently. Its degree of continuity and the confidence in that evaluation are also kept separate: confidence describes the strength of the evidence, not the degree of continuity itself. No automatic overall score is required.
+
+The evaluation of continuity must be distinguished from the determination of the relationship between elements. Evaluation records dimensions, degrees, confidence, and evidence; determination uses that information to decide whether the relationship is continuation, clarification, correction, modification, replacement, or another relevant relation. A determination may remain provisional or indeterminate, and may require a user clarification when uncertainty affects a relevant decision.
+
+New evidence may lead to a revised interpretation. A revision updates the current interpretation without erasing earlier evaluations or determinations; the history and reasons for revision remain traceable. Reassessment propagates only through actual relationships and dependencies, not automatically through a hierarchy. Each affected element is evaluated individually.
+
+If an interpretation is revised while work is in progress, the agent evaluates work not yet started, work in progress, completed operations, and persistent effects separately. A revised interpretation does not discard results or reverse completed actions automatically. Any restoration remains subject to the applicable policies and authorization.
+
+The model distinguishes four concerns:
+
+- **Criteria:** what is being evaluated.
+- **Methods:** how the evaluation is performed.
+- **Experience:** what evidence is accumulated.
+- **Calibration:** how evaluation quality is improved.
+
+Experience may improve evaluation through observations, user corrections and confirmations, patterns of successes and errors, and validated learning candidates. Such learning does not automatically change fundamental criteria, eliminate uncertainty, or replace reasoning. Evaluation methods may evolve without making the conceptual model depend on a particular algorithm.
+
+### 16.5 Relationships between intentions
+
+The initial model distinguishes four relationships between intentions:
+
+- **Continuity:** the intention retains its identity and fundamental purpose across interventions.
+- **Modification:** the intention retains its identity and fundamental purpose, while attributes, conditions, or scope change.
+- **Replacement:** a new intention with its own identity takes the place of an earlier intention because its fundamental purpose has changed substantially.
+- **Coexistence or incorporation:** a new intention is introduced without modifying or replacing the existing intentions.
+
+These are types of relationships, not degrees of continuity. They may coexist within one intervention and must be classified for each relevant pair of intentions rather than as one label for the entire intervention.
+
+An intervention may, for example, modify one intention, incorporate another, and leave other intentions unchanged. It may also establish a relationship between existing intentions, such as incorporating a result from one into another. A new intention must not automatically be treated as subordinate to an existing one.
+
+When an intention is replaced, the earlier intention retains its identity and history but is no longer current. Its relationship to the replacement is recorded explicitly. Associated goals, tasks, and results are reassessed; they are not discarded automatically.
+
+An intention may be modified while retaining its identity when its fundamental purpose remains. If that purpose changes substantially, the relationship is replacement rather than modification. This judgment is made in context; not every change in scope or conditions constitutes a new intention.
+
+### 16.6 Intention validity and lifecycle
+
+Intention validity is independent of task activity and satisfaction:
+
+- **Validity:** whether the intention's purpose remains applicable.
+- **Associated activity:** whether tasks are currently being pursued in support of it.
+- **Satisfaction:** whether its purpose and relevant conditions have been achieved.
+
+Completing a task does not necessarily satisfy the associated intention. An intention may remain valid when no task is active, and an intention may be satisfied even though its associated task lifecycle is tracked separately.
+
+Three determinations must remain independent:
+
+- **Identification:** which intention an intervention expresses or supports.
+- **Validity:** whether that intention's purpose remains applicable in the current context.
+- **Authorization:** whether the agent is permitted to perform the corresponding actions.
+
+Identifying an intention does not establish its validity. Validity does not establish authorization.
+
+The evaluation of validity may be inconclusive or awaiting further work:
+
+- **Indeterminate:** available evidence is insufficient to determine whether the intention remains valid. This describes the result of an evaluation.
+- **Pending reevaluation:** a concrete reason to reassess validity has arisen, but that assessment has not yet been completed. This describes the evaluation process.
+
+An intention may remain valid while reevaluation is pending. An indeterminate evaluation or lack of evidence does not, by itself, invalidate, abandon, suspend, or replace the intention. Validity changes only when there is a sufficient basis for that determination.
+
+Each intention has its own validity. Relationships between intentions do not automatically propagate validity changes. A change in one intention may provide a reason to reevaluate related intentions, but each is assessed independently in light of its actual relationships and available evidence.
+
+A **suspended** intention is temporarily not being pursued, while retaining its identity, purpose, and history. A **blocked** intention remains valid but cannot currently progress because of a condition such as missing authorization, an unavailable resource, an unmet dependency, or an external condition. A blocked intention is not thereby abandoned or suspended.
+
+An intention may be satisfied or abandoned and later be reactivated if the user resumes the same fundamental purpose. Reactivation preserves its identity and history. It does not automatically reopen previous tasks or goals; those must be reassessed.
+
+The complete set of intention lifecycle states and transitions has not yet been finalized. In particular, identification is an epistemic determination rather than necessarily a lifecycle state, and validity must not be collapsed into a single undifferentiated status.
+
+### 16.7 Preservation and contextual retrieval
+
+Preservation of an intention is distinct from both its validity and its contextual availability:
+
+- **Identity and history:** the fact that the intention existed and its history are retained.
+- **Validity:** whether its purpose remains applicable.
+- **Contextual availability:** whether it is relevant to a particular interpretation or planning decision.
+
+An intention may therefore be preserved historically without remaining valid or being considered in every new interaction. Preservation does not imply permanent operational activity.
+
+The initial criteria for retrieving a preserved intention as context are:
+
+- **Explicit reference:** the user directly refers to the earlier intention; the link may be retrieved directly.
+- **Contextual reference:** a new intervention appears related to an earlier intention; the relationship must be evaluated.
+- **Thematic coincidence:** a similar topic alone is insufficient to establish a relationship or continuity.
+
+If ambiguity about a contextual reference could affect a relevant decision, the agent asks the user rather than selecting an earlier intention arbitrarily.
+
+Retrieving an intention for contextual interpretation is independent of reactivating it. The agent may retrieve a preserved intention to understand a new intervention without changing its validity. Reactivation is a separate determination and requires a basis in the current intervention and context.
+
+## 17. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 17. Open design questions
+## 18. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
