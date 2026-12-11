@@ -217,7 +217,8 @@ These relationships are not interchangeable. Composition describes functional st
 Dependencies may be:
 - **Mandatory:** all stated requirements must be satisfied.
 - **Alternative:** one of several possible dependencies is sufficient.
-- **Conditional:** required only when a specified condition applies.- **Optional:** improves or extends the result but is not required for the operation to proceed.
+- **Conditional:** required only when a specified condition applies.
+- **Optional:** improves or extends the result but is not required for the operation to proceed.
 
 Dependencies may concern other capabilities, contextual conditions, resources, or authorization.
 
