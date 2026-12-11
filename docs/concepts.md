@@ -158,19 +158,178 @@ Adding support for another application should primarily involve discovering, val
 
 The exact representation, storage, discovery protocol, and resolution algorithm remain implementation decisions.
 
-## 6. Capability, knowledge, and authorization
+## 6. Capability model
 
-These are distinct concepts:
+A **capability** is a functional possibility belonging to an application, operating environment, service, device, or other system. It describes what that system can do, not how the function is invoked.
 
-- **Capability identified:** there is evidence that an application can perform an operation.
-- **Executable knowledge:** the system has a procedure or implementation that describes how to perform it under specified conditions.
-- **Authorization:** the system is permitted to perform the operation in the current context.
+A capability is distinct from:
+- an **access mechanism**, which provides a way to invoke it, such as a user-interface control, keyboard shortcut, API, or system service;
+- an **operation**, which expresses a semantic task to be accomplished using one or more capabilities;
+- a **procedure**, which describes a concrete strategy or sequence for carrying out an operation.
 
-Knowing how to close a window does not mean the agent is authorized to close it. Discovering that an application supports an operation does not prove that a safe or validated procedure is available.
+Different access mechanisms may expose the same capability. A capability may also be available through different providers.
 
-Authorization must not be inferred solely from technical capability or learned behavior.
+### 6.1 Abstract capabilities, implementations, and providers
 
-## 7. Knowledge and learning
+The model distinguishes:
+- **Abstract capability:** the semantic function, independent of a particular provider or implementation.
+- **Implementation:** a concrete way of providing that capability.
+- **Provider:** the application, service, operating environment, device, or component that exposes the implementation.
+
+A capability may be offered by multiple providers. The same abstract capability may therefore have several implementations, with different behavior, constraints, and guarantees.
+
+Capabilities are not limited to applications. They may belong to the operating environment, an external service, a device, or another resource. The model should not attribute a general capability exclusively to whichever application happens to expose one way of using it.
+
+### 6.2 Semantic contract
+
+An abstract capability is described by a semantic contract. At a minimum, the contract identifies:
+- **Purpose:** the function or outcome the capability provides.
+- **Inputs:** information, parameters, and resources it requires.
+- **Expected result:** what it is intended to produce.
+- **Preconditions:** conditions that must hold before use.
+- **Postconditions:** conditions expected to hold after successful use.
+- **Effects:** changes it may cause in the environment.
+- **Scope:** the resources or parts of the environment affected.
+- **Persistence:** whether effects are temporary or persistent.
+- **Reversibility:** whether effects can be undone and under what conditions.
+- **Risks:** foreseeable adverse consequences and relevant limitations.
+
+Requirements in a contract may be **essential**, **conditional**, or **optional**. Whether an optional or conditional requirement matters depends on the current task. A capability implementation may therefore be suitable for one task and unsuitable for another, even when both tasks refer to the same abstract capability.
+
+The contract describes what is provided and guaranteed, not the mechanism or procedure used to provide it.
+
+### 6.3 Capability behavior and structure
+
+Capabilities may be:
+- **Observational:** obtain information without intentionally modifying the observed environment.
+- **Actuating:** produce effects or modifications.
+- **Hybrid:** combine observation and actuation.
+
+This classification describes behavior, not complexity. Capabilities of any behavioral kind may be elementary or composite.
+
+The model distinguishes three structural relationships:
+- **Composition:** a complex capability is formed from other capabilities.
+- **Dependency:** a capability requires other capabilities, resources, or conditions to be available.
+- **Specialization:** a capability is a more specific variant of a general capability and may add constraints, parameters, or guarantees.
+
+These relationships are not interchangeable. Composition describes functional structure; dependency describes requirements for use; specialization describes a semantic relationship between general and more specific capabilities.
+
+Dependencies may be:
+- **Mandatory:** all stated requirements must be satisfied.
+- **Alternative:** one of several possible dependencies is sufficient.
+- **Conditional:** required only when a specified condition applies.
+- **Optional:** improves or extends the result but is not required for the operation to proceed.
+
+Dependencies may concern other capabilities, contextual conditions, resources, or authorization.
+
+### 6.4 Parameters
+
+A capability may accept parameters without each parameter combination becoming a different capability.
+
+A parameter may define:
+- its type or value domain;
+- whether it is required or optional;
+- allowed ranges or other constraints;
+- a default value, if applicable;
+- dependencies on other parameters.
+
+Parameter constraints are considered when evaluating whether an implementation can satisfy a particular task. For example, providers of a document-export capability may support different output formats.
+
+Each parameter value should retain its provenance. Possible sources include:
+- an explicit current user instruction;
+- the active task's instructions or constraints;
+- the observed context;
+- a previously established user preference;
+- agent knowledge or a proposed default;
+- a value or constraint imposed by the provider.
+
+The system should distinguish explicit values from inferred or provider-supplied values. It should not silently fill a parameter when doing so could materially change the result or create significant consequences.
+
+When values conflict, the conceptual precedence is:
+1. explicit current user instruction;
+2. instructions and constraints of the active task;
+3. previously established explicit preferences;
+4. values inferred from context;
+5. agent or provider defaults.
+
+Safety and authorization constraints are independent of this precedence and cannot be overridden by a parameter preference.
+
+Missing or ambiguous parameters should be handled according to their criticality:
+- **Non-critical:** may be inferred or defaulted when evidence is sufficient.
+- **Relevant:** may be proposed, with its inferred nature made clear.
+- **Critical:** requires explicit definition or user confirmation.
+
+Criticality depends on the impact on the result, risk, and reversibility.
+
+### 6.5 Capability knowledge and validation
+
+The model distinguishes the existence of a capability from what the agent knows about it and from whether it can be used now.
+
+The agent's epistemic status for a capability may include:
+- **Unknown:** the agent has no relevant information.
+- **Hypothesized:** the agent infers that the capability may exist.
+- **Identified:** evidence supports that the capability exists.
+- **Characterized:** the agent has information about its semantic contract and conditions.
+- **Validated:** evidence supports that a particular implementation satisfies the relevant contract.
+
+These statuses need not form a strictly linear progression. A capability may be identified without being fully characterized.
+
+Validation applies to a concrete implementation, not automatically to every implementation of the abstract capability. Its scope must retain relevant conditions, such as provider, application or service version, environment, parameters, and other circumstances that affect the result.
+
+Compatibility is evaluated against the requirements of the current task:
+- **Full compatibility:** the implementation satisfies all applicable requirements.
+- **Partial compatibility:** it satisfies some requirements but not all.
+- **Incompatibility:** it fails one or more essential requirements.
+
+An implementation that is only partially compatible may still be suitable when the unmet requirements are optional or irrelevant to the current task. The agent must not present it as fully compatible or conceal material limitations.
+
+### 6.6 Discovery and evidence
+
+Capabilities may be discovered through different sources:
+- **Declaration:** a provider describes the capabilities it offers.
+- **Inspection:** the agent examines interfaces, controls, APIs, or other structures.
+- **Observation:** the agent infers capabilities from observed behavior.
+- **Experimentation:** the agent performs controlled tests.
+- **Knowledge transfer:** the agent applies relevant knowledge acquired from other providers or contexts.
+
+No discovery source has absolute authority. Claims about capabilities should retain their provenance and supporting evidence, and confidence should reflect the quality and scope of that evidence.
+
+A declaration or observation may identify a candidate capability without proving that a particular implementation satisfies its contract. That requires appropriate characterization and validation.
+
+### 6.7 Dynamic availability
+
+Availability is a contextual and time-dependent condition, not a permanent property of an abstract capability.
+
+The model distinguishes:
+- **Known availability:** historical or learned information that an implementation was available under stated conditions.
+- **Observed availability:** evidence that it was available at a particular time.
+- **Availability for execution:** a current determination that it can be used in the context of the active task.
+
+Historical evidence may guide a new assessment but does not replace it. Changes in application state, permissions, resources, provider behavior, or environment may invalidate a previous availability determination.
+
+## 8. Traceability and related records
+
+The agent should maintain traceability through related records rather than relying on one undifferentiated log. The conceptual record categories include:
+- **Observation records:** what was observed and under which conditions.
+- **Decision records:** which alternatives were considered, selected, or excluded, and the reasons and evidence.
+- **Execution records:** which actions or procedures were attempted and what occurred.
+- **Verification records:** which evidence supported or contradicted the expected result.
+- **Learning records:** which candidate knowledge was proposed, accepted, rejected, superseded, or revoked.
+- **Authorization records:** which permissions were requested, granted, denied, or otherwise established.
+
+Related records should be linkable through relevant identifiers for context, task, operation, execution, and other related events. This should make it possible to reconstruct what happened and why without requiring every detail to reside in one record.
+
+**Traceability** and **operational memory** are distinct:
+- Traceability preserves evidence of observations, decisions, authorizations, executions, and outcomes.
+- Operational memory contains knowledge the agent may reuse in future tasks.
+
+Historical records serve as evidence and should not be rewritten to change what happened. Corrections or later interpretations should be represented as additional related records. Operational knowledge, by contrast, may be updated, corrected, superseded, or revoked while retaining references to the evidence that supported its prior and current state.
+
+This conceptual distinction does not decide a storage technology or require a particular technical form of immutability. Privacy, data minimization, retention, and deletion requirements remain applicable and must be addressed in later design.
+
+
+
+## 9. Knowledge and learning
 
 The agent's knowledge is conceptually divided into categories that serve different purposes:
 
@@ -196,7 +355,7 @@ Knowledge should retain useful provenance and supporting evidence so that decisi
 
 The agent's learning responsibility belongs conceptually to the core. Persistence and retrieval may be delegated to interchangeable supporting services.
 
-## 8. Exploration and experimentation
+## 10. Exploration and experimentation
 
 The agent should be able to discover procedures through exploration and controlled experimentation, not only learn as a side effect of completing user-requested tasks.
 
@@ -228,7 +387,7 @@ Before an automatically permitted modifying experiment, the agent must:
 
 If the agent cannot establish a sufficiently reliable restoration path, it must not treat the experiment as automatically authorized. Evidence of the experiment and its restoration outcome should be retained.
 
-## 9. Policies and authorization
+## 11. Policies and authorization
 
 Exploration and execution are subject to configurable policies. Policies should support different levels of granularity rather than relying on one global rule for every application and operation.
 
@@ -254,7 +413,7 @@ Authorization is a general decision responsibility and should not be scattered a
 
 The concrete policy language, precedence mechanics, authorization workflow, and risk classification remain implementation and design questions.
 
-## 10. Perception, execution, and verification
+## 12. Perception, execution, and verification
 
 Perception and execution are separate responsibilities.
 
@@ -277,13 +436,13 @@ This task-related observation and adaptation is part of the initial functional s
 
 The ability to observe the environment continuously and initiate new tasks autonomously without an active user-requested goal is a future capability. The architecture should not preclude it, but it is not required for the initial system.
 
-## 11. Initial experimental boundary
+## 13. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 12. Open design questions
+## 14. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
@@ -291,6 +450,9 @@ The following are intentionally not settled by this document:
 - the perception and application-discovery technologies;
 - the general contracts between the core and external components;
 - the representation and persistence of actions, capabilities, knowledge, and procedures;
+- the discovery, characterization, compatibility assessment, and contextual resolution of capabilities;
+- the concrete representation of capability contracts, dependencies, parameters, and provider implementations;
+- the technical organization of traceability records, their correlation, retention, privacy, and deletion;
 - the learning, experimentation, and validation algorithms;
 - the model providers and multimodal processing pipeline;
 - the concrete policy language, risk assessment, and authorization workflow;
