@@ -307,6 +307,64 @@ The model distinguishes:
 
 Historical evidence may guide a new assessment but does not replace it. Changes in application state, permissions, resources, provider behavior, or environment may invalidate a previous availability determination.
 
+## 7. Contextual resolution and selection of execution alternatives
+
+An operation expresses the semantic result to be achieved. It may use one or more abstract capabilities and may have multiple possible ways of being realized. A procedure describes one concrete way to carry it out.
+
+The same operation may be realized through different providers, implementations, mechanisms, or combinations of capabilities. The core should preserve this semantic independence and select among alternatives according to the active task and context.
+
+### 7.1 Contextual relevance
+
+The agent should not enumerate every technically possible way to achieve an outcome. It should first consider alternatives that are relevant to the immediate context.
+
+Relevant context may include:
+- the active application, window, document, and application state;
+- the current task, goal, and operations in progress;
+- the environment, available resources, services, and capabilities;
+- the user's current instructions and established preferences;
+- relevant prior experience and knowledge.
+
+The immediate context determines the initial set of alternatives. The agent may broaden the search when contextually relevant alternatives are unavailable or insufficient, when the task requires it, or when the user explicitly requests a broader scope.
+
+Context guides interpretation and constrains alternatives by default, but it does not override an explicit user instruction that legitimately broadens the task.
+
+### 7.2 Evaluating alternatives
+
+Alternatives should be evaluated for:
+- relevance to the task and immediate context;
+- satisfaction of essential and applicable optional requirements;
+- implementation compatibility and supporting evidence;
+- current availability and dependencies;
+- expected result and limitations;
+- effects, scope, persistence, reversibility, and risks;
+- required authorization;
+- resource use and estimated cost or duration, when known;
+- user preferences.
+
+The agent should distinguish alternatives that are technically possible from those that are contextually relevant, suitable for recommendation, and authorized for execution.
+
+A user's selection does not by itself make an unsafe or unauthorized alternative executable.
+
+### 7.3 User participation and selection modes
+
+The agent may select an execution alternative in different modes:
+- **Autonomous selection:** the agent chooses within established policies and user preferences.
+- **Assisted selection:** the agent presents relevant alternatives and may recommend one, while the user makes the choice.
+- **Delegated selection:** the user explicitly specifies the alternative to use.
+
+These modes may be configured according to task, operation, and risk.
+
+When presenting alternatives, the agent should provide enough information for a meaningful comparison. Depending on relevance, this may include the expected result, compatibility, provider, mechanism, limitations, effects, risks, resource or time estimates, and authorization requirements. It should explain material reasons for its recommendation or for excluding alternatives.
+
+The presentation should remain limited to contextually relevant choices rather than overwhelming the user with unrelated technical possibilities.
+
+### 7.4 Context changes during execution
+
+The context may change while an operation is underway. Examples include an application or document changing, an unexpected dialog appearing, a resource becoming unavailable, or the user modifying the task.
+
+The agent should reassess the affected conditions and determine whether to continue, adapt the procedure, suspend execution, or ask the user. Adapting a procedure does not authorize changing the user's goal. The original goal and its completion conditions remain in force unless the user changes them.
+
+
 ## 8. Traceability and related records
 
 The agent should maintain traceability through related records rather than relying on one undifferentiated log. The conceptual record categories include:
