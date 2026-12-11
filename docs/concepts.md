@@ -437,7 +437,6 @@ The agent should not assume that the fastest or least costly plan is necessarily
 A plan is a reference structure for execution, not an immutable sequence of instructions. Execution should retain a reference to the plan that originated it. Results should be recorded and compared with expected outcomes; deviations should inform reassessment.
 
 The agent should reevaluate the plan when relevant information changes, a capability becomes unavailable, an operation produces an unexpected result, constraints change, or a materially better alternative is discovered.
-
 Replanning should modify the minimum level necessary:
 1. change a procedure while preserving the operation;
 2. change the operations while preserving the goal;
@@ -545,6 +544,86 @@ While a task is active, the agent may receive new instructions. It should distin
 - **Incorporation:** add a new goal without discarding existing ones.
 
 A new instruction must not automatically erase context or cancel earlier work. The agent should assess dependencies, consequences, and authorizations before reorganizing execution. A suspended activity should retain its context, progress, partial results, and planning information so that it can be resumed when appropriate.
+
+
+### 8.10 Plan construction and structure
+
+A plan is a structured representation of work intended to achieve one or more goals. It is not necessarily a linear or immutable sequence. Depending on the task, it may contain:
+
+- **Operations:** semantic units of work that contribute to the goal.
+- **Dependencies:** relationships that determine which operations require prior results, conditions, resources, or other operations.
+- **Conditions:** circumstances that enable, constrain, or prevent an operation or branch.
+- **Alternatives:** different ways to achieve the same result or continue when a route is unavailable.
+- **Verification points:** places where observations or other evidence are used to check expected results before dependent work proceeds.
+- **Contingencies:** responses associated with sufficiently characterized and foreseeable variations or failures.
+
+The structure should express the relationships among these elements without requiring every plan to use every element. Operations may be sequential or concurrent when their dependencies, resource requirements, execution constraints, risks, and authorizations permit it.
+
+Plan construction and plan evaluation are distinct activities:
+
+1. **Generation:** identify alternative plan structures that could achieve the goals, using relevant capabilities, procedures, context, and available knowledge.
+2. **Evaluation and selection:** assess those alternatives against the applicable requirements and criteria, then select a plan or retain alternatives when a decision cannot yet be made responsibly.
+
+Generating a technically possible plan does not establish that it is suitable, preferable, or authorized.
+
+Planning should remain progressive. A plan is sufficiently defined to begin execution when the first stage is specified well enough to proceed safely and coherently with the goal, including the preconditions, expected result, applicable constraints, and necessary verification. Later stages may remain partial when their details depend on information that is not yet available. The agent should not proceed with an inadequately defined first stage, nor require premature certainty about all later stages.
+
+### 8.11 Plan alternatives and evaluation
+
+The agent should retain the selected plan, viable alternatives that may serve as backups, and plans that were discarded together with the reasons for their exclusion. A backup is not executed automatically; it may be reconsidered when context, evidence, or availability changes.
+
+Plan evaluation must distinguish:
+
+- **Mandatory constraints:** conditions a plan must satisfy to be admissible. A plan that violates an applicable mandatory constraint cannot be selected for execution.
+- **Preferences:** desirable characteristics used to compare admissible plans but whose absence does not by itself make a plan invalid.
+
+If no plan satisfies all applicable mandatory constraints, the agent must not select or execute a violating plan. It should identify the conflict, determine whether a jointly compliant alternative exists, and otherwise suspend selection and explain the issue. Any revision of the relevant conditions requires an appropriate authorized decision; the agent must not relax constraints on its own initiative.
+
+When no alternative is clearly superior, the agent should make material trade-offs, advantages, disadvantages, and risks explicit rather than requiring a single aggregate score. It must not resolve an unstated priority through arbitrary internal weighting. If the choice depends on a priority that has not been established and cannot be resolved within the applicable policies and preferences, the agent should ask the user.
+
+Robustness is a criterion in both plan construction and evaluation. The agent should consider plausible variations in the environment and include conditional branches or contingencies when the relevant conditions and responses are sufficiently characterized. Robustness does not mean attempting to anticipate every possible event or treating an unverified contingency as reliable.
+
+When an unforeseen deviation occurs, the agent must not apply an unsupported contingency. It should suspend the affected part of execution, observe the new state, assess the evidence, and generate and evaluate recovery alternatives. If the deviation affects mandatory constraints, authorization, or the goal itself, the agent must obtain the required decision before proceeding.
+
+### 8.12 Plan adaptation, identity, and versioning
+
+A plan may be reevaluated when an operation fails or produces an unexpected result, a capability becomes unavailable, relevant new information changes the suitability of alternatives, or environmental conditions or constraints change.
+
+Reevaluation may lead to continuing the current plan, adapting it, selecting a retained backup, generating a new alternative, suspending execution, or requesting user input. Any adaptation must preserve the original goals and their completion conditions. If a proposed change would alter a goal, its constraints, priorities, or authorization, it must be treated as a goal revision rather than as an ordinary plan change.
+
+Each plan has its own identity. A significant modification creates a new version linked to the preceding version. The plan history should preserve which version was selected and used, what changed, why it changed, and the evidence or decisions that justified the change. Execution records should identify the plan version to which they refer. This makes it possible to reconstruct the evolution of planning without confusing the original plan with a later revision.
+
+The lifecycle state of a plan is independent of the lifecycle states and completion outcomes of its task and goals. A plan may be discarded, superseded, or completed while its goal remains active. Conversely, completing a plan does not establish that the goal has been fulfilled; goal fulfillment still requires the evidence and criteria defined for that goal.
+
+### 8.13 Plan lifecycle and transitions
+
+Plans have a lifecycle of their own. The following states describe the plan, not the progress or fulfillment of the goal:
+
+- **In preparation:** the plan is being constructed and is not yet ready for evaluation.
+- **Candidate:** the plan is sufficiently defined to be evaluated against alternatives.
+- **Selected:** the plan has been chosen for the task or goal.
+- **Ready for execution:** the conditions required to begin its first stage have been checked.
+- **In execution:** the plan is actively guiding execution.
+- **Suspended:** execution under the plan has been deliberately paused.
+- **Completed:** execution of the plan has ended. This state does not imply goal fulfillment.
+- **Superseded:** another plan has taken its place as the active plan.
+- **Discarded:** the plan has been rejected or is no longer considered viable or appropriate.
+
+The ordinary transitions are:
+
+1. **In preparation → Candidate:** the plan has enough structure and information to be evaluated.
+2. **Candidate → Selected:** the plan is chosen from the alternatives.
+3. **Selected → Ready for execution:** the requirements for beginning the first stage have been verified.
+4. **Ready for execution → In execution:** execution actually begins.
+5. **In execution → Suspended:** execution is deliberately paused.
+6. **Suspended → In execution:** execution resumes after the relevant conditions are reassessed.
+7. **In execution → Completed:** execution under the plan has ended.
+8. **Selected, Ready for execution, In execution, or Suspended → Superseded:** a replacement plan is selected to take its place as the active plan.
+9. **Any non-terminal state → Discarded:** a decision is made not to continue with the plan because it has been rejected or is no longer viable or appropriate.
+
+A candidate that is not selected may remain available as a backup or may be discarded; it is not considered superseded unless it had become the active plan and another plan took its place. A plan that has been completed, superseded, or discarded does not automatically return to an earlier state. If a previous plan is reconsidered, that requires a new explicit selection decision; any renewed execution must preserve the prior history and create a new version when the plan is significantly modified.
+
+Every state transition should record the previous and new states, the cause, the supporting evidence, the decision or condition that authorized the transition, and the affected plan version. This information should be linked to the broader traceability records described in Section 9.
 
 ## 9. Traceability and related records
 
