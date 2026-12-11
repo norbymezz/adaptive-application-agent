@@ -1123,10 +1123,10 @@ A communicative function describes what an intervention does in the interaction.
 The initial function catalog is:
 
 - **Directive functions**
-  - **Order:** indicate that the agent should perform an action.
+  - **Imperative:** indicate that the agent should perform an action.
   - **Instruct:** establish directions, conditions, or criteria that should guide the agent's work.
   
-  An instruction may accompany an order. An order expresses the action to be carried out; it does not necessarily prescribe the technical procedure. The agent resolves the procedure using the relevant capabilities, mechanisms, and task conditions. If necessary information is missing and cannot be responsibly determined from context, the agent asks the user.
+  An instruction may accompany an imperative. An imperative expresses the action to be carried out; it does not necessarily prescribe the technical procedure. The agent resolves the procedure using the relevant capabilities, mechanisms, and task conditions. If necessary information is missing and cannot be responsibly determined from context, the agent asks the user.
 
 - **Consultative function**
   - **Consult:** request information or an explanation from the agent.
@@ -1219,7 +1219,7 @@ The interpretation of a user intervention distinguishes three levels:
 
 These levels are related but are not in one-to-one correspondence. A single intervention may express multiple intentions; an intention may require multiple goals; and a goal may require multiple operations. A communicative function does not, by itself, determine the intention or goal.
 
-The directive function previously described as **Order** is named **Imperative** to avoid ambiguity in the term “order.” Its meaning remains indicating that the agent should perform an action. This naming change does not alter the distinction between an imperative function and an instructive function.
+The directive function is named **Imperative** to avoid ambiguity in the term “order.” It indicates that the agent should perform an action and remains distinct from the instructive function.
 
 ### 16.2 Origin and determination of an intention
 
