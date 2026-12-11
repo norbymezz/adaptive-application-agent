@@ -665,7 +665,7 @@ The agent should maintain traceability through related records rather than relyi
 - **Authorization records:** which permissions were requested, granted, denied, or otherwise established.
 - **Obligation records:** the basis and origin of each obligation, its scope, responsible and managing actors, relationships, status, and evidence of resolution.
 
-Related records should be linkable through relevant identifiers for context, task, operation, execution, and other related events. This should make it possible to reconstruct what happened and why without requiring every detail to reside in one record.
+Related records should be linkable through relevant identifiers for context, task, goal, obligation, operation, plan, execution, and other related events. In particular, an obligation record should be traceable to its basis, originating observation, event, decision, or execution; its associated goals and tasks; applicable authorization decisions; and the evidence used to verify or resolve it. These links do not imply that one record automatically determines another's status. This should make it possible to reconstruct what happened and why without requiring every detail to reside in one record.
 
 **Traceability** and **operational memory** are distinct:
 - Traceability preserves evidence of observations, decisions, authorizations, executions, and outcomes.
@@ -778,6 +778,8 @@ Verification evaluates whether the expected effect occurred. Sending a key, clic
 
 The system should use observable evidence appropriate to the operation, including intermediate checks when a procedure has multiple steps.
 
+Observed effects, including partial or uncertain effects, should be assessed against applicable instructions, policies, contracts, accepted conditions, and commitments to determine whether an obligation exists or requires reevaluation. An effect alone does not create an obligation; that determination requires an identifiable requirement. The core is responsible for making and recording this assessment.
+
 During an active task, the agent must be able to receive observations of environmental changes and use them to adapt its procedure while preserving the original goal. Examples include an unexpected dialog, an unavailable website, a failed operation, or a newly discovered alternative.
 
 This task-related observation and adaptation is part of the initial functional scope.
@@ -815,7 +817,7 @@ A request has common information and class-specific content. Its common informat
 - origin;
 - destination, when applicable;
 - relevant context;
-- links to the task, goal, operation, plan, or execution;
+- links to the task, goal, obligation, operation, plan, or execution;
 - applicable conditions;
 - correlation information for matching responses and subsequent communications to the request.
 
@@ -953,7 +955,7 @@ An execution request must refer to an identifiable authorization whose scope can
 - its period of validity;
 - the restrictions that remain in force.
 
-The component must check that the authorization covers the concrete action before executing it. If relevant conditions change, the authorization must be reevaluated before the component continues. Technical capability, successful request acceptance, component trust, and prior authorization do not independently establish permission for an action outside the authorization's scope.
+The component must check that the authorization covers the concrete action before executing it. A reference to an obligation may explain why the action is requested, but it cannot substitute for authorization or broaden its scope. If relevant conditions change, the authorization must be reevaluated before the component continues. Technical capability, successful request acceptance, component trust, and prior authorization do not independently establish permission for an action outside the authorization's scope.
 
 ### 14.7 Errors, effects, and recovery responsibilities
 
@@ -973,9 +975,9 @@ An error does not establish that no effects occurred. Where possible, the report
 Responsibility is divided as follows:
 
 - The component reports and characterizes the problem, the execution state, and technically available recovery possibilities.
-- The core evaluates the consequences for tasks, goals, and plans.
+- The core evaluates the consequences for tasks, goals, plans, and any obligations that may be affected or require reevaluation.
 - The core decides whether to retry, adapt the procedure, restore a state, suspend work, or request human intervention.
-- The component performs only recovery actions covered by its current authorization.
+- The component performs only recovery actions covered by its current authorization. When an error or interrupted execution may have produced partial or uncertain effects, the core assesses whether those effects trigger or affect an obligation under an identifiable requirement. Components report observed facts and evidence; they do not independently create, waive, or resolve obligations.
 
 A component's technical ability to recover does not grant it independent authority to choose a recovery action or exceed the authorization it received.
 
