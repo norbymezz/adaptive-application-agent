@@ -1084,27 +1084,3 @@ The following are intentionally not settled by this document:
 - the mechanism for future proactive exploration and autonomous initiation of tasks.
 
 These questions require explicit design decisions before implementation. This document should be updated when those decisions are made.
-
-
-Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
-
-They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
-
-## 15. Open design questions
-
-The following are intentionally not settled by this document:
-- the programming language and runtime;
-- the UI automation and input mechanisms;
-- the perception and application-discovery technologies;
-- the general contracts between the core and external components;
-- the representation and persistence of actions, capabilities, knowledge, and procedures;
-- the discovery, characterization, compatibility assessment, and contextual resolution of capabilities;
-- the concrete representation of capability contracts, dependencies, parameters, and provider implementations;
-- the technical organization of traceability records, their correlation, retention, privacy, and deletion;
-- the learning, experimentation, and validation algorithms;
-- the model providers and multimodal processing pipeline;
-- the concrete policy language, risk assessment, and authorization workflow;
-- the boundaries and implementation of persistence, event distribution, and background activity;
-- the mechanism for future proactive exploration and autonomous initiation of tasks.
-
-These questions require explicit design decisions before implementation. This document should be updated when those decisions are made.
