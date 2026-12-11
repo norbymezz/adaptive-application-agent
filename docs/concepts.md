@@ -1488,13 +1488,152 @@ Resolution may be partial. The record must identify which part of the required c
 
 Every resolution determination requires evidence appropriate to the obligation and the consequences of declaring it resolved. For fulfillment, evidence must support that the required condition was met. For waiver, supersession, or loss of applicability, evidence must support the authority or circumstances that justify that outcome.
 
-## 18. Initial experimental boundary
+## 18. Functional processing and active-work supervision
+
+This section describes the functional flow by which the core transforms normalized user interventions into interpreted work, plans, and verified outcomes. It consolidates the agreed responsibilities and relationships across the preceding sections. It does not prescribe software modules, internal data structures, algorithms, protocols, or implementation technologies.
+
+The flow is iterative rather than a rigid pipeline. A consultation may end with an answer without creating a task or goal; an intervention may update existing work; and execution may begin progressively when its first required stage is sufficiently defined and authorized. New evidence may require revisiting only the affected parts of the flow.
+
+### 18.1 Functional flow
+
+The core's functional processing comprises:
+
+1. **Communicative interpretation:** identify what each part of a normalized intervention does and what content, conditions, restrictions, and references it conveys.
+2. **Contextual resolution:** determine which conversational, task, execution, and environmental elements the intervention refers to.
+3. **Intention determination:** establish the intentions expressed or affected and determine their relationships to earlier intentions.
+4. **Goal construction and revision:** identify the results required to satisfy those intentions, reusing or updating existing goals where appropriate.
+5. **Task management:** determine whether work belongs to a new or existing task and maintain the task's scope and lifecycle.
+6. **Planning:** generate, evaluate, and select plans that can achieve the relevant goals.
+7. **Execution-readiness evaluation:** determine whether the selected plan and its individual operations can begin under current conditions.
+8. **Execution, observation, verification, and learning:** carry out authorized operations, assess their effects, verify results, preserve evidence, and evaluate reusable knowledge.
+9. **Active-work supervision:** monitor relevant conditions throughout active interpretation, planning, and execution, and initiate reassessment when those conditions change.
+
+These responsibilities are functionally related but are not required to occur once each or in a fixed order. A new intervention or observation may enter the process at the point relevant to the work it affects.
+
+### 18.2 Interpretive units and contextual resolution
+
+A normalized user intervention retains its identity even when it contains multiple communicative contributions. The core may distinguish smaller interpretive units within it so that each contribution can be evaluated at the appropriate level of detail. These units remain linked to the original intervention; they are not treated as independent interventions.
+
+An intervention may perform several communicative functions and express or affect several intentions. A restrictive contribution, such as a prohibition or condition, does not automatically constitute a separate intention. Each unit retains its interpreted content, function or functions, scope, explicit parameters and restrictions, relevant references, and uncertainty.
+
+Contextual resolution considers explicit references, conversational continuity, active task and execution context, environmental context, and recorded relationships between interventions and intentions. Temporal proximity is evidence but does not establish a relationship by itself. A historical intention may be retrieved without being reactivated.
+
+One intervention may affect several earlier intentions. Each intervention-to-intention relationship is evaluated independently, with explicit scope taking precedence over unsupported contextual association. Determining one relationship does not determine the others. Uncertainty affecting one unit or relationship should not prevent processing other sufficiently determined contributions when they can be handled independently.
+
+The core distinguishes:
+- whether an intention exists;
+- whether it has been identified;
+- whether its meaning and relationship are sufficiently determined;
+- whether acting on it is authorized.
+
+These are separate questions. Failure to identify an intention does not establish that none exists, and identifying an intention does not authorize action.
+
+### 18.3 Interpretation evidence, uncertainty, and revision
+
+The core distinguishes the evidence received, the interpretation made from that evidence, and the interpretation currently relied upon. Interpretations retain their provenance, supporting evidence, uncertainty, and relationships to the relevant intervention and intentions.
+
+Ambiguity is handled in proportion to evidence and the consequences of error:
+- **Contextually resolvable:** available evidence supports a sufficiently clear interpretation, which may be used while retaining its contextual basis.
+- **Provisional hypothesis:** one interpretation is better supported, but uncertainty remains. The hypothesis may guide further information gathering, but must not authorize consequential action when the unresolved uncertainty matters to that action.
+- **Requires consultation:** materially different interpretations remain plausible and the available evidence does not responsibly distinguish them; the core asks the user or other appropriate decision-maker.
+
+The assessment must not depend solely on a numerical confidence score. It considers linguistic and contextual evidence, consistency with established relationships, consequences of error, reversibility of a contemplated action, and whether more evidence can be gathered without changing the environment. Uncertainty is localized to the affected interpretive unit or relationship.
+
+New evidence may confirm, refine, contradict, or refute an earlier interpretation. The core updates the current interpretation and records the reason and evidence for the revision; earlier interpretations and determinations remain in the history. Reassessment propagates through actual relationships and dependencies, not merely through thematic similarity or temporal proximity.
+
+The provenance of a revision must distinguish:
+- **User correction or clarification:** the user explicitly corrects information or clarifies what was intended.
+- **Agent inference revision:** the core determines that its earlier interpretation was unsupported or incorrect.
+- **New contextual evidence:** an environmental or other observation changes what can reasonably be inferred without the user explicitly correcting the intervention.
+
+A user correction may establish what the user intended at the time of the original intervention, even though the correction is received and recorded later. The record must therefore preserve both the clarified intended meaning and when the core learned or determined it. It must not rewrite what the core previously understood, decided, or did.
+
+If a revised interpretation affects work already underway or completed, the core evaluates unstarted work, work in progress, completed operations, persistent effects, and outstanding obligations separately. A correction does not erase an execution or reverse its effects automatically. Restoration or compensation is a separate decision subject to feasibility, risk, policy, and authorization.
+
+### 18.4 From intentions to goals
+
+For each sufficiently determined intention, the core identifies the desired state or result and the conditions by which its achievement can be assessed. An intention does not necessarily require a new goal: it may be satisfied by an answer or may be served by existing goals.
+
+Before creating a goal, the core evaluates whether an existing goal already represents the required result with compatible completion criteria, scope, and constraints. Similar subject matter alone is insufficient grounds for reuse. Goals that serve distinct purposes or have materially different conditions may remain independent.
+
+The core may infer intermediate goals or subgoals when they are necessary to achieve a requested result. Their inferred origin must remain explicit, and each must be justified by its contribution to the goal that requires it. An inferred intermediate goal is not a new intention attributed to the user and does not grant additional authorization.
+
+A goal may be associated with multiple intentions, as described in Section 8.14, and may also be associated with multiple tasks when the same result legitimately contributes to each task. These relationships do not merge the identities of the intentions or tasks, nor do they alter the goal's own scope and completion criteria.
+
+A new intervention may add conditions, restrictions, parameters, priorities, or dependencies to an existing goal. The core preserves the goal's identity when its fundamental desired result remains the same. A substantial change to that result may require a distinct goal. Earlier assessments and completion decisions are retained rather than retroactively rewritten.
+
+### 18.5 Task management and scope
+
+The core determines whether an intervention creates a task, continues or modifies an existing task, resumes suspended work, or requires no task. A consultation or other interaction may be resolved without creating a task.
+
+Tasks, intentions, and goals retain independent identities and relationships. A task may address several intentions and contain several goals; an intention may be associated with several tasks; and a goal may contribute to more than one task. Closing a task does not by itself satisfy its associated intentions or goals, and completing a goal does not by itself close every task associated with it.
+
+A task may incorporate goals that become necessary after the task has begun, provided they fall within the original assignment's scope or arise legitimately from its requirements, conditions, or consequences. Their incorporation and justification must be recorded. The task must not be expanded silently; a change that materially exceeds the assignment's scope requires an appropriate user decision or authorization.
+
+Changes to an intention or goal require the core to reassess the affected task and its remaining work. Cancelling one goal or operation does not automatically cancel the task or other goals. Effects and obligations that survive the original work remain independently managed under Sections 9 and 17.
+
+### 18.6 Planning and candidate plans
+
+Planning follows the strategic, operational, and procedural levels defined in Section 8.2. The core may progressively specify only the work needed to make safe and coherent progress; it need not resolve every later procedure before beginning the first sufficiently defined stage.
+
+The core may maintain multiple candidate plans for the same goal or set of goals at the same time. Generation, evaluation, and selection remain distinct. Candidates are compared against mandatory requirements, preferences, capabilities, dependencies, availability, risks, effects, reversibility, resources, and authorization. The selected plan and material reasons for selection are traceable. A candidate's existence or selection does not itself authorize execution.
+
+Plan alternatives and versions are preserved according to Sections 8.10–8.13. A change in procedure may preserve the operation and goal; a change in operations may preserve the goal; and a change to the goal itself requires a goal revision rather than being disguised as plan adaptation.
+
+### 18.7 Execution-readiness evaluation
+
+Selection of a plan does not establish that it can begin. The core evaluates execution readiness both for the plan as a whole and for each operation. The assessment considers at least:
+
+- technical feasibility and compatibility of the required capability implementations;
+- current availability of applications, components, resources, and dependencies;
+- sufficiency and determination of required information and parameters;
+- applicable policies, user restrictions, and authorization;
+- expected effects, risks, scope, persistence, and reversibility;
+- the expected result and evidence needed for verification;
+- the treatment of partial, uncertain, failed, or potentially duplicated effects;
+- feasible recovery or compensation and the authorization required for it.
+
+The assessment outcome is distinct from the lifecycle state of a plan, goal, task, or operation. Relevant outcomes include:
+- **Executable:** the assessed plan or operation may begin under current conditions.
+- **Conditionally executable:** identified conditions remain to be satisfied before it may begin.
+- **Blocked:** a concrete impediment currently prevents progress.
+- **Requires consultation:** a decision, clarification, or authorization from the user or another responsible authority is needed.
+- **Not viable:** no currently known alternative satisfies the applicable mandatory requirements.
+- **Indeterminate:** available evidence is insufficient to establish executability.
+
+These outcomes describe the assessment, not additional lifecycle states. In particular, conditionally executable does not mean executable now. An operation may be ready even when a later operation is not, provided that dependencies, constraints, and authorizations permit the ready operation to proceed. The core must not bypass an unresolved prerequisite by relying on the readiness of another operation.
+
+Readiness is contextual and time-dependent. A change in availability, information, environment, authorization, or risk may require reassessment before an operation begins or continues.
+
+### 18.8 Execution, observation, verification, and learning
+
+When an operation is authorized and ready, the core initiates it through an appropriate external component and retains the links to the originating task, intention, goal, plan version, operation, authorization, and execution attempt. Distinct attempts must remain distinguishable. A retry must not inadvertently duplicate effects when the earlier execution state is uncertain.
+
+Execution completion and goal fulfillment are different determinations. A component's report that an operation completed is evidence about the execution, not conclusive proof that the expected result was achieved. Verification evaluates the resulting state against the goal's completion criteria using evidence appropriate to the result and its consequences.
+
+The assessment may establish a verified result, partial result, failure, or indeterminate outcome. Observed facts must remain distinct from interpretations of those facts. Partial or uncertain effects are assessed against applicable instructions, policies, contracts, accepted conditions, and commitments to determine whether an obligation exists or requires reevaluation; an effect alone does not create an obligation.
+
+Observations and verification results may require continuation, procedural adaptation, plan reevaluation, selection of another plan, suspension, consultation, or recovery. Adaptation must preserve the goal and its completion criteria unless a justified goal revision is made. Only affected operations, goals, tasks, obligations, and plans are reevaluated; unrelated work is not changed automatically.
+
+Historical records preserve what was observed, interpreted, decided, authorized, attempted, and verified. Learning evaluates whether evidence supports reusable semantic, capability, procedural, or experiential knowledge. An individual observation or successful execution does not automatically establish a generally valid capability or procedure. Candidate knowledge is assessed and validated according to its evidence, conditions, scope, and consequences, as described in Sections 10 and 11.
+
+### 18.9 Continuous supervision of active work
+
+The core supervises active work continuously across interpretation, contextual resolution, goal and task management, planning, execution, and verification. Supervision is not limited to waiting for notifications from external components or to periods in which an operation is actively executing.
+
+It may identify, for example, that an expected response has not arrived, relevant context has changed, a required resource is no longer available, a plan has become unsuitable, or an operation has lost its conditions for safe execution. Such observations may trigger reassessment of the affected interpretation, relationships, goals, tasks, plans, readiness evaluations, or executions.
+
+Supervision must be scoped to active work and relevant conditions. It does not establish autonomous environmental observation or autonomous initiation of work when no task or other active work exists. That proactive behavior remains outside the initial functional scope, although the broader architecture should not preclude it.
+
+The supervision responsibility does not prescribe a polling interval, timer, background process, event mechanism, or other technical implementation. Those decisions remain open.
+
+## 19. Initial experimental boundary
 
 Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
 
 They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
 
-## 19. Open design questions
+## 20. Open design questions
 
 The following are intentionally not settled by this document:
 - the programming language and runtime;
