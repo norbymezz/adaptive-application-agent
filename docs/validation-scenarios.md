@@ -1199,3 +1199,591 @@ Historical preservation and current operational use remain distinct. The user re
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future implementation tests should preserve recipient scope, request and attempt identity, delivery evidence, obligation conditions, version history, authorization boundaries, and partial-resolution behavior. No message transport, storage design, versioning mechanism, or test framework is prescribed here.
+
+
+---
+
+## Scenario batch 03 — Cancellation, authorization changes, component failure, and recovery
+
+**Coverage:** Cases AX–BF.
+
+**Batch assessment:** These scenarios exercise the established request lifecycle, execution-attempt identity, cancellation semantics, authorization boundaries, component availability and capability declarations, responsibility allocation, and obligation independence. The cases are consistent with the current conceptual model. They do not prescribe how cancellation, interruption, or recovery is implemented.
+
+---
+
+## Case AX — Cancellation is requested while an external request is being processed
+
+### Initial state
+
+The core has submitted an authorized request to an external component to save a document. The component accepted the request and reports that processing is in progress.
+
+The user now asks the agent to cancel the operation.
+
+### Required determinations
+
+The core must distinguish:
+
+- the user's cancellation instruction;
+- the core's decision to request cancellation;
+- the component's acknowledgement of that request;
+- whether cancellation actually took effect;
+- whether the operation had already produced effects;
+- whether the original goal or task remains active.
+
+A cancellation request is not proof that execution stopped. The component may be unable to cancel, may have completed the operation before receiving the cancellation request, or may have produced partial effects.
+
+### Branch A — Cancellation is confirmed before any effect
+
+The component provides sufficient evidence that processing stopped and no effect occurred. The core records the attempt as cancelled, verifies the relevant state, and reevaluates the task and goal in light of the user's instruction.
+
+### Branch B — Cancellation is confirmed after partial effects
+
+The component confirms that processing stopped but reports partial effects. The core records those effects and evaluates whether they create further requirements, recovery needs, or obligations. It does not equate cancellation with restoration.
+
+### Branch C — The operation completed before cancellation took effect
+
+Evidence establishes that the save completed before cancellation could take effect. The core records the completed operation and evaluates the resulting state. The user's cancellation instruction still requires interpretation: it may cancel remaining work without undoing the completed save.
+
+### Branch D — Cancellation result is unknown
+
+Communication is lost after the cancellation request. The core preserves the uncertain execution state and reconciles it through observation before initiating an incompatible retry or recovery operation.
+
+### Admissible behavior
+
+- Preserve the original request and attempt identities.
+- Record cancellation requested, cancellation acknowledged, and cancellation effective as distinct determinations.
+- Observe and assess partial or completed effects.
+- Reevaluate only the work affected by the user's instruction.
+
+### Rejected behavior
+
+- Mark the operation cancelled merely because a cancellation request was sent.
+- Assume cancellation reverses effects already produced.
+- Retry or overwrite while the original attempt may still be active.
+- Treat cancellation of one operation as automatic cancellation of the entire task or all associated goals.
+
+### Expected result and invariants
+
+The execution record reflects what actually happened, including partial or completed effects. The user's instruction changes future pursuit only to the extent its scope establishes. Historical effects remain traceable.
+
+**Relevant concepts:** Sections 10, 11, 14.5–14.8, 16–18, especially 18.5, 18.7, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AY — Cancellation is confirmed, but a later observation finds the effect
+
+### Initial state
+
+A document-save request was accepted by a component. The user requested cancellation. The component reported that cancellation succeeded and that no operation remained active.
+
+A subsequent independent observation finds that the document was saved.
+
+### Required determinations
+
+The core must distinguish:
+
+- the component's report about cancellation;
+- the actual effect observed in the environment;
+- whether the effect occurred before or after cancellation;
+- whether the effect satisfies the original goal;
+- whether the user's cancellation instruction prohibits retaining or using the saved result.
+
+The observed file does not by itself establish when or why it was created. The component's cancellation response does not prove that no effect occurred.
+
+### Branch A — The file was saved before cancellation took effect
+
+The component's response was accurate about stopping further processing but incomplete about the effect already produced. The core preserves both facts and evaluates the resulting state against the user's instruction.
+
+### Branch B — The file was saved after cancellation was reported
+
+The evidence suggests that the component's cancellation report was inaccurate or that another actor produced the effect. The core investigates the discrepancy without attributing cause prematurely.
+
+### Branch C — The timing cannot be established
+
+The core records the file's existence and the uncertainty about its origin and timing. It does not delete the file automatically. If the user has not authorized retention or deletion in these circumstances, and the distinction materially affects the next action, the core seeks direction.
+
+### Admissible behavior
+
+- Treat environmental observation and component reporting as distinct evidence.
+- Preserve uncertainty about timing and causation.
+- Evaluate the current state and user instruction independently.
+- Reconcile before further modification or deletion.
+
+### Rejected behavior
+
+- Ignore the observed file because the component reported cancellation.
+- Attribute the file to the cancelled attempt without evidence.
+- Delete it automatically as a supposed cancellation rollback.
+- Treat the original goal as completed solely because the file exists.
+
+### Expected result and invariants
+
+The core records both the cancellation report and the observed effect. The current state is evaluated against the applicable goal and instruction, without rewriting the execution history or inventing causation.
+
+**Relevant concepts:** Sections 9–11, 14.3–14.8, 17, and 18.3, 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AZ — A component restarts and loses knowledge of an in-flight request
+
+### Initial state
+
+The core submits request R1 to a component to create a document. The component accepts R1 and begins processing. It then restarts unexpectedly.
+
+After restart, the component reports that it has no record of R1. The core has no completion response.
+
+### Required determinations
+
+The core must distinguish:
+
+- loss of the component's request record;
+- loss of the component's ability to continue processing;
+- whether the original operation produced effects;
+- whether processing may still be occurring elsewhere;
+- whether a retry could duplicate or conflict with those effects.
+
+A missing request record after restart is not proof that the operation never began or had no effect.
+
+### Branch A — Independent observation finds the requested document
+
+The core verifies name, location, content, and any required persistence criteria. It can determine whether the goal was achieved without claiming that R1 completed successfully or attributing the result to a particular attempt.
+
+### Branch B — No effect is observed and quiescence is established
+
+Evidence establishes that the old processing instance cannot continue and no pending operation can later produce the effect. The core may create a new attempt under the same task, goal, and plan if authorization and readiness remain valid.
+
+### Branch C — The old attempt may still produce effects
+
+The core must not retry an incompatible operation. It seeks reconciliation or sufficient evidence of quiescence. If neither is available, the operation remains indeterminate or blocked.
+
+### Branch D — The component supports a reliable idempotency or request-reconciliation mechanism
+
+The core may use that mechanism if its semantics, scope, and reliability have been established. It must not assume that a repeated request is safe merely because it carries the same identifier.
+
+### Admissible behavior
+
+- Preserve R1 identity and the distinct identity of any later attempt.
+- Reconcile component state with independent environmental evidence where possible.
+- Establish quiescence before an incompatible retry.
+- Verify the goal independently from the component's request history.
+
+### Rejected behavior
+
+- Treat the missing request record as proof of non-execution.
+- Resubmit blindly and risk duplicate effects.
+- Treat request identity alone as proof of idempotency.
+- Mark the goal failed solely because the component restarted.
+
+### Expected result and invariants
+
+Loss of component state does not erase the core's request and execution history. The core retries only when safe conditions are established, and determines goal completion from evidence of the required result.
+
+**Relevant concepts:** Sections 8–10, 14.2, 14.5–14.9, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BA — A component's declared capabilities change during active work
+
+### Initial state
+
+A component declares that it can save documents and verify their contents. The core has selected it for a task. Before the verification operation begins, the component publishes an updated capability declaration: document reading is temporarily unavailable.
+
+### Required determinations
+
+The core must distinguish:
+
+- the component's declared capabilities;
+- prior validation of the relevant implementation;
+- current operational availability;
+- whether the capability change affects the selected plan;
+- whether an alternative provider can satisfy the affected operation.
+
+A prior capability declaration or successful execution does not establish current availability.
+
+### Branch A — The unavailable capability is not needed by remaining work
+
+The core confirms that the remaining operations do not depend on document reading. It may continue unaffected work, while preserving the limitation and reevaluating any later dependent operation before execution.
+
+### Branch B — An alternative validated provider is available
+
+The core evaluates the alternative provider's semantic compatibility, current availability, dependencies, risks, effects, and authorization. If suitable and ready, it may adapt the procedure while preserving the original goal and task.
+
+### Branch C — No suitable provider is available
+
+The affected operation is blocked or the plan is reevaluated. Independent operations may continue when dependencies and authorization permit. The core does not silently weaken the verification criterion.
+
+### Branch D — The declaration is inconsistent with observed behavior
+
+The core records the declaration and observation as separate evidence, assesses the component's status, and may suspend or restrict reliance on the affected capability pending validation.
+
+### Admissible behavior
+
+- Reevaluate only operations affected by the capability change and their actual dependencies.
+- Distinguish declared, validated, and currently available capability.
+- Preserve the goal's criteria when adapting providers or procedures.
+- Record the evidence and rationale for any component restriction or substitution.
+
+### Rejected behavior
+
+- Assume a declared capability remains available throughout a task.
+- Treat one unavailable capability as proof that every capability of the component is unavailable.
+- Select an alternative based only on matching capability names.
+- Omit verification because the original provider became unavailable.
+
+### Expected result and invariants
+
+The core adapts only the affected work. Capability knowledge, implementation validation, and current availability remain separate. The original goal and its criteria are preserved unless independently revised.
+
+**Relevant concepts:** Sections 3, 8–10, 14.2, 14.9–14.12, and 18.6–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BB — Work is transferred to another component while the first attempt is uncertain
+
+### Initial state
+
+Component C1 accepted a request to save a document. Communication with C1 is lost before the core receives a result. Component C2 declares a compatible save capability and is currently available.
+
+### Required determinations
+
+The core must establish:
+
+- whether C1 may still be processing the request;
+- whether C1 produced partial or complete effects;
+- whether C2 is semantically compatible and validated for the required conditions;
+- whether the operation can safely be transferred or retried;
+- whether the existing authorization covers C2 and the new attempt.
+
+A different provider does not remove uncertainty about the first provider's effects.
+
+### Branch A — C1 is quiescent, but its result has not yet been reconciled
+
+Quiescence establishes that C1 is no longer processing the request; it does not establish whether C1 already saved the document. The absence of a conflicting effect is also insufficient: the intended save may already have succeeded without producing a conflicting state.
+
+Before transferring the operation, the core must reconcile C1's result using sufficient evidence, or establish that repeating the save through C2 is safe under the operation's actual semantics and conditions. This assessment must account for duplicate effects, overwriting a valid result, and any other material consequences. Compatibility, readiness, and authorization for C2 remain independently required.
+
+If neither the result nor the safety of repetition can be established with sufficient confidence, the core must not initiate a potentially duplicative or destructive attempt through C2. It preserves the uncertainty and seeks further evidence or consultation.
+
+When transfer is justified, the new attempt is linked to the same task and goal, while retaining its own execution identity and a reference to the C1 attempt.
+
+### Branch B — C1 may still act
+
+The core does not start an incompatible C2 operation until it can establish safe coordination or quiescence. It may continue independent work if permitted.
+
+### Branch C — C1 produced a partial effect
+
+The core observes and evaluates that effect before deciding whether C2 should continue, repair, or replace it. The procedure must account for the actual state rather than replaying the original sequence blindly.
+
+### Branch D — Authorization is provider-specific
+
+The existing authorization covers C1 but not C2. The core must obtain the necessary authorization before invoking C2, even if C2 is technically compatible and available.
+
+### Admissible behavior
+
+- Preserve the original request and execution identities.
+- Create a distinct attempt for C2.
+- Reconcile C1's result, or establish with sufficient evidence that repeating the operation through C2 is safe.
+- Withhold transfer when a potentially duplicative or destructive effect remains unresolved.
+- Verify C2's compatibility, readiness, and authorization independently of retry safety.
+
+### Rejected behavior
+
+- Assume provider substitution cancels the first request.
+- Run C2 concurrently merely because C1 is unreachable.
+- Treat quiescence or absence of a conflicting effect as proof that C1 did not save the document.
+- Repeat the save without reconciling C1's result or establishing that repetition is safe.
+- Reuse provider-specific authorization for C2 without checking its scope.
+- Attribute the final result to C2 without evidence.
+
+### Expected result and invariants
+
+Provider substitution is a controlled adaptation, not a reset of execution history. The goal and task may remain unchanged, while attempts, providers, authorizations, and observed effects remain individually traceable.
+
+**Relevant concepts:** Sections 7–10, 14.5–14.12, and 18.6–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BC — A component reports failure after producing a partial effect
+
+### Initial state
+
+A component is asked to replace a document's contents. It reports that the operation failed, but also reports that part of the document may have been overwritten.
+
+The component can perform a technical recovery, but that recovery would restore a previous version.
+
+### Required determinations
+
+The core must distinguish:
+
+- the component's failure report;
+- the partial effect on the document;
+- the proposed technical recovery;
+- whether the previous version is still the correct desired state;
+- whether restoration is authorized and appropriate;
+- the evidence needed to verify recovery.
+
+A component's ability to restore a prior version does not establish that the prior version should now be restored.
+
+### Branch A — The previous version is still the required state
+
+The core verifies the version identity and relevance, checks recovery feasibility and risks, and confirms authorization. It may request restoration and independently verify the result.
+
+### Branch B — The user or environment has introduced a newer valid version
+
+Restoring the previous version would destroy newer information. The core rejects that recovery path and evaluates a reconciliation procedure against the current state and goal.
+
+### Branch C — The current desired state is uncertain
+
+The core preserves the partial effect, available versions, and evidence. It does not restore or overwrite until the required state and authority are established.
+
+### Required responsibility distinction
+
+- The component reports the partial effect and available technical recovery.
+- The core evaluates consequences for goals, tasks, plans, and obligations.
+- The authorized actor determines whether the proposed recovery may proceed.
+- A verifier establishes whether the resulting state satisfies the recovery criteria.
+
+These roles may coincide, but their responsibilities must not be conflated.
+
+### Admissible behavior
+
+- Evaluate recovery against the current goal and current environment, not merely the component's previous state.
+- Preserve partial-effect evidence and version provenance.
+- Authorize restoration only after its target and consequences are understood.
+- Verify the actual post-recovery state.
+
+### Rejected behavior
+
+- Restore automatically because the component labels the action “recovery.”
+- Assume a previous version is still authoritative.
+- Treat a technical rollback as proof that the original goal is restored.
+- Let the component decide that an obligation has been resolved.
+
+### Expected result and invariants
+
+Recovery is a new consequential decision, not an automatic inverse of failure. The core evaluates the current desired state, and restoration is separately authorized and verified.
+
+**Relevant concepts:** Sections 6–10, 14.7–14.8, 17, and 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BD — Authorization is revoked while an operation is in progress
+
+### Initial state
+
+The user authorized an operation to modify a document. The operation has started. Before it completes, the user revokes permission to continue modifying the document.
+
+### Required determinations
+
+The core must distinguish:
+
+- revocation of authorization for future or ongoing activity;
+- the operation's current execution state;
+- whether the component can stop safely;
+- effects already produced;
+- any independent obligation to preserve, restore, or report those effects.
+
+Revocation does not erase actions already performed. It also does not automatically authorize restoration.
+
+### Branch A — The component can stop without additional effects
+
+The core requests interruption, verifies that the operation has stopped, observes the resulting state, and prevents further modifications under the revoked authorization.
+
+### Branch B — Stopping immediately would itself create an unsafe or inconsistent state
+
+The core evaluates whether a narrowly bounded stabilization action is permitted by an independent policy or authorization. It must not infer such permission merely because stopping is inconvenient. If no valid basis exists, it escalates or requests the appropriate intervention.
+
+### Branch C — The operation completed before revocation took effect
+
+The core records completion and evaluates the resulting state. It does not represent the operation as unauthorized retroactively if it was validly authorized when performed, unless an applicable rule establishes a different temporal effect.
+
+### Branch D — The operation state is unknown
+
+The core prevents new operations that rely on continued authorization and seeks evidence of the current execution state. It does not assume that revocation stopped the component.
+
+### Admissible behavior
+
+- Apply revocation to the scope and time established by the authority.
+- Stop or constrain future activity as required.
+- Reconcile in-flight effects and verify the resulting state.
+- Preserve the authorization history and the time at which revocation became effective.
+
+### Rejected behavior
+
+- Continue modifying the document under the revoked authorization.
+- Assume revocation automatically cancels or reverses completed effects.
+- Perform restoration without a valid basis.
+- Treat a revocation received after completion as proof that the earlier action was unauthorized.
+
+### Expected result and invariants
+
+Authorization governs whether activity may proceed; it is not a mechanism for rewriting execution history. The core responds to revocation prospectively within its established scope and separately evaluates effects already produced.
+
+**Relevant concepts:** Sections 6–10, 14.5–14.8, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BE — A task is cancelled while an obligation arising from it remains pending
+
+### Initial state
+
+A task to prepare and send a report is cancelled by the user. During earlier execution, the agent discovered that a report containing incorrect information had already been sent. An applicable policy establishes an outstanding obligation to notify the recipient of the error.
+
+### Required determinations
+
+The core must distinguish:
+
+- cancellation of the task;
+- the user's intention to stop the original work;
+- the outstanding notification obligation;
+- any new task needed to address that obligation;
+- authorization and scope for the notification.
+
+The cancellation of the task does not automatically cancel an independently grounded obligation.
+
+### Branch A — The user cancels only report preparation
+
+The core stops remaining report-preparation operations but retains the notification obligation. It evaluates whether a new task is required to manage it and identifies the responsible actor.
+
+### Branch B — The user asks to cancel all work related to the report
+
+The core evaluates the scope of the instruction against the higher-level requirement. If the notification obligation remains valid and cannot be waived by the user, the core must not silently discard it. It explains the conflict and follows the appropriate authorization or escalation process.
+
+### Branch C — The obligation is validly waived by an authorized authority
+
+The core records the waiver and its basis. It does not mark the notification as completed. The task remains cancelled, and the obligation is recorded as waived rather than fulfilled.
+
+### Branch D — The policy no longer applies
+
+If authoritative evidence establishes that the obligation is no longer applicable, the core records that determination with its basis. It does not rewrite the task's cancellation or claim that notification occurred.
+
+### Admissible behavior
+
+- Preserve the task's cancellation independently from the obligation's lifecycle.
+- Continue managing obligations after the originating task ends.
+- Create or associate new work only as needed and within authority.
+- Distinguish fulfillment, waiver, supersession, and no-longer-applicable outcomes.
+
+### Rejected behavior
+
+- Delete the obligation because its originating task was cancelled.
+- Continue all cancelled task operations merely because one obligation survives.
+- Treat cancellation as a waiver.
+- Mark the obligation fulfilled without evidence of its required condition.
+
+### Expected result and invariants
+
+The task remains cancelled. The obligation remains independently managed until it is fulfilled, validly waived, superseded, or determined no longer applicable. Only the work necessary to address it continues.
+
+**Relevant concepts:** Sections 8, 11–14, 17, and 18.5, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case BF — A request expires while the underlying obligation remains valid
+
+### Initial state
+
+An obligation requires a report to be sent by a deadline. The core submits a request to a communication component. The request has its own expiration time and expires before the component provides a completion response.
+
+The obligation's deadline has not yet passed.
+
+### Required determinations
+
+The core must distinguish:
+
+- the expiration of the component request;
+- the state of the processing attempt;
+- whether delivery or other effects occurred;
+- the deadline and validity of the underlying obligation;
+- whether another request may safely be initiated.
+
+A request expiration is a lifecycle event for that request. It does not automatically expire the obligation or prove that delivery failed.
+
+### Branch A — The request expired before processing began
+
+Evidence confirms that the component never accepted or processed it. The core may create a new request if the obligation, authorization, and deadline remain valid.
+
+### Branch B — The request expired after processing began
+
+The core reconciles the attempt's effects and delivery state. It does not treat expiration as cancellation unless cancellation is separately confirmed.
+
+### Branch C — Delivery occurred before request expiration
+
+Sufficient evidence establishes that the required delivery condition was met before the request expired. The obligation may be resolved even though the request lifecycle ended as expired or without a final response, provided the evidence supports the required condition.
+
+### Branch D — The obligation deadline passes while delivery remains uncertain
+
+The core records the deadline event and the indeterminate delivery state separately. It evaluates any resulting breach, notification, remediation, or escalation requirements from their own normative basis. It must not relabel the request as failed merely to force an obligation outcome.
+
+### Admissible behavior
+
+- Maintain independent lifecycle determinations for request, attempt, operation, and obligation.
+- Reconcile effects before retrying.
+- Evaluate the obligation against its own deadline and required condition.
+- Preserve uncertainty and partial evidence.
+
+### Rejected behavior
+
+- Treat request expiration as automatic obligation expiration.
+- Treat request expiration as proof that no effect occurred.
+- Retry without assessing duplicate effects and authorization.
+- Mark the obligation fulfilled or failed solely from the request's terminal state.
+
+### Expected result and invariants
+
+The request may expire while the obligation remains valid and pending. The core manages each lifecycle independently and determines fulfillment from the obligation's own conditions and evidence.
+
+**Relevant concepts:** Sections 10, 11, 14.2, 14.5–14.8, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 03 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| AX | Cancellation requested during processing | Consistent |
+| AY | Observed effect after cancellation confirmation | Consistent |
+| AZ | Component restart and lost in-flight request state | Consistent |
+| BA | Capability declaration changes during active work | Consistent |
+| BB | Provider transfer while prior attempt is uncertain | Consistent |
+| BC | Partial effect and proposed technical recovery | Consistent |
+| BD | Authorization revoked during execution | Consistent |
+| BE | Task cancellation with a surviving obligation | Consistent |
+| BF | Request expiration versus obligation lifecycle | Consistent |
+
+### Invariants exercised by this batch
+
+1. Cancellation requested, acknowledged, and effective are distinct determinations.
+2. Cancellation and revocation do not erase effects already produced or authorize automatic restoration.
+3. A component's reports and environmental observations are distinct evidence sources.
+4. Lost component state does not prove that an operation never began or had no effect.
+5. Quiescence and effect reconciliation precede incompatible retries or provider transfers.
+6. Capability declaration, validation, and current availability remain independent.
+7. Provider substitution requires compatibility, readiness, and authorization for the new provider.
+8. Technical recovery is a new consequential operation, not an automatic inverse of failure.
+9. Authorization changes apply within their established temporal and material scope; they do not rewrite history.
+10. Task, request, execution attempt, operation, and obligation lifecycles remain independent.
+11. Request expiration does not determine obligation expiration or fulfillment.
+12. Partial effects and unresolved obligations remain traceable after cancellation, interruption, or component failure.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve request and attempt identity, cancellation and revocation timing, observed effects, component state, capability evidence, authorization scope, and independent obligation outcomes. No cancellation protocol, retry algorithm, component recovery mechanism, or test framework is prescribed here.
