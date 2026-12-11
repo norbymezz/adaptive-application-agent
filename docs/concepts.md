@@ -1317,6 +1317,8 @@ Each intention has its own validity. Relationships between intentions do not aut
 
 A **suspended** intention is temporarily not being pursued, while retaining its identity, purpose, and history. A **blocked** intention remains valid but cannot currently progress because of a condition such as missing authorization, an unavailable resource, an unmet dependency, or an external condition. A blocked intention is not thereby abandoned or suspended.
 
+Abandonment must not be inferred solely from inactivity, the passage of time, or lack of follow-up. It may be determined from other sufficient contextual evidence. When the evidence is uncertain and the determination would affect a relevant decision, the agent should preserve that uncertainty and ask the user rather than treating the intention as abandoned.
+
 An intention may be satisfied or abandoned and later be reactivated if the user resumes the same fundamental purpose. Reactivation preserves its identity and history. It does not automatically reopen previous tasks or goals; those must be reassessed.
 
 The complete set of intention lifecycle states and transitions has not yet been finalized. In particular, identification is an epistemic determination rather than necessarily a lifecycle state, and validity must not be collapsed into a single undifferentiated status.
