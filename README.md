@@ -47,7 +47,8 @@ No particular programming language, automation framework, model provider, or int
 
 - [Working rules](AGENTS.md)
 - [Concepts and terminology](docs/concepts.md)
+- [Functional validation scenarios](docs/validation-scenarios.md)
 
 ## Project status
 
-This repository is at the foundational design stage. The concepts described in the documentation are design agreements and working principles; they should not be read as claims that the corresponding functionality has already been implemented.
+The repository is at the foundational design stage. The concepts described in the documentation are design agreements and working principles; the validation scenarios are conceptual specifications, not implemented functionality or executable tests. Neither should be read as claims that the corresponding functionality has already been implemented.
