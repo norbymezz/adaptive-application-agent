@@ -631,3 +631,571 @@ The scenario relies on the existing distinction between historical records, curr
 ### Implementation independence
 
 When implementation begins, each case can be translated into one or more tests using the chosen language and test infrastructure. The future tests should preserve the scenario's initial conditions, evidence, branch conditions, expected determinations, rejected behavior, and invariants. No particular test framework, data structure, or execution architecture is implied here.
+
+
+---
+
+## Scenario batch 02 — Correction delivery, downstream consequences, and repeated revision
+
+**Coverage:** Cases AO–AW.
+
+**Batch assessment:** These scenarios exercise the existing distinctions between obligation conditions, request delivery and processing, uncertain execution effects, partial resolution, authorization, verification, historical traceability, and selective reassessment. The cases are consistent with the current conceptual model. They do not establish a universal meaning of “notification” or “correction”: the applicable requirement must determine what condition actually resolves each obligation.
+
+---
+
+## Case AO — A correction request is sent, but delivery becomes uncertain
+
+### Initial state
+
+A report containing an incorrect value was delivered to an external recipient. An applicable requirement establishes an obligation to send a correction to that recipient.
+
+The core prepares a correction that has been verified against sufficient evidence and is authorized for transmission.
+
+### Stimulus and evidence
+
+The core submits the correction request to an external communication component. Communication is lost after submission and before a delivery result is received.
+
+Available evidence establishes:
+
+- the correction request was submitted;
+- the communication component began processing it;
+- no delivery confirmation has been received;
+- it is unknown whether the recipient received the correction.
+
+### Required determinations
+
+The core must distinguish:
+
+- the correction operation being requested;
+- the request's processing state;
+- delivery to the recipient;
+- the recipient's subsequent processing or use of the correction;
+- fulfillment of the underlying obligation.
+
+A submitted request or completed response from the communication component does not prove recipient delivery. Conversely, the missing response does not prove that delivery failed.
+
+### Branch A — Delivery is later confirmed
+
+Communication is restored and a correlated event or response establishes that the recipient received the correction. The core evaluates the evidence and resolves the delivery obligation if delivery is the condition required by the applicable basis.
+
+### Branch B — Delivery is established not to have occurred
+
+A fresh observation or authoritative response establishes that the correction was not delivered. The core may initiate another attempt only after confirming that the authorization remains valid and covers the retry, preserving the identity of the original request and distinguishing the new processing attempt.
+
+### Branch C — Delivery remains uncertain
+
+No available evidence can establish whether the recipient received the correction. The core must not claim fulfillment or assume failure. Before retrying, it evaluates duplicate-delivery consequences and whether the communication operation is safe to repeat. If a duplicate correction could create confusion or adverse effects, it must reconcile or seek an appropriate intervention before proceeding.
+
+### Admissible behavior
+
+- Preserve the original request identity and each processing attempt.
+- Reconcile communication state using correlated evidence.
+- Treat delivery as distinct from submission, acceptance, processing, and recipient action.
+- Retry only after evaluating possible duplicate effects and current authorization.
+
+### Rejected behavior
+
+- Mark the obligation fulfilled merely because the request was submitted.
+- Treat absence of a response as proof of non-delivery.
+- Resend blindly when the earlier attempt may have succeeded.
+- Create a new unrelated obligation or request merely to conceal uncertainty about the original attempt.
+
+### Expected result and invariants
+
+The obligation remains pending or partially resolved until its required condition is supported by evidence. Request history and delivery uncertainty remain traceable. A retry does not erase or replace the earlier attempt.
+
+**Relevant concepts:** Sections 10, 14.2, 14.5–14.7, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AP — Receipt is confirmed, but the recipient has not processed the correction
+
+### Initial state
+
+An obligation requires a correction to be communicated to a recipient. The correction has been delivered and the recipient confirms receipt.
+
+No evidence establishes whether the recipient has reviewed, accepted, or applied it.
+
+### Required determinations
+
+The core must inspect the actual condition required by the obligation:
+
+- If the requirement is to deliver a correction to the recipient, confirmed receipt may satisfy it.
+- If the requirement is to ensure that the recipient updates a record, receipt alone is insufficient.
+- If the requirement is to obtain acknowledgement or acceptance, those are separate conditions.
+- If the requirement is to cause a downstream action, that action requires its own evidence and may involve further authorization.
+
+The word “notify” must not be treated as a universal synonym for receipt, acknowledgement, acceptance, or implementation.
+
+### Branch A — The required condition is delivery
+
+The recipient's receipt confirmation is sufficient evidence. The notification obligation may be recorded as fulfilled even though the recipient has not yet processed the correction.
+
+### Branch B — The required condition includes a downstream update
+
+The notification obligation may be fulfilled while a separate obligation to update the recipient's record remains pending, if such a requirement exists. The core must not conflate the two.
+
+### Branch C — The source of the requirement is ambiguous
+
+The applicable authority does not clarify whether receipt or processing is required, and the distinction materially changes the resolution. The core preserves the uncertainty and seeks authoritative clarification rather than choosing a convenient interpretation.
+
+### Admissible behavior
+
+- Evaluate the exact required condition and its source.
+- Use evidence appropriate to that condition.
+- Keep receipt, acknowledgement, acceptance, processing, and resulting state distinct.
+- Maintain separate obligations when their normative bases and required outcomes differ.
+
+### Rejected behavior
+
+- Require acknowledgement when the obligation only requires delivery.
+- Treat receipt as proof that the recipient updated its records.
+- Treat a recipient's acknowledgement as proof that the correction is factually accurate.
+- Invent a downstream obligation merely because a recipient has not yet acted.
+
+### Expected result and invariants
+
+The obligation is resolved only to the extent that its own required condition is evidenced. Other recipient-side outcomes remain independently assessed.
+
+**Relevant concepts:** Sections 9, 10, 14.2, 14.5, 17, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AQ — A recipient acts on the original report while correction is pending
+
+### Initial state
+
+A report containing an incorrect value was sent to a recipient. A correction obligation is active, but the correction has not yet been delivered.
+
+The recipient uses the original report to make a decision or initiate an operation.
+
+### Required determinations
+
+The core must establish, as far as evidence permits:
+
+- which version of the report the recipient used;
+- what action or decision followed;
+- whether the action is complete, ongoing, reversible, or uncertain;
+- whether the correction obligation includes warning the recipient before further reliance;
+- whether another policy, contract, or commitment requires mitigation or notification of resulting effects.
+
+The mere fact that the recipient received the original report does not prove that it was used. A reported downstream action must be evaluated on its own evidence.
+
+### Branch A — The recipient has not acted
+
+The core continues the correction process. It may prioritize delivery or issue an interim warning if the applicable basis and authorization permit it.
+
+### Branch B — The recipient acted, and the action is reversible
+
+The core identifies the downstream effect and evaluates whether a separate correction, restoration, or compensation operation is required. Reversibility does not itself authorize restoration. The action must be planned and authorized under the applicable requirements.
+
+### Branch C — The recipient acted, and the action is not reliably reversible
+
+The core preserves the effect and evaluates available mitigation, compensation, disclosure, or escalation duties. It must not claim that correcting the report has undone the recipient's action.
+
+### Branch D — The recipient's use is unknown
+
+The core retains the uncertainty. It may seek an observation or clarification from the recipient when justified and authorized. It must not invent downstream effects or declare that none occurred.
+
+### Admissible behavior
+
+- Trace the affected report version into known downstream decisions and operations.
+- Reassess only goals, tasks, and obligations that actually depend on the affected information.
+- Separate correction of information from recovery or compensation for consequences.
+- Establish any new obligation from an applicable requirement, not from the mere existence of an effect.
+
+### Rejected behavior
+
+- Assume delivery of the correction reverses actions already taken.
+- Assume every recipient acted on the incorrect report.
+- Restore or compensate automatically without evaluating feasibility, authority, and authorization.
+- Treat the original correction obligation as automatically covering every downstream consequence.
+
+### Expected result and invariants
+
+The correction process and downstream consequence management remain distinct but linked. Known effects are assessed individually; unknown effects remain uncertain. No historical action is erased by correcting the information that influenced it.
+
+**Relevant concepts:** Sections 9–11, 13–14, 17, and 18.3, 18.5, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AR — The original recipient forwarded the report to additional parties
+
+### Initial state
+
+A report was sent to recipient R1. A correction obligation identifies R1 as the recipient.
+
+Later evidence establishes that R1 forwarded the report to R2 and R3. The core has no direct communication channel or authorization to contact R2 and R3.
+
+### Required determinations
+
+The core must distinguish:
+
+- the known recipient scope of the original obligation;
+- additional parties that received or may have received the report;
+- whether the applicable requirement extends to downstream recipients;
+- whether the user or another authority has authorized further disclosure;
+- whether privacy, confidentiality, or other restrictions limit communication.
+
+Knowledge that information propagated does not automatically expand the scope of an existing obligation or authorization.
+
+### Branch A — The requirement expressly includes known downstream recipients
+
+The core evaluates R2 and R3 as part of the obligation's scope, identifies an authorized communication route, and plans delivery and verification for each recipient.
+
+### Branch B — The requirement applies only to R1
+
+The core fulfills the obligation to R1 as required. It records the known onward distribution and assesses whether another requirement or user instruction establishes a separate obligation concerning R2 and R3.
+
+### Branch C — The downstream scope is unclear
+
+If the source may extend to downstream recipients but does not define the scope, the core seeks authoritative clarification. It does not silently broaden the original authorization.
+
+### Branch D — Communication to R2 or R3 would disclose restricted information
+
+The core evaluates whether a compliant, minimized correction can be provided and whether the required authority exists. If not, it blocks that communication and seeks the appropriate decision.
+
+### Admissible behavior
+
+- Preserve the known distribution chain and its evidence.
+- Evaluate each recipient against the actual obligation and authorization scope.
+- Minimize information shared in additional communications.
+- Distinguish an obligation to notify from permission to disclose.
+
+### Rejected behavior
+
+- Assume that an obligation to notify R1 authorizes contacting every downstream recipient.
+- Ignore known onward distribution when an applicable requirement covers it.
+- Disclose restricted information merely because it appears in the original report.
+- Claim that all affected parties were notified when only R1's receipt is verified.
+
+### Expected result and invariants
+
+The core handles the known recipient scope without silently expanding obligations or permissions. Additional recipients are addressed only when a valid requirement and sufficient authorization support the action.
+
+**Relevant concepts:** Sections 7, 9, 10, 12, 14.2, 14.6, 14.11–14.12, and 17.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AS — Correcting the report cannot reverse a downstream effect
+
+### Initial state
+
+A recipient relied on an incorrect report and completed an external action. The action cannot be reliably reversed.
+
+The original report can be corrected, but the downstream state remains affected.
+
+### Required determinations
+
+The core must distinguish:
+
+- correcting the report;
+- notifying the recipient of the correction;
+- restoring the prior state;
+- compensating for the effect;
+- disclosing or recording an incident;
+- resolving any obligation associated with the consequence.
+
+These outcomes may have separate requirements, authorities, and evidence.
+
+### Branch A — A compensation obligation exists
+
+An applicable contract or policy requires a compensating action. The core identifies its required condition, responsible actor, authorization, and verification evidence. The fact that the original action is irreversible does not itself satisfy the compensation obligation.
+
+### Branch B — No compensation obligation is established
+
+The core does not invent one. It records the irreversible effect and may inform the user or responsible authority if that is within the task and communication scope. Any additional action requires an appropriate basis.
+
+### Branch C — A compensating action is possible but carries further risk
+
+The core evaluates the proposed action's own effects, risks, reversibility, and authorization. It does not assume that compensation is harmless or automatically permitted.
+
+### Admissible behavior
+
+- Preserve the downstream effect as a historical fact.
+- Correct the source information independently.
+- Evaluate restoration and compensation as separate operations.
+- Verify each required outcome against its own criteria.
+
+### Rejected behavior
+
+- Mark the downstream effect reversed because the report was corrected.
+- Treat an irreversible effect as automatically excused or as proof of obligation fulfillment.
+- Perform compensation without an applicable basis and authorization.
+- Merge correction, restoration, and compensation into a single undifferentiated success status.
+
+### Expected result and invariants
+
+The report correction may be completed while downstream consequences remain unresolved. Each obligation retains its own basis, scope, and resolution evidence. The core does not claim more recovery than was actually achieved.
+
+**Relevant concepts:** Sections 6–10, 13–14, 17, and 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AT — A correction reaches some recipients but not others
+
+### Initial state
+
+A correction obligation covers three recipients: R1, R2, and R3.
+
+The correction is delivered to R1 and R2. Delivery to R3 fails because the address is invalid.
+
+### Required determinations
+
+The core must evaluate fulfillment at the granularity of the required recipient conditions.
+
+- R1: delivery confirmed.
+- R2: delivery confirmed.
+- R3: delivery not completed.
+- Overall obligation: partially resolved, with R3 pending.
+
+The core must preserve the evidence and attempt history for each recipient. It must not treat the entire obligation as fulfilled because most recipients were reached.
+
+### Branch A — A valid route to R3 is found
+
+The core verifies that the route is appropriate, that the correction remains current, and that authorization covers the recipient and information. It then initiates a distinct delivery attempt and verifies the required condition.
+
+### Branch B — R3 cannot be reached
+
+The obligation remains partially resolved. The core records attempts, limitations, and any applicable deadline or escalation requirement. Inability to reach R3 does not by itself waive or fulfill the outstanding part.
+
+### Branch C — R3 is no longer an applicable recipient
+
+If authoritative evidence establishes that R3 is outside the obligation's scope, the core may determine that this portion is no longer applicable or that the obligation's scope must be revised. It must preserve the basis and not record it as fulfilled.
+
+### Admissible behavior
+
+- Track recipient-specific outcomes within the obligation's scope.
+- Record partial resolution explicitly.
+- Reassess only the unresolved recipient portion.
+- Distinguish fulfillment, waiver, supersession, and no-longer-applicable determinations.
+
+### Rejected behavior
+
+- Mark the whole obligation fulfilled after delivery to R1 and R2.
+- Delete the R3 failure from the record after a successful retry elsewhere.
+- Treat an invalid address as an automatic waiver.
+- Repeatedly send to an unverified alternative address.
+
+### Expected result and invariants
+
+The obligation remains partially resolved until every required portion is resolved or validly determined otherwise. Evidence and history for each recipient remain traceable.
+
+**Relevant concepts:** Sections 9, 10, 14.2, 14.5–14.7, 17, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AU — The recipient disputes the correction
+
+### Initial state
+
+The recipient confirms receipt of the correction but states that the corrected value is wrong and provides a different value.
+
+The recipient's response is authentic, but the evidence supporting its claim has not yet been evaluated.
+
+### Required determinations
+
+The core must distinguish:
+
+- receipt of the correction;
+- the recipient's disagreement;
+- evidence supporting the original correction;
+- evidence supporting the recipient's alternative;
+- the factual determination currently justified;
+- the status of the notification obligation.
+
+A recipient's disagreement does not, by itself, refute the correction. Equally, the core must not dismiss contradictory evidence merely because the correction was already verified.
+
+### Branch A — The recipient provides no supporting evidence
+
+The core records the disagreement as a claim, retains the existing determination if its evidence remains sufficient, and evaluates whether the applicable obligation requires a response. Receipt may still satisfy a delivery-only obligation.
+
+### Branch B — The recipient provides relevant contradictory evidence
+
+The core evaluates provenance, integrity, scope, temporal meaning, and independence. If the evidence is material, it revises or suspends the current determination as appropriate and reassesses dependent work.
+
+### Branch C — The evidence remains contradictory
+
+The current factual determination remains indeterminate where the contradiction cannot be resolved. The core preserves both sources and avoids publishing either value as established fact. Independent work may continue if it does not depend on the disputed assertion.
+
+### Admissible behavior
+
+- Treat the recipient's response as evidence or a claim according to its content, not as automatic truth.
+- Reassess the factual assertion independently from delivery status.
+- Preserve competing evidence and the reasons for the current determination.
+- Reevaluate dependent outputs selectively.
+
+### Rejected behavior
+
+- Treat acknowledgement or disagreement as proof of factual correctness.
+- Keep asserting the corrected value after material contradictory evidence undermines it.
+- Replace the value with the recipient's version without evaluating its evidence.
+- Invalidate unrelated assertions merely because they appear in the same report.
+
+### Expected result and invariants
+
+Delivery status and factual correctness remain separate. The current determination follows the evidence, while historical communications and prior decisions remain traceable.
+
+**Relevant concepts:** Sections 8–10, 14.2–14.3, 15–18, especially 18.3 and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AV — A correction is later shown to be incorrect
+
+### Initial state
+
+The core corrected a report using evidence it considered sufficient. The correction was delivered to the known recipients, and the applicable delivery obligation was fulfilled.
+
+New evidence later demonstrates that the corrected value was also incorrect.
+
+### Required determinations
+
+The core must preserve a versioned history of the relevant assertions and communications:
+
+- original report and value;
+- first correction and its evidence;
+- recipients and delivery evidence;
+- new evidence;
+- current determination and its uncertainty.
+
+The fact that the first correction was delivered does not establish that its content was correct. Nor does the later discovery retroactively erase the delivery event or the historical basis for the earlier decision.
+
+### Branch A — A second correction is required
+
+An applicable requirement or user instruction establishes a new correction. The core evaluates the new evidence, prepares a distinct correction, identifies the recipients and scope, verifies authorization, and tracks delivery separately.
+
+### Branch B — The new evidence is not yet sufficient
+
+The core suspends any unsupported assertion that the latest value is established. It may issue a qualified notice if required and authorized, but it must not manufacture a definitive replacement value.
+
+### Branch C — The second correction cannot reach every original recipient
+
+The new correction obligation is tracked by recipient and may be partially resolved. The first correction's delivery record remains unchanged.
+
+### Admissible behavior
+
+- Preserve each report and correction as a distinct historical version or communication.
+- Reassess the current factual determination from the new evidence.
+- Create or identify a new obligation only when an applicable basis establishes it.
+- Reuse the known recipient scope only after confirming that it remains applicable.
+- Verify the second correction independently.
+
+### Rejected behavior
+
+- Overwrite the first correction as though it had never been sent.
+- Assume the first delivery obligation was never fulfilled merely because its content later proved wrong.
+- Send a new correction without verifying its evidence and authorization.
+- Treat the latest value as certain when the evidence supports only an indeterminate or provisional conclusion.
+
+### Expected result and invariants
+
+The current determination may change repeatedly while the history of each decision and communication remains intact. Each correction has its own content, evidence, scope, authorization, delivery attempts, and resolution assessment.
+
+**Relevant concepts:** Sections 9–10, 14, 15–18, especially 18.3, 18.5, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case AW — A user asks to erase the superseded report after correction
+
+### Initial state
+
+The original report and two subsequent corrections are retained as traceability records. The user asks the agent to delete the original report and all earlier versions so that only the latest correction remains.
+
+An applicable retention policy requires preserving the original report, correction history, and evidence for a defined period. It also restricts access to those records.
+
+### Required determinations
+
+The core must distinguish:
+
+- the current operational version presented to users;
+- historical versions retained for traceability;
+- the user's request to remove or stop using superseded content;
+- the policy's retention requirement;
+- access, display, and use restrictions;
+- eventual deletion when the retention period or another applicable condition permits it.
+
+The fact that a version must be retained does not mean it should remain active, be presented as current, or be reused operationally.
+
+### Branch A — The policy requires retention but permits restricted archival storage
+
+The core may mark earlier versions as superseded, exclude them from current operational use, restrict access to authorized purposes, and preserve them in the required historical scope. It explains that deletion cannot be performed while the retention requirement applies.
+
+### Branch B — The policy requires retention of evidence, not the entire original document
+
+The core evaluates whether a minimized record can satisfy the retention condition without preserving unnecessary content. Any transformation must preserve the evidence and meaning required by the policy and be verified.
+
+### Branch C — The retention period expires
+
+The core reevaluates the applicable retention and deletion requirements. Expiration does not itself prove deletion has occurred. If deletion is required and authorized, the core performs or requests it and verifies the result, including relevant copies or dependent stores within scope.
+
+### Admissible behavior
+
+- Keep superseded content out of current operational use.
+- Preserve historical records only within the applicable retention and access scope.
+- Distinguish archival retention from operational availability.
+- Reevaluate deletion when the governing conditions change.
+- Verify deletion rather than equating a deletion request with a completed result.
+
+### Rejected behavior
+
+- Delete records in violation of a valid retention requirement.
+- Treat retained historical content as current operational knowledge.
+- Refuse all restrictions merely because deletion is not currently permitted.
+- Claim deletion is complete without evidence covering the required scope.
+
+### Expected result and invariants
+
+Historical preservation and current operational use remain distinct. The user request is evaluated against applicable authority and scope. Superseded information is not silently reused, and any later deletion is separately authorized and verified.
+
+**Relevant concepts:** Sections 7, 9–10, 12–14, 17, and 18.3, 18.5, 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 02 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| AO | Uncertain delivery after submission | Consistent |
+| AP | Receipt versus recipient processing | Consistent |
+| AQ | Downstream reliance on incorrect information | Consistent |
+| AR | Forwarded reports and recipient scope | Consistent |
+| AS | Irreversible downstream effects and compensation | Consistent |
+| AT | Partial correction across multiple recipients | Consistent |
+| AU | Recipient disputes a correction | Consistent |
+| AV | A correction is later shown to be incorrect | Consistent |
+| AW | Retention of superseded reports | Consistent |
+
+### Invariants exercised by this batch
+
+1. Submission, delivery, acknowledgement, acceptance, processing, and resulting state are distinct.
+2. Obligation fulfillment is evaluated against the exact required condition and supporting evidence.
+3. Uncertain delivery does not prove either success or failure; retry decisions account for possible duplicate effects.
+4. Correcting information does not reverse downstream actions that relied on it.
+5. Knowledge of onward distribution does not automatically expand obligation scope or authorization.
+6. Partial fulfillment remains partial until the remaining required conditions are resolved or validly determined otherwise.
+7. Recipient claims and acknowledgements are evidence to evaluate, not automatic factual determinations.
+8. Repeated corrections preserve each version's evidence, decisions, authorizations, and delivery history.
+9. Historical retention does not imply current operational use; superseded information can be restricted without falsifying history.
+10. Restoration, compensation, notification, correction, and deletion are distinct outcomes with their own requirements and verification.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future implementation tests should preserve recipient scope, request and attempt identity, delivery evidence, obligation conditions, version history, authorization boundaries, and partial-resolution behavior. No message transport, storage design, versioning mechanism, or test framework is prescribed here.
