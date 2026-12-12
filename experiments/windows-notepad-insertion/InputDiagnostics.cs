@@ -10,7 +10,12 @@ internal static class InputDiagnostics
     private const int CaretOffset = 17;
     private const string UnicodePayload = "INSERTED-LINE";
 
-    private sealed record DiagnosticCase(string Id, string Description, string Payload)
+    private sealed record DiagnosticCase(
+        string Id,
+        string Description,
+        string Payload,
+        string[] SubmissionPayloads,
+        int DelayBetweenSubmissionsMs)
     {
         public string ExpectedText => InitialText.Insert(CaretOffset, Payload);
     }
@@ -30,7 +35,7 @@ internal static class InputDiagnostics
         public bool AuthorizationGranted { get; set; }
         public DocumentSnapshot? FinalPreSubmissionObservation { get; set; }
         public List<PreconditionCondition> FinalValidations { get; } = [];
-        public InputExecutionResult? InputExecution { get; set; }
+        public List<InputExecutionResult> InputExecutions { get; } = [];
         public DocumentSnapshot? PostActionObservation { get; set; }
         public string? ActualText { get; set; }
         public int? ActualUtf16Length { get; set; }
@@ -46,18 +51,24 @@ internal static class InputDiagnostics
     public static int Run()
     {
         Console.WriteLine();
-        Console.WriteLine("INPUT EVENT DIAGNOSTICS — C1/C2/C3");
-        Console.WriteLine("C1: texto Unicode sin Enter.");
-        Console.WriteLine("C2: un único VK_RETURN.");
-        Console.WriteLine("C3: VK_RETURN seguido de texto Unicode, en una única llamada.");
-        Console.Write("Seleccioná prueba (C1/C2/C3): ");
+        Console.WriteLine("INPUT SEQUENCE DIAGNOSTICS — D1/D2/D3");
+        Console.WriteLine("D1: VK_RETURN y Unicode en dos llamadas consecutivas.");
+        Console.WriteLine("D2: VK_RETURN y Unicode en dos llamadas, con pausa de 150 ms.");
+        Console.WriteLine("D3: Unicode seguido de VK_RETURN en una única llamada.");
+        Console.Write("Seleccioná prueba (D1/D2/D3): ");
         string? selected = Console.ReadLine()?.Trim().ToUpperInvariant();
 
         DiagnosticCase? test = selected switch
         {
-            "C1" => new DiagnosticCase("C1", "Unicode sin evento VK_RETURN", UnicodePayload),
-            "C2" => new DiagnosticCase("C2", "Un único evento VK_RETURN", "\r"),
-            "C3" => new DiagnosticCase("C3", "VK_RETURN seguido de Unicode en una única llamada", "\r" + UnicodePayload),
+            "D1" => new DiagnosticCase(
+                "D1", "VK_RETURN y luego Unicode en dos llamadas consecutivas",
+                "\r" + UnicodePayload, ["\r", UnicodePayload], 0),
+            "D2" => new DiagnosticCase(
+                "D2", "VK_RETURN y luego Unicode en dos llamadas con pausa de 150 ms",
+                "\r" + UnicodePayload, ["\r", UnicodePayload], 150),
+            "D3" => new DiagnosticCase(
+                "D3", "Unicode seguido de VK_RETURN en una única llamada",
+                UnicodePayload + "\r", [UnicodePayload + "\r"], 0),
             _ => null
         };
 
@@ -177,13 +188,37 @@ internal static class InputDiagnostics
         }
 
         // ------------------------------------------------------------
-        // 4. Single input submission and native event trace
+        // 4. Execute the authorized submission plan without retries
         // ------------------------------------------------------------
-        report.InputExecution = InputExecutor.SubmitUnicode(test.Payload, captureEventTrace: true);
-        if (!report.InputExecution.SubmissionStarted)
+        for (int i = 0; i < test.SubmissionPayloads.Length; i++)
+        {
+            if (i > 0 && test.DelayBetweenSubmissionsMs > 0)
+            {
+                report.Diagnostics.Add($"Pausa explícita entre llamadas SendInput: {test.DelayBetweenSubmissionsMs} ms.");
+                Thread.Sleep(test.DelayBetweenSubmissionsMs);
+            }
+
+            InputExecutionResult execution = InputExecutor.SubmitUnicode(
+                test.SubmissionPayloads[i], captureEventTrace: true);
+            report.InputExecutions.Add(execution);
+            report.Diagnostics.AddRange(execution.Diagnostics);
+
+            if (!execution.SubmissionStarted)
+            {
+                report.Diagnostics.Add($"La llamada SendInput {i + 1} no comenzó; no se enviarán pasos posteriores.");
+                break;
+            }
+
+            if (!execution.SubmissionCompleted)
+            {
+                report.Diagnostics.Add($"La llamada SendInput {i + 1} tuvo aceptación incompleta; no se enviarán pasos posteriores.");
+                break;
+            }
+        }
+
+        if (report.InputExecutions.Count == 0 || !report.InputExecutions.Any(item => item.SubmissionStarted))
         {
             report.Outcome = "NotExecuted";
-            report.Diagnostics.AddRange(report.InputExecution.Diagnostics);
             Save(report);
             Print(report);
             return 1;
@@ -209,9 +244,12 @@ internal static class InputDiagnostics
             report.ExactMatch = string.Equals(test.ExpectedText, after.DocumentText, StringComparison.Ordinal);
             report.FirstDifferenceUtf16 = FirstDifference(test.ExpectedText, after.DocumentText);
             report.Outcome = report.ExactMatch.Value ? "Passed" : "Failed";
-            if (!report.InputExecution.SubmissionCompleted)
-                report.Diagnostics.Add($"SendInput aceptó {report.InputExecution.AcceptedEventCount} de {report.InputExecution.RequestedEventCount} eventos.");
-            report.Diagnostics.AddRange(report.InputExecution.Diagnostics);
+            for (int i = 0; i < report.InputExecutions.Count; i++)
+            {
+                InputExecutionResult execution = report.InputExecutions[i];
+                if (!execution.SubmissionCompleted)
+                    report.Diagnostics.Add($"SendInput llamada {i + 1}: aceptó {execution.AcceptedEventCount} de {execution.RequestedEventCount} eventos.");
+            }
         }
 
         Save(report);
@@ -306,10 +344,11 @@ internal static class InputDiagnostics
         foreach (var condition in report.InitialValidations.Concat(report.FinalValidations)
                      .Where(condition => condition.Status != ConditionStatus.Passed))
             Console.WriteLine($"Precondición {condition.ConditionId}: {condition.Status} | {condition.Observed}");
-        if (report.InputExecution is not null)
+        for (int i = 0; i < report.InputExecutions.Count; i++)
         {
-            Console.WriteLine($"SendInput: {report.InputExecution.AcceptedEventCount}/{report.InputExecution.RequestedEventCount} | Error={report.InputExecution.NativeErrorCode}");
-            foreach (string item in report.InputExecution.EventTrace)
+            InputExecutionResult execution = report.InputExecutions[i];
+            Console.WriteLine($"SendInput llamada {i + 1}: {execution.AcceptedEventCount}/{execution.RequestedEventCount} | Error={execution.NativeErrorCode}");
+            foreach (string item in execution.EventTrace)
                 Console.WriteLine("  " + item);
         }
         if (report.ExactMatch.HasValue)
