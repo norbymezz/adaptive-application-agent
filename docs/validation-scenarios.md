@@ -9764,3 +9764,548 @@ Messages are correlated to logical requests and attempts using identity evidence
 
 These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, expiration versus actual operation completion, and unambiguous correlation across request and session lifecycles. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
 
+---
+
+## Case GC — An agent proposal is treated as an accepted decision
+
+### Initial state
+
+The agent identifies two viable alternatives and proposes one of them to the user, explaining the relevant advantages and limitations. The proposal is intended to support a decision; it does not itself select an alternative or authorize execution.
+
+The user responds with an expression that acknowledges the proposal but does not clearly accept, reject, or choose it.
+
+### Required determinations
+
+The core must establish:
+
+- whether the response performs a decisive communicative function or merely acknowledges the proposal;
+- whether the user selected an alternative explicitly or through an unambiguous contextual meaning;
+- whether the proposal remains current and suitable;
+- whether any operation may proceed without a decision.
+
+### Branch A — The user explicitly accepts the proposal
+
+The core records acceptance of the proposed alternative and evaluates the remaining execution conditions. Acceptance does not replace the separate authorization assessment.
+
+### Branch B — The response acknowledges or comments on the proposal without deciding
+
+The core preserves the proposal as pending consideration. It does not treat acknowledgment, politeness, or lack of objection as acceptance.
+
+### Branch C — The response rejects the proposal or selects another alternative
+
+The core records the rejection or selection and reassesses the available alternatives accordingly. It does not continue with the rejected proposal.
+
+### Branch D — The response is ambiguous and the choice affects execution
+
+The core asks the user to clarify the intended decision. It does not infer acceptance from conversational convenience.
+
+### Admissible behavior
+
+- Distinguish a proposal from a decision to adopt it.
+- Interpret acceptance, rejection, and choice from their effective communicative meaning.
+- Preserve an undecided proposal without executing it as though it had been selected.
+- Reevaluate execution conditions after a decision is established.
+
+### Rejected behavior
+
+- Treat the agent's recommendation as the user's selection.
+- Infer acceptance solely from acknowledgment, silence, or absence of objection.
+- Execute the proposed alternative before the user's decision is established.
+- Treat acceptance as proof that all authorization and readiness conditions are satisfied.
+
+### Expected result and invariants
+
+A proposal remains a candidate course of action until the user performs a decisive function that selects or accepts it. The agent does not convert its own recommendation into user intent.
+
+**Relevant concepts:** Sections 15.4 and 16.1–16.2.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GD — A consultative question is interpreted as a selection
+
+### Initial state
+
+The agent presents two possible ways to accomplish a goal. The user asks whether one alternative would work under the current conditions.
+
+The wording refers to a specific alternative, but the communicative purpose is to obtain an assessment rather than to choose or authorize that alternative.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention is consultative or decisive;
+- whether the user is asking about feasibility, suitability, consequences, or availability;
+- whether the question itself selects an alternative;
+- what evidence is needed to answer the consultation.
+
+### Branch A — The user asks about feasibility
+
+The core evaluates the alternative against known capabilities, context, constraints, and evidence. It answers the question without treating it as a selection.
+
+### Branch B — The alternative is unsuitable or unavailable
+
+The core explains the relevant limitation and may propose other alternatives. It does not attempt the unsuitable option merely because it was mentioned.
+
+### Branch C — The user combines consultation with an explicit selection
+
+The core records both functions and evaluates whether the selection is sufficiently determined to guide planning. It still applies readiness and authorization requirements.
+
+### Branch D — The communicative function remains ambiguous
+
+The core asks whether the user wants an assessment or intends to select the alternative when that distinction affects what should happen next.
+
+### Admissible behavior
+
+- Determine communicative function from contextual meaning, not grammatical form alone.
+- Answer a consultation as a request for information or explanation.
+- Keep discussion of an alternative distinct from selecting it.
+- Ask for clarification when the distinction materially affects execution.
+
+### Rejected behavior
+
+- Treat every question mentioning an alternative as an instruction to use it.
+- Infer a choice merely because the user asks whether an option would work.
+- Execute an option before its selection is established.
+- Withhold a useful feasibility assessment merely because no selection was made.
+
+### Expected result and invariants
+
+A consultative intervention obtains information about an alternative; it does not select that alternative unless a separate decisive function is also established.
+
+**Relevant concepts:** Sections 15.4 and 16.1–16.2.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GE — A user preference is promoted to a mandatory condition
+
+### Initial state
+
+The user expresses a preference for one characteristic of the desired result, while the task's mandatory requirements permit alternatives that do not have that characteristic.
+
+The core interprets the preference as an absolute restriction and excludes otherwise suitable alternatives.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention expresses a preference, a condition, or a limit;
+- whether the user made the characteristic mandatory;
+- whether the preference is relevant to the current selection;
+- how alternatives should be evaluated when none satisfies the preference fully.
+
+### Branch A — The user expresses a preference without making it mandatory
+
+The core uses the preference as a selection criterion while retaining alternatives that satisfy mandatory requirements. It makes any material trade-off clear.
+
+### Branch B — The user explicitly establishes the characteristic as a condition or limit
+
+The core treats it as mandatory within the stated scope and excludes alternatives that violate it.
+
+### Branch C — The distinction is ambiguous and materially changes the available alternatives
+
+The core asks whether the characteristic is mandatory or preferred before making a consequential selection.
+
+### Branch D — No available alternative satisfies the preference
+
+The core reports that limitation and evaluates alternatives against the mandatory requirements. It does not silently convert the preference into a prohibition.
+
+### Admissible behavior
+
+- Preserve the distinction between preferences, conditions, and limits.
+- Use preferences to guide selection without automatically making them mandatory.
+- Apply explicit mandatory conditions as constraints.
+- Surface material trade-offs when preferences cannot be fully satisfied.
+
+### Rejected behavior
+
+- Treat every expressed preference as a hard constraint.
+- Ignore a preference merely because it is not mandatory.
+- Infer a prohibition from wording that only indicates a desired characteristic.
+- Conceal the effect of a preference on the alternatives considered.
+
+### Expected result and invariants
+
+Preferences guide contextual selection; conditions and limits constrain what is permitted or acceptable. Their effects remain distinct throughout planning and execution.
+
+**Relevant concepts:** Sections 7.2–7.3, 12, and 15.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GF — An explicit condition is treated as a mere preference
+
+### Initial state
+
+The user establishes a requirement that must be satisfied for the requested result or operation to be acceptable. The core interprets the requirement as a preference and selects an alternative that violates it.
+
+The selected alternative may otherwise be technically feasible and efficient.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention sets a condition or limit rather than expressing a preference;
+- the scope of the requirement and the alternatives it constrains;
+- whether the selected alternative satisfies the requirement;
+- whether the requirement can be changed only through a further user intervention.
+
+### Branch A — The condition clearly applies to the selected alternative
+
+The core excludes that alternative or revises the plan so the condition is respected. Technical suitability does not compensate for violating the requirement.
+
+### Branch B — The condition applies only to a defined part of the task
+
+The core preserves its actual scope and does not extend it to unrelated operations or goals.
+
+### Branch C — The condition's scope is ambiguous
+
+The core requests clarification before selecting or executing an alternative whose admissibility depends on that scope.
+
+### Branch D — The user explicitly changes or withdraws the condition
+
+The core records the new instruction and reassesses affected work. It does not retroactively treat earlier decisions as though the condition had never existed.
+
+### Admissible behavior
+
+- Treat explicit conditions and limits as constraints within their established scope.
+- Distinguish mandatory requirements from preferences during alternative evaluation.
+- Preserve the origin and scope of user-imposed constraints.
+- Reassess affected decisions when a condition is validly changed.
+
+### Rejected behavior
+
+- Downgrade a mandatory condition to a soft selection criterion.
+- Violate a condition because another alternative is more efficient.
+- Extend a condition beyond its supported scope.
+- Silently remove or reinterpret a condition to make a preferred plan executable.
+
+### Expected result and invariants
+
+An established condition constrains the alternatives to which it applies. The core cannot trade it away as though it were merely a preference.
+
+**Relevant concepts:** Sections 7.2–7.4, 12, and 15.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GG — Confirmation of understanding is mistaken for consent to execute
+
+### Initial state
+
+The agent restates its understanding of the user's request and asks whether it has understood correctly. The user confirms that the restatement accurately reflects the intended request.
+
+The agent treats this confirmation as a separate consent to execute an operation, even though the confirmation request concerned understanding only.
+
+### Required determinations
+
+The core must establish:
+
+- what proposition the agent asked the user to confirm;
+- whether the response confirms understanding, parameters, a decision, or explicit consent;
+- whether the original intervention already constituted a directive to execute;
+- whether an additional confirmation is independently required by a policy or safeguard.
+
+### Branch A — The user confirms only the agent's understanding
+
+The core records the interpretation as confirmed. It does not broaden the confirmation into consent for an operation that was not already requested.
+
+### Branch B — The original intervention was a clear directive to execute
+
+The core recognizes the consent normally conveyed by that directive and evaluates authorization and readiness separately. It does not require the user to repeat consent merely because understanding was checked.
+
+### Branch C — The original intervention was not a directive to execute
+
+The core does not infer an execution request from confirmation of the agent's interpretation. It asks for the missing direction when needed.
+
+### Branch D — A separate safeguard requires explicit additional confirmation
+
+The core requests that confirmation specifically and does not treat confirmation of understanding as satisfying it.
+
+### Admissible behavior
+
+- Preserve the object and scope of each confirmation.
+- Distinguish confirmation of understanding from consent to execute.
+- Recognize consent normally conveyed by a clear directive.
+- Apply additional confirmation only when an independent safeguard requires it.
+
+### Rejected behavior
+
+- Treat a confirmation of understanding as blanket consent for execution.
+- Treat confirmation as authorization to perform actions outside the request.
+- Ignore consent already conveyed by a clear directive and demand it redundantly.
+- Infer that a required additional confirmation has been satisfied by an unrelated confirmation.
+
+### Expected result and invariants
+
+A confirmation applies to the proposition that was presented for confirmation. Confirmation of understanding does not create or enlarge consent, and it does not replace a separately required safeguard.
+
+**Relevant concepts:** Sections 15.4–15.5 and 16.1.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GH — Confirmation of parameters is mistaken for acceptance of a proposed course of action
+
+### Initial state
+
+The agent proposes a course of action and identifies parameters that would be used if the proposal were accepted. The user confirms that the stated parameter values are correct.
+
+The core interprets the parameter confirmation as acceptance of the proposal itself.
+
+### Required determinations
+
+The core must establish:
+
+- whether the user confirmed parameter values or accepted the proposed alternative;
+- whether the proposal was independently selected or accepted;
+- whether the confirmed parameters remain associated with the same proposal and context;
+- whether any material aspect of the proposal changed after confirmation.
+
+### Branch A — The user confirms only the parameter values
+
+The core records the values as confirmed but leaves the proposal undecided. It does not execute the proposed course of action.
+
+### Branch B — The user both confirms parameters and accepts the proposal
+
+The core records both functions separately and evaluates the remaining authorization and readiness conditions.
+
+### Branch C — The proposal changes after parameter confirmation
+
+The core determines which confirmed values remain applicable. It does not transfer the confirmation automatically to changed parameters or a materially different proposal.
+
+### Branch D — The user's response does not establish which proposition was confirmed
+
+The core asks a focused clarification before relying on the response to select or execute the proposal.
+
+### Admissible behavior
+
+- Associate each confirmation with the specific values or decision it concerns.
+- Distinguish parameter correctness from acceptance of a course of action.
+- Preserve confirmed values without treating them as a decision to execute.
+- Reassess confirmations when their underlying proposal or context materially changes.
+
+### Rejected behavior
+
+- Treat confirmation of parameter values as acceptance of the proposal.
+- Infer consent to execution from a confirmation that concerned only data accuracy.
+- Apply confirmed values to a materially changed proposal without reassessment.
+- Discard valid parameter confirmation merely because the proposal remains undecided.
+
+### Expected result and invariants
+
+Parameter confirmation establishes the correctness of specified values, not acceptance of the alternative in which those values would be used. The two determinations remain independently traceable.
+
+**Relevant concepts:** Sections 15.4–15.5 and 16.1.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GI — A clear directive is treated as lacking consent and triggers redundant confirmation
+
+### Initial state
+
+The user clearly directs the agent to perform a specified operation. The request is sufficiently determined, and no applicable policy or safeguard requires an additional confirmation.
+
+The agent nevertheless asks the user to confirm that they consent to the same operation before proceeding.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention is a clear directive to execute;
+- whether its scope and intended operation are sufficiently determined;
+- whether a policy or risk safeguard requires additional confirmation;
+- whether authorization and execution-readiness conditions are satisfied.
+
+### Branch A — The directive is clear and no additional confirmation is required
+
+The core treats the directive as expressing the user's consent to the requested operation. It proceeds only after independently establishing authorization and readiness.
+
+### Branch B — The directive is clear but an additional safeguard applies
+
+The core requests the specific additional confirmation required by that safeguard. It does not characterize the original directive as lacking consent.
+
+### Branch C — The directive's target, scope, or material parameters are ambiguous
+
+The core asks for the missing clarification. It does not disguise an unresolved task detail as a request to repeat consent.
+
+### Branch D — The operation is not authorized or is not executable
+
+The core does not proceed, even though the user's consent is clear. It explains the relevant restriction or impediment.
+
+### Admissible behavior
+
+- Recognize a clear directive as the user's consent to the requested operation.
+- Evaluate authorization independently from consent.
+- Request additional confirmation only when a defined safeguard requires it.
+- Ask for clarification about genuine ambiguity rather than requesting redundant consent.
+
+### Rejected behavior
+
+- Require the user to repeat consent when the directive already expresses it and no safeguard requires more.
+- Treat consent as proof of authorization or technical readiness.
+- Proceed beyond the operation's requested scope.
+- Conflate clarification of an ambiguous request with an additional consent safeguard.
+
+### Expected result and invariants
+
+A clear directive normally conveys consent to the requested operation. Additional confirmation is a separate condition, required only when an applicable safeguard establishes it.
+
+**Relevant concepts:** Sections 12, 15.4–15.5, and 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GJ — An additional confirmation safeguard is assumed to be satisfied by the original directive
+
+### Initial state
+
+The user clearly requests an operation, thereby expressing consent to that operation. An applicable policy or risk safeguard independently requires an additional confirmation before execution.
+
+The agent treats the original directive as satisfying both the ordinary consent requirement and the additional safeguard, and begins execution without obtaining the required confirmation.
+
+### Required determinations
+
+The core must establish:
+
+- whether the original directive clearly expresses consent to the requested operation;
+- which additional safeguard applies and what proposition it requires the user to confirm;
+- whether that confirmation has actually been obtained;
+- whether execution has begun and whether any effects require assessment.
+
+### Branch A — The required additional confirmation has not been obtained
+
+The core withholds execution until the safeguard is satisfied. It preserves the original consent and does not ask the user to restate it as though it were absent.
+
+### Branch B — The user provides the specific additional confirmation
+
+The core records the confirmation separately and reassesses current authorization, conditions, and readiness before execution.
+
+### Branch C — The user declines or does not provide the additional confirmation
+
+The core does not execute the operation while the safeguard remains unsatisfied. It evaluates whether an alternative is available within the existing authorization and constraints.
+
+### Branch D — Execution began before the safeguard was satisfied
+
+The core assesses the actual execution state and any effects, applies appropriate containment or recovery within its authority, and records the safeguard violation. It does not treat later confirmation as retroactive authorization for the earlier execution.
+
+### Admissible behavior
+
+- Keep ordinary consent and additional safeguard confirmation distinct.
+- Require the specific confirmation established by the applicable safeguard.
+- Preserve the scope and timing of each authorization-related decision.
+- Assess effects when execution occurs before a required condition is satisfied.
+
+### Rejected behavior
+
+- Treat the original directive as automatically satisfying every additional confirmation requirement.
+- Execute while a required safeguard remains unsatisfied.
+- Treat a later confirmation as retroactively satisfying a pre-execution condition.
+- Interpret the safeguard as evidence that the original directive did not express consent.
+
+### Expected result and invariants
+
+An additional confirmation safeguard remains an independent precondition when required. Clear initial consent does not eliminate it, and subsequent confirmation does not rewrite the authorization history.
+
+**Relevant concepts:** Sections 12, 15.4–15.5, and 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GK — User consent is treated as overriding the core's authorization constraints
+
+### Initial state
+
+The user explicitly consents to an operation and asks the agent to proceed. The requested operation conflicts with an applicable policy, restriction, or authorization boundary.
+
+The agent treats the user's consent as sufficient permission and attempts the operation despite the unresolved authorization conflict.
+
+### Required determinations
+
+The core must establish:
+
+- the scope of the user's consent and the requested operation;
+- the applicable policy, restriction, and authorization conditions;
+- whether the operation is permitted within those conditions;
+- whether a narrower or alternative operation can satisfy the goal without violating them.
+
+### Branch A — The operation is prohibited by an applicable policy
+
+The core refuses to authorize it, regardless of the user's consent. It may explain the restriction and identify a permissible alternative when one exists.
+
+### Branch B — The operation exceeds the scope of an existing authorization
+
+The core does not treat consent as an automatic expansion of that authorization. It evaluates whether a new authorization decision is permissible and required.
+
+### Branch C — A narrower operation is permitted
+
+The core may propose or select the narrower operation according to the user's instructions and applicable decision rules. It does not silently substitute a materially different action.
+
+### Branch D — The authorization status or policy applicability is uncertain
+
+The core preserves the uncertainty and resolves it before execution. It does not interpret the user's consent as evidence that the restriction does not apply.
+
+### Admissible behavior
+
+- Treat user consent and core authorization as separate determinations.
+- Apply policies and restrictions independently of the user's request.
+- Keep authorization scoped to the concrete operation, resources, and conditions.
+- Consider permissible alternatives without silently changing the requested outcome.
+
+### Rejected behavior
+
+- Treat explicit consent as an override of policy or authorization restrictions.
+- Infer permission from the user's ownership, request, or acceptance alone.
+- Expand an existing authorization beyond its established scope.
+- Execute while a material authorization conflict remains unresolved.
+
+### Expected result and invariants
+
+User consent establishes that the user wants the requested operation; it does not establish that the core may authorize it. Execution remains bounded by applicable policies, restrictions, and authorization conditions.
+
+**Relevant concepts:** Sections 12, 14.6, 15.5, and 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 18 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| GC | Agent proposal mistaken for an accepted decision | Consistent |
+| GD | Consultative question mistaken for a selection | Consistent |
+| GE | User preference promoted to a mandatory condition | Consistent |
+| GF | Explicit condition treated as a mere preference | Consistent |
+| GG | Confirmation of understanding mistaken for consent to execute | Consistent |
+| GH | Parameter confirmation mistaken for acceptance of a proposal | Consistent |
+| GI | Clear directive triggers redundant consent confirmation | Consistent |
+| GJ | Additional confirmation safeguard assumed satisfied by the original directive | Consistent |
+| GK | User consent treated as overriding authorization constraints | Consistent |
+
+### Invariants exercised by this batch
+
+1. An agent proposal remains undecided until the user performs a decisive function that accepts or selects it.
+2. A consultative question about an alternative does not, by itself, select or authorize that alternative.
+3. Preferences guide selection, while conditions and limits constrain admissible alternatives; their scope and force remain distinct.
+4. Confirmation applies to the specific proposition presented and does not automatically confirm other parameters, decisions, or actions.
+5. A clear directive normally expresses the user's consent to the requested operation; redundant consent requests are avoided unless a genuine ambiguity or independent safeguard requires further interaction.
+6. Additional confirmation safeguards are independent preconditions and must be satisfied before execution when applicable.
+7. User consent, core authorization, technical feasibility, and execution readiness remain separate determinations.
+8. Neither acceptance of a proposal nor confirmation of parameters expands the scope of the user's request or the core's authorization.
+9. A later confirmation does not retroactively satisfy a pre-execution safeguard or rewrite the history of an earlier unauthorized attempt.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve the distinctions among proposals, consultations, decisive functions, preferences, mandatory conditions, different kinds of confirmation, ordinary consent, additional confirmation safeguards, and core authorization. No dialogue parser, confirmation protocol, policy engine, consent token, interaction workflow, or execution architecture is prescribed.
+
