@@ -186,17 +186,13 @@ The saved text must therefore be compared with known document content during val
 ## 8. Limitations and open questions
 
 The experiment has not yet established:
-- whether DocumentRange.GetText(-1) returns the complete content for empty, short, multiline, and large documents;
-- whether provider output preserves the exact line-ending representation and all whitespace;
-- whether the provider truncates large documents and how such truncation can be detected independently;
-- whether ValuePattern.IsReadOnly is exposed by the tested Notepad document element;
-
+- completeness and fidelity of provider text retrieval for empty, short, multiline, and large documents;
+- an independent method to detect provider-side truncation;
+- whether the provider preserves the underlying line-ending representation and all whitespace;
+- whether the tested Notepad document element exposes reliable editability information through ValuePattern;
 - the indexing convention for all Unicode characters, including supplementary characters;
-- behavior with different line-ending representations;
 - behavior with multiple simultaneous selections;
 - reliability across Notepad versions and Windows builds;
-- editability detection;
-- complete document-text retrieval and truncation detection;
 - stability under concurrent user interaction;
 - whether `TextPattern2.GetCaretRange` can provide a reliable active-caret determination;
 - whether the observed information remains valid between observation and a later action.
