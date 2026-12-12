@@ -227,11 +227,87 @@ try
     }
 
     // --------------------------------------------------------
+    // TEXTO COMPLETO Y METADATOS DE EDITABILIDAD
+    // --------------------------------------------------------
+
+    Console.WriteLine("==================================================");
+    Console.WriteLine("5. TEXTO COMPLETO DEL DOCUMENTO");
+    Console.WriteLine("==================================================");
+
+    string documentsDirectory = Path.Combine(outputDirectory, "documents");
+    Directory.CreateDirectory(documentsDirectory);
+
+    foreach (var window in mainWindows)
+    {
+        Console.WriteLine($"Ventana: {window.Title}");
+        Console.WriteLine($"HWND: 0x{window.Handle.ToInt64():X}");
+
+        try
+        {
+            var documents = AutomationInspector.InspectDocumentText(
+                window.Handle
+            );
+
+            if (documents.Count == 0)
+            {
+                Console.WriteLine("No se encontró un documento con TextPattern.");
+            }
+
+            for (int i = 0; i < documents.Count; i++)
+            {
+                var document = documents[i];
+                string fileName =
+                    $"document-{window.Handle.ToInt64():X}-{i + 1}.txt";
+                string documentPath = Path.Combine(
+                    documentsDirectory,
+                    fileName
+                );
+
+                if (document.RetrievalError is null)
+                {
+                    File.WriteAllText(
+                        documentPath,
+                        document.Text,
+                        new UTF8Encoding(false)
+                    );
+                }
+
+                Console.WriteLine($"Documento: {document.DocumentName}");
+                Console.WriteLine($"Recuperación: {(document.RetrievalError is null ? "Correcta" : "Fallida")}");
+                Console.WriteLine($"Longitud .NET (unidades UTF-16): {document.Utf16Length}");
+                Console.WriteLine($"IsEnabled: {document.IsEnabled}");
+                Console.WriteLine($"IsKeyboardFocusable: {document.IsKeyboardFocusable}");
+                Console.WriteLine($"ValuePattern disponible: {document.HasValuePattern}");
+                Console.WriteLine($"IsReadOnly: {document.IsReadOnly?.ToString() ?? "Desconocido"}");
+                if (document.EditabilityError is not null)
+                {
+                    Console.WriteLine($"Error de editabilidad: {document.EditabilityError}");
+                }
+
+                if (document.RetrievalError is not null)
+                {
+                    Console.WriteLine($"Error: {document.RetrievalError}");
+                }
+                else
+                {
+                    Console.WriteLine($"Archivo de texto: {documentPath}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error durante la recuperación del documento: {ex}");
+        }
+
+        Console.WriteLine();
+    }
+
+    // --------------------------------------------------------
     // ÁRBOLES UI AUTOMATION
     // --------------------------------------------------------
 
     Console.WriteLine("==================================================");
-    Console.WriteLine("5. ÁRBOLES UI AUTOMATION");
+    Console.WriteLine("6. ÁRBOLES UI AUTOMATION");
     Console.WriteLine("==================================================");
 
     foreach (var window in windows)
