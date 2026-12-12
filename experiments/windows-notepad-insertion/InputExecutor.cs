@@ -76,7 +76,7 @@ public static class InputExecutor
                 Native.KEYBDINPUT keyboard = input.Data.Keyboard;
                 return $"[{eventIndex}] Type={input.Type} VK=0x{keyboard.VirtualKey:X4} ScanCode=0x{keyboard.ScanCode:X4} Flags=0x{keyboard.Flags:X8}";
             }).ToList()
-            : [];
+            : new List<string>();
 
         uint accepted = Native.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Native.INPUT>());
         int submissionError = Marshal.GetLastWin32Error();
