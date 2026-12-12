@@ -24,10 +24,17 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 From this directory in PowerShell:
 
 ```powershell
+dotnet build
+dotnet run -- --validate-fixtures
+```
+
+The validation-only command checks all seven fixture files and exits without requiring Notepad or sending input. To start an interactive test session:
+
+```powershell
 dotnet run
 ```
 
-The application first validates all fixture files. Then choose an individual test or the complete battery and select the Notepad window to inspect.
+The interactive application first validates all fixture files. Then choose an individual test or the complete battery and select the Notepad window to inspect.
 
 For each test, prepare Notepad manually:
 

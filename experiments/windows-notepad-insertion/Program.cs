@@ -31,6 +31,15 @@ internal static class Program
             foreach (var fixture in loaded)
                 Console.WriteLine($"{fixture.Definition.TestId}: {fixture.Definition.Description}");
 
+            if (args.Contains("--validate-fixtures", StringComparer.OrdinalIgnoreCase))
+            {
+                Console.WriteLine();
+                foreach (var fixture in loaded)
+                    Console.WriteLine($"{fixture.Definition.TestId}: valid | initial={fixture.InitialText.Length} UTF-16 | insert={fixture.InsertText.Length} UTF-16 | expected={fixture.ExpectedText.Length} UTF-16 | caret={fixture.Definition.CaretOffset} | policy={fixture.Definition.LineEndingPolicy}");
+                Console.WriteLine("Los siete fixtures son válidos. No se inspeccionó Notepad ni se envió entrada.");
+                return 0;
+            }
+
             Console.WriteLine();
             Console.WriteLine("1. Prueba individual");
             Console.WriteLine("2. Batería completa");

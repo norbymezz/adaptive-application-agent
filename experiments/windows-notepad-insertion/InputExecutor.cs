@@ -50,9 +50,9 @@ public static class InputExecutor
         if ((accepted % 2) == 1)
         {
             cleanupAttempted = true;
-            char lastAcceptedCodeUnit = inputs[(int)accepted - 1].Data.Keyboard.ScanCode;
+            char lastAcceptedCodeUnit = (char)inputs[(int)accepted - 1].Data.Keyboard.ScanCode;
             var keyUp = CreateInput(lastAcceptedCodeUnit, KeyEventUnicode | KeyEventKeyUp);
-            uint cleanupResult = Native.SendInput(1, [keyUp], Marshal.SizeOf<Native.INPUT>());
+            uint cleanupResult = Native.SendInput(1, new[] { keyUp }, Marshal.SizeOf<Native.INPUT>());
             cleanupAccepted = (int)cleanupResult;
             cleanupError = Marshal.GetLastWin32Error();
 
