@@ -35,6 +35,10 @@ internal static class Program
             foreach (var fixture in loaded)
                 Console.WriteLine($"{fixture.Definition.TestId}: {fixture.Definition.Description}");
 
+            // The isolated input diagnostics run independently from fixtures B1-B7.
+            if (args.Contains("--input-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return InputDiagnostics.Run();
+
             if (args.Contains("--validate-fixtures", StringComparer.OrdinalIgnoreCase))
             {
                 Console.WriteLine();
