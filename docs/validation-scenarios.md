@@ -9686,6 +9686,7 @@ A completion report received after expiration changes the available evidence but
 | FY | Component reorders requests with an established dependency | Consistent |
 | FZ | Communication recovery without reconciliation of lost events | Consistent |
 | GA | Completion reported after request expiration | Consistent |
+| GB | A reused request identifier causes response miscorrelation | Consistent |
 
 ### Invariants exercised by this batch
 
@@ -9697,7 +9698,68 @@ A completion report received after expiration changes the available evidence but
 6. Component scheduling must preserve request dependencies and required ordering established by the core.
 7. Restoring communication does not restore missing knowledge automatically; lost events and possible effects require reconciliation.
 8. Request expiration, operation completion time, response delivery time, and independent obligation fulfillment remain distinct determinations.
+9. Request and attempt correlation must distinguish separate logical requests even when a component reuses local identifiers or communication sessions.
 
 ### Implementation independence
 
-These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, and expiration versus actual operation completion. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
+These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, expiration versus actual operation completion, and unambiguous correlation across request and session lifecycles. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
+
+
+---
+
+## Case GB — A reused request identifier causes response miscorrelation
+
+### Initial state
+
+A component assigns a request identifier within a limited local scope, such as a process session or connection. The component restarts or creates a new session and reuses the same identifier for a different logical request.
+
+A delayed response or notification from the earlier request arrives after the new request has been submitted. The core correlates messages using the reused identifier without checking whether the originating request and session are the same.
+
+### Required determinations
+
+The core must establish:
+
+- the identity and scope of each logical request and execution attempt;
+- whether the component's identifier is globally unique, session-scoped, or reusable;
+- which session, component instance, or correlation context originated each message;
+- whether the delayed message belongs to the earlier request or the new request;
+- whether either request or attempt has produced effects that require reconciliation;
+- whether the available correlation evidence is sufficient to update either request's lifecycle.
+
+### Branch A — Session and request metadata identify the earlier request
+
+The core associates the delayed message with the earlier request and preserves its late arrival. It does not modify the newer request's state.
+
+### Branch B — The component's identifier is reused but no additional correlation evidence is available
+
+The core treats the message as uncorrelated or ambiguous. It does not attach it to the newer request merely because the local identifier matches.
+
+### Branch C — The component provides a reliable composite correlation identity
+
+The core uses the established scope and identity information to distinguish the logical requests and their attempts. It records the mapping without conflating their histories.
+
+### Branch D — The ambiguous message may establish a consequential effect
+
+The core seeks independent observation or reconciliation before retrying, continuing dependent work, or reporting either request's outcome as established.
+
+### Admissible behavior
+
+- Distinguish logical request identity from component-local identifiers and transport correlation values.
+- Preserve the scope and lifetime of identifiers assigned by external components.
+- Associate responses and notifications only when their origin can be established sufficiently.
+- Keep separate requests and attempts traceable even when local identifiers collide.
+
+### Rejected behavior
+
+- Assume that a request identifier is globally unique when its contract defines a narrower scope.
+- Associate a delayed message with the newest request sharing the same local identifier.
+- Merge histories or effects of distinct logical requests because their correlation values match.
+- Treat an ambiguous response as proof of completion, failure, or progress for either request.
+
+### Expected result and invariants
+
+Messages are correlated to logical requests and attempts using identity evidence whose scope and lifetime are understood. Reused local identifiers do not merge distinct request histories or transfer lifecycle events and effects between them.
+
+**Relevant concepts:** Sections 9 and 14.5.
+
+**Validation outcome:** Consistent.
