@@ -105,7 +105,8 @@ public static class InputExecutor
 
         if (text.Contains('\r'))
             diagnostics.Add("Mapeo aplicado: CR aislado → VK_RETURN (key-down/key-up).");
-        diagnostics.Add("Los demás caracteres se enviaron mediante KEYEVENTF_UNICODE.");
+        if (text.Any(codeUnit => codeUnit != '\r'))
+            diagnostics.Add("Los demás caracteres se enviaron mediante KEYEVENTF_UNICODE.");
 
         return new InputExecutionResult
         {
