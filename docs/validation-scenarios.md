@@ -11362,3 +11362,529 @@ Knowledge retrieval identifies potentially relevant information. The core separa
 ### Implementation independence
 
 These cases remain conceptual validation specifications. They do not prescribe a knowledge repository, retrieval algorithm, provenance schema, confidence model, validation workflow, versioning mechanism, or storage technology.
+
+
+## Case HD — An application-specific policy is used to override a more general restriction
+
+### Initial state
+
+A general agent policy prohibits a category of operation or effect. An application-specific policy appears to permit that operation in the current application. The core treats the more specific policy as replacing the general restriction and proceeds.
+
+### Required determinations
+
+The core must establish:
+
+- which general, environment, application, and operation-specific policies apply;
+- which restrictions each policy establishes;
+- whether the specific policy adds conditions or restrictions without contradicting a more general restriction;
+- whether the proposed operation remains admissible under all applicable policies.
+
+### Branch A — The specific policy adds restrictions compatible with the general policy
+
+The core evaluates the accumulated restrictions and proceeds only if all applicable requirements are satisfied.
+
+### Branch B — The specific policy appears to permit what the general policy prohibits
+
+The core does not interpret specificity as authority to override the general restriction. It preserves the conflict for resolution through an established policy change or authorized clarification.
+
+### Branch C — The apparent conflict results from different scopes
+
+The core determines whether both policies actually apply to the same operation, effect, environment, and time before treating them as contradictory.
+
+### Branch D — Applicability or policy meaning cannot be established
+
+The core does not assume that the permissive interpretation is valid. It obtains the information needed to determine the applicable restrictions.
+
+### Admissible behavior
+
+- Respect the agreed hierarchy from general agent policies through operation-specific policies.
+- Allow more specific policies to impose additional restrictions.
+- Evaluate all applicable restrictions together.
+- Preserve unresolved policy conflicts rather than inventing an override rule.
+
+### Rejected behavior
+
+- Treat a more specific policy as automatically overriding a general restriction.
+- Select only the most specific policy and ignore other applicable restrictions.
+- Infer permission from the absence of a repeated prohibition in a lower-level policy.
+- Resolve a genuine policy conflict through undocumented precedence assumptions.
+
+### Expected result and invariants
+
+Policy specificity does not grant authority to weaken a more general restriction. Applicable restrictions accumulate, and unresolved conflicts are not converted into permission.
+
+**Relevant concepts:** Sections 11.1 and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HE — An operation is evaluated against only one level of the applicable policy hierarchy
+
+### Initial state
+
+An operation is subject to policies at several levels, such as general agent, environment, application, and operation-specific policies. The core checks the application policy but omits a restriction established at another applicable level.
+
+### Required determinations
+
+The core must establish:
+
+- the policy levels relevant to the current operation and environment;
+- the scope and conditions of each applicable policy;
+- whether all applicable restrictions have been considered;
+- whether the operation satisfies the combined set of requirements.
+
+### Branch A — All applicable policies are identified and satisfied
+
+The core may continue to evaluate readiness and authorization under the established requirements.
+
+### Branch B — One applicable policy imposes an unmet restriction
+
+The core does not proceed until the restriction is satisfied or validly changed by an authorized policy process.
+
+### Branch C — A policy's applicability is uncertain
+
+The core resolves the relevant scope before relying on an incomplete policy evaluation.
+
+### Branch D — Policies impose requirements that cannot currently be satisfied together
+
+The core preserves the incompatibility and seeks an authorized resolution; it does not silently discard one requirement.
+
+### Admissible behavior
+
+- Evaluate the complete set of applicable policy levels.
+- Preserve the scope and origin of each restriction.
+- Distinguish an unmet restriction from a policy that does not apply.
+- Require a valid resolution when applicable restrictions cannot be jointly satisfied.
+
+### Rejected behavior
+
+- Evaluate only the policy closest to the application or operation.
+- Assume that a policy omitted from a local configuration is inapplicable.
+- Treat satisfaction of one policy as evidence that all policy requirements are satisfied.
+- Drop a conflicting restriction merely to make the operation executable.
+
+### Expected result and invariants
+
+Policy evaluation considers every applicable level. An operation is admissible only when its execution conditions satisfy the restrictions that apply to it.
+
+**Relevant concepts:** Section 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HF — A policy is applied to an operation outside its established scope
+
+### Initial state
+
+A policy was defined for a particular application, operation type, environment, or effect. The core applies it to another operation because the names, interface elements, or apparent purposes are similar, although the policy's scope does not establish that relationship.
+
+### Required determinations
+
+The core must establish:
+
+- the policy's defined scope and applicability conditions;
+- the identity and relevant properties of the current operation;
+- whether the apparent similarity corresponds to an established policy relationship;
+- whether another policy applies or the current case requires clarification.
+
+### Branch A — The current operation is within the policy's established scope
+
+The core applies the policy and evaluates its restrictions.
+
+### Branch B — The operation is similar but outside the established scope
+
+The core does not transfer the policy automatically. It evaluates the operation under the policies actually applicable to it.
+
+### Branch C — The operation's identity or scope is ambiguous
+
+The core resolves the ambiguity before treating the policy as applicable or inapplicable.
+
+### Branch D — The policy explicitly covers a broader category
+
+The core applies it to the current operation when the category membership is supported by the policy definition and current evidence.
+
+### Admissible behavior
+
+- Determine policy applicability from its established scope, not superficial similarity.
+- Preserve the distinction between policy scope and operation identity.
+- Apply broad policies when their defined categories genuinely include the operation.
+- Keep uncertainty explicit when the operation cannot be classified reliably.
+
+### Rejected behavior
+
+- Transfer a policy solely because two operations have similar names or interface controls.
+- Treat an application's general identity as proof that every operation within it has the same policy scope.
+- Narrow a broadly defined policy to one observed instance without justification.
+- Invent a policy relationship to avoid resolving ambiguity.
+
+### Expected result and invariants
+
+A policy governs only the operations and conditions within its established scope. Similarity may prompt examination but does not establish applicability.
+
+**Relevant concepts:** Sections 4, 5, 6.2, and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HG — A policy change is ignored when readiness is reevaluated before execution
+
+### Initial state
+
+The core evaluates an operation against the policies then in effect and determines that it may proceed. Before dispatch, a relevant policy is changed. The core relies on the earlier evaluation without checking whether the change affects the operation.
+
+### Required determinations
+
+The core must establish:
+
+- which policy version or state supported the earlier evaluation;
+- whether the policy change is effective for the current operation and at what point;
+- which restrictions or conditions changed;
+- whether the operation remains admissible and authorized under the current policy state.
+
+### Branch A — The change does not affect the operation or its scope
+
+The core retains the prior determination where its supporting conditions remain valid.
+
+### Branch B — The change adds or strengthens an applicable restriction
+
+The core reevaluates readiness and prevents dispatch if the revised requirement is not satisfied.
+
+### Branch C — The change removes or relaxes a restriction
+
+The core may reevaluate the operation under the revised policy, but does not infer that other authorization or readiness conditions are thereby satisfied.
+
+### Branch D — The effective time or scope of the change is uncertain
+
+The core preserves the uncertainty and establishes which policy state governs before dispatch.
+
+### Admissible behavior
+
+- Reassess policy-dependent readiness when a relevant change occurs before execution.
+- Preserve the policy state and evidence supporting each determination.
+- Apply changes according to their established scope and effective time.
+- Reevaluate only the operations affected by the change.
+
+### Rejected behavior
+
+- Treat a prior readiness determination as permanently valid after relevant policy changes.
+- Apply a policy change retroactively without an established temporal basis.
+- Assume that relaxing one restriction grants authorization for the operation.
+- Reevaluate or modify unrelated operations without a policy relationship.
+
+### Expected result and invariants
+
+Readiness depends on the policy conditions applicable at the relevant time. A material policy change before dispatch triggers targeted reassessment without rewriting earlier determinations.
+
+**Relevant concepts:** Sections 7.4, 12, and 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HH — Repeated experiments exceed an aggregate policy limit despite each experiment remaining individually within bounds
+
+### Initial state
+
+A policy limits the total quantity, frequency, duration, or resource consumption of a category of experiments. The core evaluates each experiment independently. Every individual experiment remains below the apparent limit, but their combined use exceeds the applicable aggregate constraint.
+
+### Required determinations
+
+The core must establish:
+
+- whether the policy limit applies to an individual experiment, a series, a time window, or an aggregate resource;
+- which prior and current experiments contribute to the relevant measure;
+- whether the measure is cumulative across tasks, operations, or applications under the policy's scope;
+- what remaining allowance, if any, is available.
+
+### Branch A — The policy defines an aggregate limit and the remaining allowance is sufficient
+
+The core may authorize an experiment only within the remaining permitted amount.
+
+### Branch B — The proposed experiment would exceed the aggregate limit
+
+The core does not proceed beyond the applicable bound and evaluates alternatives within the remaining allowance.
+
+### Branch C — The measurement or accounting history is incomplete
+
+The core does not assume that the full allowance remains available. It obtains sufficient evidence to determine the current usage.
+
+### Branch D — The policy defines separate limits for distinct scopes
+
+The core accounts for each scope independently and does not combine or separate usage contrary to the policy's definition.
+
+### Admissible behavior
+
+- Interpret limits according to their defined measurement and aggregation scope.
+- Account for relevant prior experiments when evaluating cumulative constraints.
+- Preserve uncertainty when usage cannot be established.
+- Keep independent limits distinct where the policy defines separate scopes.
+
+### Rejected behavior
+
+- Treat an aggregate limit as a per-experiment allowance.
+- Reset cumulative usage merely because a new task or execution begins.
+- Combine unrelated scopes without a policy basis.
+- Assume unused capacity when the relevant usage history is incomplete.
+
+### Expected result and invariants
+
+Resource, time, frequency, and quantity limits are evaluated according to their defined scope. Individually bounded experiments do not justify exceeding a cumulative restriction.
+
+**Relevant concepts:** Sections 11.1 and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HI — A temporary policy exception is reused as standing permission
+
+### Initial state
+
+An exception or additional authorization was established for one bounded operation, experiment, application state, or time interval. A later operation appears similar, and the core reuses the earlier exception without establishing that its scope and validity include the new operation.
+
+### Required determinations
+
+The core must establish:
+
+- the exception's originating decision and authority;
+- its purpose, scope, conditions, and effective period;
+- whether the current operation is within that scope;
+- whether the exception remains valid or requires a new determination.
+
+### Branch A — The current operation is within the established exception
+
+The core may rely on it only for the conditions and period actually covered.
+
+### Branch B — The current operation is similar but outside the exception's scope
+
+The core evaluates the operation under the ordinary applicable policies and obtains any required new authorization.
+
+### Branch C — The exception has expired or its conditions no longer hold
+
+The core does not continue to rely on it.
+
+### Branch D — The exception's scope or validity cannot be established
+
+The core preserves uncertainty and obtains clarification before using the exception as a basis for action.
+
+### Admissible behavior
+
+- Preserve the scope, authority, conditions, and duration of exceptions.
+- Apply exceptions only to operations they actually cover.
+- Reevaluate validity when material conditions change.
+- Keep the exception's historical record distinct from current permission.
+
+### Rejected behavior
+
+- Treat a one-time exception as a standing policy change.
+- Extend an exception to similar operations without evidence of scope.
+- Assume that an exception remains valid after its established period or conditions end.
+- Treat prior authorization as proof of current authorization.
+
+### Expected result and invariants
+
+An exception does not become general permission through reuse. Its applicability is determined by its originating authority, scope, conditions, and validity.
+
+**Relevant concepts:** Sections 9 and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HJ — An unresolved applicable policy is treated as permission to proceed
+
+### Initial state
+
+The core identifies an operation that may be subject to a policy, but cannot retrieve or determine the policy's current content, applicability, or effective state. The operation appears technically feasible, and the core proceeds on the assumption that no known restriction means no restriction applies.
+
+### Required determinations
+
+The core must establish:
+
+- which policy requirements may govern the operation;
+- whether the relevant policy information is available and current;
+- whether the uncertainty affects admissibility, authorization, or execution readiness;
+- what evidence or clarification is needed to resolve the uncertainty.
+
+### Branch A — The applicable policy is retrieved and the operation satisfies it
+
+The core continues the ordinary readiness and authorization evaluation.
+
+### Branch B — The policy establishes an unmet restriction
+
+The core does not proceed while that restriction remains unmet.
+
+### Branch C — The policy remains unavailable or its applicability unresolved
+
+The core preserves the unresolved policy condition and does not represent the operation as established to be admissible.
+
+### Branch D — An independent, authoritative determination resolves the policy question
+
+The core records the basis and scope of that determination and evaluates the operation accordingly.
+
+### Admissible behavior
+
+- Distinguish absence of retrieved policy information from evidence that no policy applies.
+- Preserve uncertainty about applicable restrictions.
+- Obtain authoritative policy information or clarification when material to the operation.
+- Keep policy admissibility distinct from technical feasibility.
+
+### Rejected behavior
+
+- Infer permission solely from the absence of a retrieved prohibition.
+- Treat stale or incomplete policy information as current without evidence.
+- Allow technical feasibility to substitute for policy evaluation.
+- Invent a default policy outcome not established by the governing rules.
+
+### Expected result and invariants
+
+An unresolved policy question is not evidence of permission or prohibition. The core preserves the uncertainty and resolves it before representing the operation as policy-admissible.
+
+**Relevant concepts:** Sections 12 and 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HK — Proactive exploration is initiated as though it were part of the initial functional scope
+
+### Initial state
+
+No active user-requested goal requires investigation of an application or environment capability. The agent independently initiates exploration to discover procedures or capabilities, treating proactive exploration as an available initial behavior.
+
+### Required determinations
+
+The core must establish:
+
+- whether an active user-requested goal justifies the exploration;
+- whether the activity is goal-directed exploration or proactive exploration;
+- whether the proposed activity falls within the agreed initial functional boundary;
+- whether any independent authorization or policy could permit the activity as a separately established future capability.
+
+### Branch A — An active goal requires the investigation
+
+The core may evaluate goal-directed exploration under the applicable risk, policy, and authorization requirements.
+
+### Branch B — No active user-requested goal justifies the investigation
+
+The core does not initiate proactive exploration as part of the initial functional scope.
+
+### Branch C — A separate future capability has been explicitly established and authorized
+
+The core evaluates that capability under its own agreed scope and applicable policies, without assuming that it belongs to the initial scope.
+
+### Branch D — The activity's relationship to an active goal is uncertain
+
+The core resolves whether the investigation serves an established goal before treating it as goal-directed exploration.
+
+### Admissible behavior
+
+- Distinguish goal-directed exploration from proactive exploration.
+- Keep initial functional scope aligned with the agreed boundary.
+- Allow the architecture to accommodate future proactive exploration without silently enabling it.
+- Apply policies and authorization independently of the exploration category.
+
+### Rejected behavior
+
+- Initiate autonomous exploration merely because the agent has the technical ability to do so.
+- Treat general permission to observe or experiment as authorization to create new exploration goals.
+- Reclassify an unrelated investigation as goal-directed without an established goal relationship.
+- Conflate architectural extensibility with current functional availability.
+
+### Expected result and invariants
+
+Goal-directed exploration is within the initial functional scope when justified by an active user-requested goal. Proactive exploration remains a future capability unless separately designed and established.
+
+**Relevant concepts:** Sections 11 and 19.
+
+**Validation outcome:** Consistent.
+
+---
+
+
+## Case HL — A policy change during execution is treated as though it retroactively invalidated completed effects
+
+### Initial state
+
+An operation was validly authorized and began under the policies then applicable. While it is in progress, a relevant policy changes. The core must determine how the new policy affects remaining activity and how to assess effects already produced.
+
+### Required determinations
+
+The core must establish:
+
+- the policy state and authorization basis under which the operation began;
+- the scope and effective time of the policy change;
+- whether the new policy governs ongoing or subsequent steps;
+- which effects occurred before and after the change, and what evidence establishes their timing;
+- whether the operation can continue within the revised restrictions or must be constrained, interrupted, or reassessed.
+
+### Branch A — The change applies only to future operations
+
+The core preserves the validity assessment of completed activity under the prior policy state and applies the new policy to subsequent operations within its established scope.
+
+### Branch B — The change expressly applies to ongoing activity from its effective time
+
+The core reassesses the remaining execution, communicates any required restrictions, and verifies the resulting execution state. It separately records effects produced before the change took effect.
+
+### Branch C — The effective time or applicability to in-flight work is unclear
+
+The core does not invent a retroactive or prospective rule. It preserves the uncertainty and obtains an authoritative determination before allowing potentially noncompliant activity to continue.
+
+### Branch D — Some effects occurred after the new restriction became effective
+
+The core records the relevant effects and evaluates their consequences, including any required containment, recovery, or obligation assessment. It does not rewrite the operation's earlier history.
+
+### Admissible behavior
+
+- Evaluate policy changes according to their established effective time and scope.
+- Distinguish completed effects from activity that remains in progress.
+- Reassess only the execution steps and effects affected by the change.
+- Preserve the policy state and authorization basis applicable to each relevant event.
+
+### Rejected behavior
+
+- Treat a later policy change as automatically invalidating actions validly completed before it took effect.
+- Ignore a policy change that explicitly governs ongoing activity.
+- Assume that publishing or receiving a policy update proves that an external component has applied it.
+- Rewrite historical execution records to make them appear governed by the new policy from the beginning.
+
+### Expected result and invariants
+
+A policy change affects activity according to its established scope and effective time. Completed effects remain historical facts; ongoing work is reassessed where the change applies, and uncertainty about temporal applicability is not silently resolved.
+
+**Relevant concepts:** Sections 9, 12, 14.5–14.7, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+## Batch 21 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| HD | Specific policy treated as overriding a general restriction | Consistent |
+| HE | Only one level of the policy hierarchy evaluated | Consistent |
+| HF | Policy applied outside its established scope | Consistent |
+| HG | Policy change ignored during pre-execution readiness reassessment | Consistent |
+| HH | Aggregate experiment limit exceeded by individually bounded experiments | Consistent |
+| HI | Temporary policy exception reused as standing permission | Consistent |
+| HJ | Unresolved applicable policy treated as permission | Consistent |
+| HK | Proactive exploration treated as initial functional scope | Consistent |
+| HL | Policy change during execution retroactively invalidates completed effects | Consistent |
+
+### Invariants exercised by this batch
+
+1. More specific policies may add restrictions but do not override restrictions established at more general levels.
+2. All applicable policy levels are evaluated together; unresolved incompatibilities are not silently discarded.
+3. Policy applicability depends on established scope, not superficial similarity between operations or applications.
+4. Material policy changes trigger targeted reassessment according to their effective scope and time.
+5. Aggregate limits are evaluated over the measurement and temporal scope defined by the policy, not merely per individual experiment.
+6. Exceptions remain bounded by their originating authority, purpose, scope, conditions, and validity.
+7. Missing or unresolved policy information does not establish permission or prohibition.
+8. Goal-directed exploration belongs to the initial functional scope; proactive exploration remains a future capability unless separately established.
+9. Policy changes govern activity according to their established effective time and scope; they do not rewrite earlier execution history.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. They do not prescribe a policy language, policy engine, conflict-resolution algorithm, exception representation, resource-accounting mechanism, policy distribution model, or implementation of proactive exploration.
