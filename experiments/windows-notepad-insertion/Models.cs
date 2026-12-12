@@ -71,6 +71,7 @@ public sealed class InputExecutionResult
     public int CleanupErrorCode { get; init; }
     public DateTimeOffset? SubmittedAt { get; init; }
     public List<string> Diagnostics { get; init; } = [];
+    public List<string> EventTrace { get; init; } = [];
 }
 
 public sealed record TextDifference(
