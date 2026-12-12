@@ -10,3 +10,5 @@
 /element-interface.txt
 /native-caret-test-output.txt
 /reflection-output.txt
+# Windows Notepad insertion experiment artifacts
+/experiments/windows-notepad-insertion/artifacts/

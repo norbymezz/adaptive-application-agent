@@ -27,6 +27,11 @@ public static class NotepadInspector
                 if (!string.Equals(process.ProcessName, "Notepad", StringComparison.OrdinalIgnoreCase))
                     return true;
 
+                var className = new StringBuilder(256);
+                Native.GetClassName(handle, className, className.Capacity);
+                if (!string.Equals(className.ToString(), "Notepad", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
                 string executable = process.MainModule?.FileName ?? process.ProcessName;
                 int length = Native.GetWindowTextLength(handle);
                 var title = new StringBuilder(Math.Max(length + 1, 256));
@@ -72,10 +77,8 @@ public static class NotepadInspector
             var textPattern = (TextPattern)textPatternObject;
             string documentText = textPattern.DocumentRange.GetText(-1);
 
-            int[] runtimeId = editor.GetRuntimeId();
-            string runtimeIdentity = string.Join(".", runtimeId);
+            string runtimeIdentity = RuntimeId(editor);
             string documentName = editor.Current.Name ?? "";
-
             int? selectionCount = null;
             int? selectionStart = null;
             int? selectionEnd = null;
@@ -197,5 +200,7 @@ public static class NotepadInspector
         internal static extern int GetWindowTextLength(nint handle);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         internal static extern int GetWindowText(nint handle, StringBuilder text, int maxCount);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        internal static extern int GetClassName(nint handle, StringBuilder className, int maxCount);
     }
 }

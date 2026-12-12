@@ -1,21 +1,18 @@
+using System.Security.Cryptography;
 using System.Text;
 
 namespace WindowsNotepadInsertion;
 
 internal static class Program
 {
-    private static readonly string FixturesRoot =
-        Path.Combine(AppContext.BaseDirectory, "fixtures");
-
-    private static readonly string ReportsRoot =
-        Path.Combine(Environment.CurrentDirectory, "artifacts", "notepad-insertion");
+    private static readonly string FixturesRoot = Path.Combine(AppContext.BaseDirectory, "fixtures");
+    private static readonly string ReportsRoot = Path.Combine(Environment.CurrentDirectory, "artifacts", "notepad-insertion");
 
     [STAThread]
     private static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
         Console.InputEncoding = new UTF8Encoding(false);
-
         if (!OperatingSystem.IsWindows())
         {
             Console.Error.WriteLine("Este runner requiere Windows.");
@@ -24,19 +21,13 @@ internal static class Program
 
         try
         {
-            string fixtures = Directory.Exists(FixturesRoot)
-                ? FixturesRoot
-                : Path.Combine(Environment.CurrentDirectory, "fixtures");
-
-            var directories = FixtureLoader.Discover(fixtures);
-            if (directories.Count == 0)
-                throw new InvalidOperationException($"No hay fixtures en {fixtures}");
+            string fixtures = Directory.Exists(FixturesRoot) ? FixturesRoot : Path.Combine(Environment.CurrentDirectory, "fixtures");
+            var loaded = FixtureLoader.Discover(fixtures).Select(FixtureLoader.Load).ToArray();
+            if (loaded.Length != 7)
+                throw new InvalidOperationException($"Se esperaban siete fixtures; se encontraron {loaded.Length}.");
 
             Console.WriteLine("WINDOWS NOTEPAD INSERTION EXPERIMENT");
             Console.WriteLine($"Fixtures: {fixtures}");
-            Console.WriteLine();
-
-            var loaded = directories.Select(FixtureLoader.Load).ToArray();
             foreach (var fixture in loaded)
                 Console.WriteLine($"{fixture.Definition.TestId}: {fixture.Definition.Description}");
 
@@ -48,7 +39,7 @@ internal static class Program
 
             var windows = NotepadInspector.FindWindows();
             if (windows.Count == 0)
-                throw new InvalidOperationException("No se encontraron ventanas visibles de Notepad.");
+                throw new InvalidOperationException("No se encontraron ventanas principales visibles de Notepad.");
 
             NotepadWindow? target = SelectWindow(windows);
             if (target is null) return 2;
@@ -73,12 +64,10 @@ internal static class Program
         Console.WriteLine("Ventanas Notepad detectadas:");
         for (int i = 0; i < windows.Count; i++)
             Console.WriteLine($"{i + 1}. {windows[i].Title} | PID {windows[i].ProcessId} | HWND 0x{windows[i].Handle.ToInt64():X}");
-
         if (windows.Count == 1) return windows[0];
 
         Console.Write("Elegí la ventana objetivo: ");
-        if (int.TryParse(Console.ReadLine(), out int selected) &&
-            selected >= 1 && selected <= windows.Count)
+        if (int.TryParse(Console.ReadLine(), out int selected) && selected >= 1 && selected <= windows.Count)
             return windows[selected - 1];
 
         Console.WriteLine("Selección inválida. No se ejecutará ninguna prueba.");
@@ -100,7 +89,6 @@ internal static class Program
         DocumentSnapshot initial = NotepadInspector.Observe(target);
         report.InitialObservation = initial;
         report.InitialValidations.AddRange(Validate(fixture, initial, null, requireFocus: false));
-
         if (!Ready(report.InitialValidations))
         {
             report.Outcome = Outcome.NotExecuted;
@@ -142,7 +130,6 @@ internal static class Program
         }
 
         string runId = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-
         foreach (var fixture in fixtures)
         {
             var report = NewReport(runId, fixture);
@@ -158,7 +145,6 @@ internal static class Program
             DocumentSnapshot initial = NotepadInspector.Observe(target);
             report.InitialObservation = initial;
             report.InitialValidations.AddRange(Validate(fixture, initial, null, requireFocus: false));
-
             if (!Ready(report.InitialValidations))
             {
                 report.Outcome = Outcome.NotExecuted;
@@ -171,7 +157,6 @@ internal static class Program
             ExecuteAfterAuthorization(fixture, target, report, initial);
             ReportManager.Save(ReportsRoot, report);
             PrintOutcome(report);
-
             if (report.Outcome != Outcome.Passed)
             {
                 Console.WriteLine("Batería interrumpida. Las pruebas restantes quedan pendientes.");
@@ -183,11 +168,7 @@ internal static class Program
         return 0;
     }
 
-    private static void ExecuteAfterAuthorization(
-        LoadedFixture fixture,
-        NotepadWindow target,
-        TestExecutionReport report,
-        DocumentSnapshot initial)
+    private static void ExecuteAfterAuthorization(LoadedFixture fixture, NotepadWindow target, TestExecutionReport report, DocumentSnapshot initial)
     {
         Console.WriteLine("Countdown: cambiá a Notepad y no toques teclado ni mouse.");
         for (int seconds = 5; seconds >= 1; seconds--)
@@ -200,7 +181,6 @@ internal static class Program
         DocumentSnapshot final = NotepadInspector.Observe(target);
         report.FinalPreSubmissionObservation = final;
         report.FinalValidations.AddRange(Validate(fixture, final, initial, requireFocus: true));
-
         if (!Ready(report.FinalValidations))
         {
             report.Outcome = Outcome.NotExecuted;
@@ -219,10 +199,7 @@ internal static class Program
         Thread.Sleep(500);
         DocumentSnapshot after = NotepadInspector.Observe(target);
         report.PostActionObservation = after;
-
-        if (after.Target is null ||
-            !Equals(after.Target, final.Target) ||
-            after.DocumentText is null)
+        if (after.Target is null || !Equals(after.Target, final.Target) || after.DocumentText is null)
         {
             report.Outcome = Outcome.Indeterminate;
             report.Diagnostics.Add("No fue posible establecer con certeza el mismo editor y recuperar el documento completo después del envío.");
@@ -237,16 +214,11 @@ internal static class Program
         report.Diagnostics.AddRange(report.InputExecution.Diagnostics);
     }
 
-    private static List<PreconditionCondition> Validate(
-        LoadedFixture fixture,
-        DocumentSnapshot observed,
-        DocumentSnapshot? reference,
-        bool requireFocus)
+    private static List<PreconditionCondition> Validate(LoadedFixture fixture, DocumentSnapshot observed, DocumentSnapshot? reference, bool requireFocus)
     {
         var conditions = new List<PreconditionCondition>();
-
         Add("TargetIdentity", observed.Target is null ? ConditionStatus.Unknown : ConditionStatus.Passed,
-            "proceso, ventana y editor identificados", observed.Target is null ? "Unknown" : observed.Target.ToString()!);
+            "proceso, ventana y editor identificados", observed.Target?.ToString() ?? "Unknown");
         Add("InitialDocumentExact", observed.DocumentText is null ? ConditionStatus.Unknown :
             observed.DocumentText == fixture.InitialText ? ConditionStatus.Passed : ConditionStatus.Failed,
             "coincidencia ordinal exacta con initial.txt",
@@ -276,13 +248,14 @@ internal static class Program
 
         if (reference is not null)
         {
-            Add("TargetUnchanged", Equals(reference.Target, observed.Target) ? ConditionStatus.Passed : ConditionStatus.Failed,
-                "misma identidad proceso/ventana/editor", Equals(reference.Target, observed.Target) ? "Unchanged" : "Changed");
-            Add("DocumentUnchanged", string.Equals(reference.DocumentText, observed.DocumentText, StringComparison.Ordinal)
-                    ? ConditionStatus.Passed : ConditionStatus.Failed,
-                "documento sin cambios", "comparación ordinal");
-            Add("CaretUnchanged", reference.CaretOffset == observed.CaretOffset
-                    ? ConditionStatus.Passed : ConditionStatus.Failed,
+            bool sameTarget = Equals(reference.Target, observed.Target);
+            bool sameText = string.Equals(reference.DocumentText, observed.DocumentText, StringComparison.Ordinal);
+            bool sameCaret = reference.CaretOffset == observed.CaretOffset;
+            Add("TargetUnchanged", sameTarget ? ConditionStatus.Passed : ConditionStatus.Failed,
+                "misma identidad proceso/ventana/editor", sameTarget ? "Unchanged" : "Changed");
+            Add("DocumentUnchanged", sameText ? ConditionStatus.Passed : ConditionStatus.Failed,
+                "documento sin cambios", sameText ? "Unchanged" : "Changed");
+            Add("CaretUnchanged", sameCaret ? ConditionStatus.Passed : ConditionStatus.Failed,
                 fixture.Definition.CaretOffset.ToString(), observed.CaretOffset?.ToString() ?? "Unknown");
         }
 
@@ -309,6 +282,21 @@ internal static class Program
         TestId = fixture.Definition.TestId,
         StartedAt = DateTimeOffset.Now,
         FixtureDirectory = fixture.Directory,
+        Encoding = fixture.Definition.Encoding,
+        LineEndingPolicy = fixture.Definition.LineEndingPolicy,
+        CaretOffsetUtf16 = fixture.Definition.CaretOffset,
+        InitialExpectedText = fixture.InitialText,
+        RequestedText = fixture.InsertText,
+        ExpectedText = fixture.ExpectedText,
+        InitialFileByteLength = fixture.InitialBytes.Length,
+        InsertFileByteLength = fixture.InsertBytes.Length,
+        ExpectedFileByteLength = fixture.ExpectedBytes.Length,
+        InitialFileSha256 = Convert.ToHexString(SHA256.HashData(fixture.InitialBytes)),
+        InsertFileSha256 = Convert.ToHexString(SHA256.HashData(fixture.InsertBytes)),
+        ExpectedFileSha256 = Convert.ToHexString(SHA256.HashData(fixture.ExpectedBytes)),
+        InitialFileBytesBase64 = Convert.ToBase64String(fixture.InitialBytes),
+        InsertFileBytesBase64 = Convert.ToBase64String(fixture.InsertBytes),
+        ExpectedFileBytesBase64 = Convert.ToBase64String(fixture.ExpectedBytes),
         Outcome = Outcome.NotExecuted
     };
 

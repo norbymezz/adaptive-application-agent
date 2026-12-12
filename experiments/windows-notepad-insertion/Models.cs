@@ -97,6 +97,21 @@ public sealed class TestExecutionReport
     public DateTimeOffset StartedAt { get; init; }
     public string FixtureDirectory { get; init; } = "";
     public string? FixtureLoadStatus { get; set; }
+    public string Encoding { get; init; } = "UTF-8";
+    public LineEndingPolicy LineEndingPolicy { get; init; }
+    public int CaretOffsetUtf16 { get; init; }
+    public string? InitialExpectedText { get; init; }
+    public string? RequestedText { get; init; }
+    public string? ExpectedText { get; init; }
+    public int InitialFileByteLength { get; init; }
+    public int InsertFileByteLength { get; init; }
+    public int ExpectedFileByteLength { get; init; }
+    public string? InitialFileSha256 { get; init; }
+    public string? InsertFileSha256 { get; init; }
+    public string? ExpectedFileSha256 { get; init; }
+    public string? InitialFileBytesBase64 { get; init; }
+    public string? InsertFileBytesBase64 { get; init; }
+    public string? ExpectedFileBytesBase64 { get; init; }
     public DocumentSnapshot? InitialObservation { get; set; }
     public List<PreconditionCondition> InitialValidations { get; init; } = [];
     public bool AuthorizationGranted { get; set; }
