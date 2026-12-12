@@ -141,7 +141,7 @@ These exclusions do not prohibit considering another mechanism in a later design
 
 ## 4. Target identity and observation model
 
-### 4.0 Document identity rule adopted for the experiment
+### 4.1 Document identity rule adopted for the experiment
 
 The target must be identified through the Notepad process, top-level window, and UIA editor element. A window title alone is insufficient.
 
@@ -176,7 +176,7 @@ An observation snapshot must provide, at minimum:
 
 The core must not treat missing values as empty text, an empty selection, or an editable document.
 
-### 4.1 Selection and caret determination
+### 4.2 Selection and insertion-position determination
 
 The candidate UIA procedure is:
 1. Obtain the editor's `TextPattern`.
@@ -189,7 +189,7 @@ The candidate UIA procedure is:
 
 If `GetSelection` is unavailable, does not return exactly one valid range, or its endpoints cannot be resolved reliably, the relevant state is unknown and execution is blocked. A null range is not evidence of an empty selection.
 
-### 4.2 Document content and editability
+### 4.3 Document content and editability
 
 Read the full document through the UIA document text range. The adapter must detect truncation, provider failure, or incomplete retrieval. A partial visible-text range is not a substitute for the full document baseline required by the functional contract.
 
@@ -197,7 +197,7 @@ Read the text range's `IsReadOnly` attribute and relevant control enabled state.
 
 The first experiment should prefer modest document sizes for practical validation, but must not silently truncate or redefine the functional contract. If a technical/resource limit is reached, return an explicit unsupported/blocked result.
 
-### 4.3 Line-ending representation
+### 4.4 Line-ending representation
 
 The experiment distinguishes two explicit policies:
 
@@ -208,7 +208,7 @@ No implicit conversion between CR, LF, and CRLF is permitted. The tested Notepad
 
 The experiment must record fixture bytes, decoded text, provider-observed text, and the selected policy. Any discrepancy from the declared policy is reported, not silently corrected.
 
-### 4.4 Logical caret position
+### 4.5 Logical insertion position
 
 The core needs a stable logical insertion position relative to the observed document text, not a screen coordinate.
 
@@ -324,11 +324,16 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 
 ## 10. Decisions and questions still open
 
-### Technical proposals in this document (not yet adopted)
+### Adopted technical rules for this experiment
 
-- UI Automation as the observation mechanism.
-- `TextPattern.GetSelection` as the authoritative source for selection state and insertion position in the tested Notepad experiment.
-- `TextPattern2.GetCaretRange` as optional diagnostic evidence only; `IsActive=True` and cross-checking against its range are not required.
+- Use `TextPattern.GetSelection` as the authoritative source for selection state and insertion position in the tested Notepad environment.
+- Treat `TextPattern2.GetCaretRange` as optional diagnostic evidence only; `IsActive=True` and cross-checking against its range are not required.
+- Identify the target through process, window, and UIA editor; additionally establish the active tab/document relationship when multiple tabs share a window.
+- Use the explicit `Exact` or `UiAObserved` line-ending policy; do not convert line endings implicitly.
+
+### Remaining technical proposals (not yet adopted)
+
+- UI Automation as the primary observation mechanism beyond the specific tested Notepad behavior recorded above.
 - Win32 `SendInput` with Unicode keyboard events for actuation.
 - One complete input submission per attempt, followed by independent observation.
 - No clipboard, whole-document assignment, automatic focus activation, or automatic retry.
@@ -353,7 +358,7 @@ This proposal does not redefine the semantic meaning of `text.insert`, the core'
 
 The proposed Windows mechanisms remain external application-interaction implementations. The core consumes normalized observations and execution reports; it does not depend on UIA, Win32, Notepad controls, or keyboard events.
 
-The fail-closed behavior preserves the functional requirements when UIA cannot establish selection, caret, editability, target identity, or complete content. It does not weaken the operation contract to accommodate a deficient provider.
+The fail-closed behavior preserves the functional requirements when UIA cannot establish selection, insertion position, editability, target identity, or complete content. It does not weaken the operation contract to accommodate a deficient provider.
 
 **The observation procedure has been reconciled with the experiment's measured behavior and the adopted caret-evidence decision.** `TextPattern.GetSelection` is the required source for selection state and insertion position; `TextPattern2.GetCaretRange.IsActive` is diagnostic only. The principal technical limitation remains the non-atomic relationship between desktop observation and generic input injection. This is a limitation to validate and report, not a reason to claim stronger guarantees than the mechanism provides.
 
