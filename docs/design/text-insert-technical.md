@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. An isolated experimental runner now exercises a candidate UIA/`SendInput` path; it has not yet been built and executed on the project owner's Windows environment. The semantic `text.insert` operation and a production implementation remain unimplemented.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; follow-up D1-D3 diagnostics and several broader compatibility cases remain pending. The semantic `text.insert` operation and a production implementation remain unimplemented.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
@@ -384,11 +384,11 @@ It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad pro
 The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. Its current input mapping sends isolated CR as `VK_RETURN`; LF and CRLF payloads are blocked. In particular:
 
 - C#/.NET 9 is the runner's implementation choice only; production runtime remains open.
-- UIA observations and `SendInput` have not yet been executed together on the project owner's Windows environment.
-- Unicode, supplementary characters, tabs, line breaks, focus continuity, and failure classification remain unverified until the owner runs the tests.
+- UIA observations and `SendInput` have been exercised together in C1-C3 and in the B1-B5 insertion fixtures on the owner's Windows/Notepad environment. C1 and C2 passed; C3 reproduced the mixed-event substitution failure.
+- The D1-D3 follow-up sequence diagnostics still require owner-side build and execution. Tabs and broader line-ending compatibility remain unverified; B6's current line-break mapping failed in the tested mixed sequence.
 - The runner does not implement the general agent core, application-independent adapter contracts, capability registration, or production `text.insert`.
 
-The first owner-side action is to build the runner and validate fixture loading without authorizing an insertion. Subsequent Windows tests must be performed individually under the authorization and fail-closed rules in the experiment README.
+The next owner-side action is to pull the D1-D3 extension, build it, and run each diagnostic independently under the authorization and fail-closed rules in the experiment README.
 
 
 ### 12.1 C1-C3 results: isolated input-event controls
