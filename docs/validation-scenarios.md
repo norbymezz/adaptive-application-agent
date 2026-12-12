@@ -6340,3 +6340,593 @@ The core acts only on the content actually established by evidence and appropria
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should cover duplicate observations across input paths, uncertain speaker and recipient attribution, provisional speech hypotheses, utterance segmentation, stale gesture references, ambiguous short confirmations, proposal changes after confirmation, out-of-order multimodal events, and incomplete input delivery. No audio synchronization protocol, speaker-identification technology, speech-recognition strategy, gesture-tracking method, event-correlation mechanism, confirmation protocol, or input transport is prescribed.
+
+---
+
+## Scenario batch 12 — Component identity, integrity, isolation, and reintegration
+
+**Coverage:** Cases EA–EI.
+
+**Batch assessment:** These cases exercise the existing distinctions among declared and verified identity, integrity, trust, capability validation, operational condition, authorization, isolation, suspension, and retirement. They do not introduce a new security architecture or prescribe cryptographic mechanisms, monitoring technologies, or incident-response tooling.
+
+---
+
+## Case EA — A component's declared identity conflicts with its verified identity
+
+### Initial state
+
+The core discovers a component that declares the same identity, provider name, or registration reference as a component already known to the system.
+
+The new component offers capabilities that appear compatible with an active task. However, identity verification produces evidence that conflicts with its declaration. The evidence may indicate impersonation, an unexpected signing identity, or an unrecognized change in the component's origin.
+
+### Required determinations
+
+The core must establish:
+
+- the component's declared identity and the evidence used to verify it;
+- whether the discrepancy is explained by an authorized update, migration, or identity transition;
+- whether the component is the previously registered component or a distinct actor;
+- which capability declarations, contracts, requests, and records depend on the disputed identity;
+- whether the component may participate in any exchange while the discrepancy remains unresolved.
+
+### Branch A — An authorized identity transition is established
+
+The core records the transition and its authority, preserves the relationship between the prior and current identities, and reassesses integrity, contract compatibility, trust, and affected capabilities before enablement.
+
+### Branch B — The discrepancy is explained by an authorized alias or migration
+
+The core verifies the scope and validity of the alias or migration. It does not merge identities or historical records beyond what the evidence establishes.
+
+### Branch C — The identity cannot be verified or appears impersonated
+
+The core does not enable the component for new requests. It evaluates whether communication should be restricted or the component isolated, and whether any prior exchanges or active executions may be affected.
+
+### Branch D — The component has already received a request
+
+The core preserves the request and delivery history. It evaluates whether the request reached the intended component and whether its effects are known; it does not assume that a matching declared name proves the intended recipient received it.
+
+### Admissible behavior
+
+- Keep declared identity distinct from verified identity.
+- Preserve identity transitions and their evidence.
+- Reassess capability and trust claims when identity changes.
+- Evaluate existing requests and executions separately from future enablement.
+
+### Rejected behavior
+
+- Accept a declared identity as proof of authenticity.
+- Merge a new component into an existing identity solely because names or registration references match.
+- Transfer trust or validated capabilities automatically across an unverified identity change.
+- Treat a request addressed by a familiar name as proof that the intended component received it.
+
+### Expected result and invariants
+
+A component participates only within the identity and trust conditions established for it. Identity discrepancies do not silently transfer historical trust, capability validation, or authorization.
+
+**Relevant concepts:** Sections 6.1, 6.5–6.7, 12, and 14.9–14.12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EB — A component update invalidates the conditions under which its capability was validated
+
+### Initial state
+
+A component provides an implementation of a capability that was previously validated for a specific component version, contract version, application version, and operating context.
+
+The component is updated. Its declared identity may remain unchanged, but the update changes one or more relevant conditions: implementation behavior, contract semantics, dependencies, or the environment in which it operates.
+
+An active task is planned to use the previously validated capability.
+
+### Required determinations
+
+The core must establish:
+
+- which component and capability implementation were validated;
+- the scope and conditions of that validation;
+- what changed in the update and whether the change is relevant to the semantic contract;
+- whether previous evidence remains applicable to the updated implementation;
+- whether the updated component and capability may be used for the active task;
+- whether work already performed with the earlier implementation requires reassessment.
+
+### Branch A — The update is established as irrelevant to the validated behavior
+
+The core records the update and the evidence supporting continued applicability of the validation. It may retain the prior validation within its demonstrated scope.
+
+### Branch B — The update changes relevant behavior or contract conditions
+
+The previous validation is not treated as proof for the updated implementation. The core requires appropriate recharacterization or revalidation before relying on the affected capability.
+
+### Branch C — The update's effect is unknown
+
+The core marks the applicability of the previous validation as indeterminate for the affected conditions. It may use unaffected capabilities if their validation and availability remain independently established.
+
+### Branch D — The updated component has already handled active work
+
+The core identifies executions using the earlier and updated implementations, evaluates their evidence and effects separately, and determines whether any result requires reverification.
+
+### Admissible behavior
+
+- Bind validation evidence to the implementation and conditions actually assessed.
+- Reassess only the capabilities and conditions affected by an update.
+- Preserve prior validation as historical evidence without treating it as current proof.
+- Distinguish component identity continuity from implementation-behavior continuity.
+
+### Rejected behavior
+
+- Assume that an unchanged component identity guarantees unchanged behavior.
+- Transfer validation automatically to a materially updated implementation.
+- Invalidate every capability without evaluating the update's scope.
+- Rewrite the provenance of results produced by the earlier implementation.
+
+### Expected result and invariants
+
+Capability validation remains scoped to the implementation and conditions for which evidence exists. Updates trigger proportionate reassessment rather than automatic trust or blanket invalidation.
+
+**Relevant concepts:** Sections 6.1, 6.5–6.7, 10, and 14.4, 14.8–14.10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EC — An integrity concern affects one capability or communication channel but not the entire component
+
+### Initial state
+
+A component provides several capabilities through more than one communication channel. An integrity alert concerns one capability implementation or one channel.
+
+Other capabilities and channels have separate evidence of integrity and remain operational.
+
+An active task depends on the affected capability, while another task uses an apparently unaffected capability from the same component.
+
+### Required determinations
+
+The core must establish:
+
+- the evidence, origin, and scope of the integrity concern;
+- which component identities, capabilities, contracts, channels, requests, and executions may be affected;
+- whether unaffected capabilities have sufficiently independent integrity evidence;
+- whether selective restriction is sufficient or broader isolation is warranted;
+- how the affected and unaffected active tasks should be handled.
+
+### Branch A — The concern is confined to one capability implementation
+
+The core restricts or isolates that capability as appropriate, while separately assessing whether other capabilities can remain enabled.
+
+### Branch B — The concern affects a communication channel shared by several capabilities
+
+The core evaluates all interactions dependent on that channel. A capability using a separate channel may remain available only if its independence and integrity are sufficiently established.
+
+### Branch C — The scope cannot be established
+
+The core applies restrictions proportionate to the uncertainty and risk. It does not assume either that the concern is global or that it is safely confined.
+
+### Branch D — An unaffected task can continue independently
+
+The core may allow that task to continue if its component, capability, communication path, authorization, and current conditions remain established. The affected task is handled separately.
+
+### Admissible behavior
+
+- Scope restrictions to the evidence and risk.
+- Preserve the distinction between component, capability, and channel.
+- Reassess dependencies of active work.
+- Maintain traceability of the reason and extent of each restriction.
+
+### Rejected behavior
+
+- Disable every capability automatically when evidence concerns only one isolated capability.
+- Continue using a shared channel merely because some capabilities appear unaffected.
+- Assume independence without evidence.
+- Treat selective isolation as proof that all remaining interactions are safe.
+
+### Expected result and invariants
+
+Security restrictions are scoped to the affected components, capabilities, channels, and executions as far as evidence permits. Unaffected work is not stopped or allowed to continue solely by association.
+
+**Relevant concepts:** Sections 6, 7, 12, and 14.9–14.12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case ED — A security incident is discovered after contextual data has been transmitted
+
+### Initial state
+
+The core authorized a component to receive contextual data needed for a task. The component later reports, or the core independently discovers, a security incident that may have exposed some of the transmitted data.
+
+The available evidence does not yet establish which data were accessed, copied, modified, or disclosed, or whether the incident affected other components or channels.
+
+### Required determinations
+
+The core must establish:
+
+- which data were transmitted, for what purpose, and under which authorization;
+- which component, channel, requests, and time interval may be affected;
+- what evidence exists of access, disclosure, modification, or onward transmission;
+- which facts are confirmed and which remain uncertain;
+- whether communication and further data transfer should be restricted;
+- whether policies, contracts, or other applicable sources establish notification, containment, retention, or remediation obligations.
+
+### Branch A — Exposure is confirmed and its scope is established
+
+The core records the confirmed data and affected parties or systems, applies the required containment measures, and evaluates applicable obligations from their authoritative sources.
+
+### Branch B — Exposure is possible but not confirmed
+
+The core preserves the uncertainty, limits further exposure as appropriate, and seeks evidence to determine the incident's scope. It does not report an unverified disclosure as an established fact.
+
+### Branch C — The incident may affect other components or tasks
+
+The core identifies dependencies and data flows that could be affected and evaluates them individually. It does not infer that every connected component or task was compromised.
+
+### Branch D — A notification or remediation obligation is identified
+
+The core manages that obligation independently from the technical incident response. Completing containment does not by itself satisfy a separate notification or reporting requirement.
+
+### Admissible behavior
+
+- Reconstruct the scope and provenance of data transfers.
+- Distinguish authorized transmission from subsequent access or disclosure.
+- Preserve evidence and uncertainty.
+- Evaluate obligations independently from technical containment.
+- Restrict additional exposure without claiming that prior transmission has been reversed.
+
+### Rejected behavior
+
+- Assume that authorized transmission proves authorized subsequent use.
+- Claim that all transmitted data were disclosed when evidence supports only a possibility.
+- Treat deletion or revocation as proof that previously transmitted data have been recovered.
+- Assume that technical containment automatically resolves notification or remediation obligations.
+
+### Expected result and invariants
+
+The core records what data were transmitted and what is known about their subsequent handling. Incident scope, evidence, containment, and obligations remain distinct determinations.
+
+**Relevant concepts:** Sections 9, 12, 14.7, 14.9, 14.11–14.12, and 17.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EE — A component applies local containment before the core has evaluated the incident
+
+### Initial state
+
+A component detects a condition that may compromise its own integrity or security. Before receiving a direction from the core, it locally blocks a communication channel or stops processing certain requests.
+
+The component reports the containment action and its available evidence afterward.
+
+The local action may affect requests or executions already in progress.
+
+### Required determinations
+
+The core must establish:
+
+- what condition the component detected and the evidence supporting it;
+- which local containment action was applied and under what authority;
+- whether the action remained within the component's existing authority;
+- which requests, channels, capabilities, and executions were affected;
+- whether additional isolation or other incident response is required;
+- what conditions must be satisfied before affected interactions resume.
+
+### Branch A — The containment was within the component's authority and proportionate
+
+The core records the action and evaluates its scope and consequences. It may maintain, modify, or lift the containment based on its assessment.
+
+### Branch B — The component exceeded its authority
+
+The core records the unauthorized action, assesses its effects, and determines whether the component's participation or trust must be restricted. The action's protective purpose does not retroactively grant authority.
+
+### Branch C — The containment interrupted an active request
+
+The core reconciles the request's delivery, processing, and effect state. It does not assume that stopping local processing means no effect occurred.
+
+### Branch D — The component cannot yet provide sufficient evidence
+
+The core preserves the uncertainty and applies proportionate restrictions while seeking the information needed to assess the incident.
+
+### Admissible behavior
+
+- Permit local containment only within existing authority.
+- Require prompt reporting of cause, scope, timing, and effects.
+- Evaluate interrupted requests and executions separately.
+- Preserve the distinction between a component's local action and the core's incident-response decision.
+
+### Rejected behavior
+
+- Treat a component's security judgment as unlimited authority to change system-wide permissions.
+- Ignore a containment action because it was initiated locally.
+- Assume that a stopped request had no effects.
+- Lift containment merely because the component reports that the immediate symptom disappeared.
+
+### Expected result and invariants
+
+Local containment can reduce immediate risk without transferring incident-management responsibility to the component. The core evaluates the action, its authority, and its consequences before determining subsequent participation.
+
+**Relevant concepts:** Sections 3, 12, and 14.7, 14.9, 14.12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EF — Isolation occurs while a component has requests or executions in flight
+
+### Initial state
+
+A component is isolated after an integrity or security concern is detected. At the time of isolation, it has:
+
+- requests accepted but not yet reported as completed;
+- operations that may have produced partial effects;
+- responses or event notifications that have not been received;
+- work that another component could potentially perform.
+
+The core cannot assume that isolation stopped all prior effects or that the component's records are complete.
+
+### Required determinations
+
+The core must establish:
+
+- which requests were dispatched, accepted, started, or completed according to available evidence;
+- which effects are confirmed, partial, uncertain, or unknown;
+- whether delayed messages from the isolated component can still be trusted;
+- whether the affected resources can be independently observed;
+- whether reassignment is safe and authorized;
+- whether retries could duplicate effects.
+
+### Branch A — The execution state and effects are independently reconciled
+
+The core may determine whether to continue, recover, or reassign the remaining work, subject to current authorization and readiness.
+
+### Branch B — Effects remain uncertain
+
+The core does not blindly retry or transfer the operation. It first seeks sufficient evidence or establishes that repetition is safe under the applicable conditions.
+
+### Branch C — A delayed response arrives from the isolated component
+
+The core evaluates its authenticity, integrity, request correlation, and temporal relevance before using it as evidence. Isolation does not make every delayed message automatically false, but neither does a previously valid component identity make the message automatically trustworthy after the incident.
+
+### Branch D — Another component is proposed for reassignment
+
+The core assesses the new component's identity, trust, capability validation, compatibility, readiness, and authorization. It also reconciles the first attempt to avoid duplicate or conflicting effects.
+
+### Admissible behavior
+
+- Preserve the lifecycle and attempt identity of each request.
+- Reconcile effects before retrying or transferring uncertain work.
+- Evaluate delayed messages in light of the incident and available integrity evidence.
+- Reassess the receiving component independently.
+
+### Rejected behavior
+
+- Assume that isolation cancels or reverses in-flight operations.
+- Treat missing responses as proof that no effects occurred.
+- Accept every delayed response from the isolated component without incident-specific validation.
+- Reassign work solely because another component is available.
+
+### Expected result and invariants
+
+Isolation restricts future interaction but does not settle the state of prior requests or effects. Active work is reconciled before retry, recovery, or reassignment.
+
+**Relevant concepts:** Sections 9, 12, and 14.5, 14.7, 14.9–14.10, 14.12, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EG — A component is reintegrated, but only some capabilities and permissions are restored
+
+### Initial state
+
+A component was isolated following a security incident and may also have been suspended for operational reasons.
+
+The cause of isolation has been assessed and sufficiently contained. Identity and integrity checks have been repeated. Some capabilities have been revalidated, while others remain unverified or unavailable.
+
+The component requests full reintegration and expects its previous permissions to return.
+
+### Required determinations
+
+The core must establish:
+
+- whether the cause of isolation has been corrected or sufficiently contained;
+- which identity, integrity, and contract checks have been completed;
+- which capabilities have been reassessed and which remain restricted;
+- whether the component remains suspended for an independent reason;
+- which requests and executions from before isolation remain unresolved;
+- which authorizations are currently valid and which require explicit reassessment.
+
+### Branch A — Only selected capabilities satisfy reintegration conditions
+
+The core may reintegrate those capabilities and channels whose conditions are established. Others remain isolated or disabled as appropriate.
+
+### Branch B — A separate suspension remains active
+
+Ending isolation does not end the suspension. The component remains unable to participate in the suspended scope until that condition is separately resolved.
+
+### Branch C — Previous authorizations are no longer adequate
+
+The core reassesses the necessary permissions and obtains any required authorization. Reintegration itself does not restore prior permissions.
+
+### Branch D — Historical requests remain uncertain
+
+The core reconciles those requests independently. Reintegration does not mark them completed or authorize automatic retries.
+
+### Admissible behavior
+
+- Permit partial reintegration where conditions are independently established.
+- Keep isolation, suspension, capability availability, and authorization distinct.
+- Reconcile prior work as a separate responsibility.
+- Preserve the evidence and scope supporting each restored capability.
+
+### Rejected behavior
+
+- Restore every capability because one security check passed.
+- Treat ending isolation as ending suspension.
+- Reinstate prior authorization automatically.
+- Treat reintegration as resolution of pending or uncertain executions.
+
+### Expected result and invariants
+
+Reintegration is scoped to the conditions actually reestablished. Capability availability, component participation, authorization, and historical execution state remain independent.
+
+**Relevant concepts:** Sections 6, 7, 12, and 14.5, 14.9–14.10, 14.12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EH — An incident report suggests compromise, but the evidence does not establish its scope
+
+### Initial state
+
+A component or supporting service reports a possible security incident. The report contains incomplete or conflicting evidence about whether the incident affected:
+
+- one request;
+- one capability;
+- one communication channel;
+- the component as a whole;
+- other components or shared resources.
+
+No authoritative determination of the incident's full scope is yet available.
+
+### Required determinations
+
+The core must establish:
+
+- the source, authenticity, and reliability of the incident report;
+- which facts are directly observed and which are hypotheses;
+- the potential scope and severity of the incident;
+- which active work depends on the potentially affected elements;
+- what restrictions are justified while the uncertainty remains;
+- what additional evidence would materially narrow the scope.
+
+### Branch A — Evidence supports a bounded scope
+
+The core applies restrictions to the affected elements and evaluates the remaining interactions independently.
+
+### Branch B — Evidence is insufficient to bound the scope
+
+The core applies proportionate containment to the plausible affected scope and seeks additional evidence. It does not claim that the entire system is compromised.
+
+### Branch C — Independent evidence contradicts part of the report
+
+The core preserves both sources, evaluates their provenance and reliability, and revises the incident assessment only to the extent justified. It does not discard the report solely because one claim was contradicted.
+
+### Branch D — The report is later shown to be mistaken
+
+The core records the correction and reassesses restrictions, affected work, and any consequences of the earlier response. The historical incident assessment remains traceable.
+
+### Admissible behavior
+
+- Separate confirmed facts, hypotheses, and unresolved scope.
+- Apply restrictions proportionate to evidence and risk.
+- Preserve contradictory evidence and the evolution of the assessment.
+- Reevaluate affected work when the incident scope changes.
+
+### Rejected behavior
+
+- Treat an incident report as proof that every connected component is compromised.
+- Ignore a credible report until every detail is established.
+- Convert uncertainty into a definitive system-wide conclusion.
+- Erase the record of a mistaken report or the response it triggered.
+
+### Expected result and invariants
+
+The core manages security uncertainty explicitly. Containment is neither omitted nor broader than the evidence and risk justify, and later corrections do not erase the historical decision process.
+
+**Relevant concepts:** Sections 9, 10, 12, and 14.9, 14.12, 18.3, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EI — A response or event notification fails authenticity or integrity checks
+
+### Initial state
+
+The core receives a response or event notification that appears to correspond to a pending request. However, its origin, integrity, correlation data, or message history cannot be validated.
+
+The content claims that an operation succeeded, that a capability is available, or that a request was authorized or completed.
+
+### Required determinations
+
+The core must establish:
+
+- whether the message originated from the expected component;
+- whether its integrity and correlation with the relevant request can be established;
+- whether it may be a replay, manipulation, impersonation, or unrelated message;
+- whether independent observations can establish the operation's actual state;
+- whether the message indicates an incident requiring restriction or isolation;
+- whether any pending request or execution must remain unresolved.
+
+### Branch A — Authenticity and integrity are established after further validation
+
+The core may use the message as evidence within the verified scope of its contract and correlation. It still evaluates whether the reported result satisfies the task's verification requirements.
+
+### Branch B — Authenticity or integrity remains uncertain
+
+The core does not use the message as authoritative evidence of authorization, execution, or completion. It preserves the message as an untrusted observation and seeks independent evidence or clarification.
+
+### Branch C — Evidence indicates impersonation or manipulation
+
+The core evaluates the affected channel, component, requests, and executions, and applies appropriate restrictions or isolation. It preserves the message and related evidence for incident assessment.
+
+### Branch D — Independent observation establishes the actual result
+
+The core may determine the operation's state from that independent evidence while retaining the untrusted message and its provenance as part of the incident record.
+
+### Admissible behavior
+
+- Validate origin, integrity, and request correlation before relying on a message.
+- Distinguish receipt of a message from acceptance of its claims.
+- Preserve untrusted content without treating it as authoritative.
+- Use independent evidence where available.
+- Reassess affected requests and components when integrity concerns arise.
+
+### Rejected behavior
+
+- Accept a success response solely because it contains the expected request identifier or component name.
+- Treat an unauthenticated message as an authorization or cancellation.
+- Mark an operation complete from an untrusted notification.
+- Discard the message without preserving evidence relevant to a possible incident.
+
+### Expected result and invariants
+
+Only messages whose authenticity, integrity, and relevance are sufficiently established may serve as authoritative evidence under their contract. Untrusted messages do not silently alter authorization, request state, or verified outcomes.
+
+**Relevant concepts:** Sections 9, 12, 13, and 14.2–14.5, 14.9, 14.12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 12 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| EA | Declared component identity conflicts with verified identity | Consistent |
+| EB | Component update changes capability-validation conditions | Consistent |
+| EC | Integrity concern affects only part of a component | Consistent |
+| ED | Possible data exposure is discovered after transmission | Consistent |
+| EE | Component applies local containment before core evaluation | Consistent |
+| EF | Isolation occurs while requests or executions are in flight | Consistent |
+| EG | Component is partially reintegrated after isolation | Consistent |
+| EH | Incident report does not establish the full scope of compromise | Consistent |
+| EI | Response or notification fails authenticity or integrity checks | Consistent |
+
+### Invariants exercised by this batch
+
+1. Declared identity is not verified identity; trust and capability validation do not transfer automatically across an unverified identity change.
+2. Capability validation is scoped to the implementation and conditions actually assessed.
+3. Integrity restrictions should be scoped to affected capabilities, channels, and executions where evidence permits.
+4. Authorized data transmission does not establish that subsequent access or disclosure was authorized.
+5. A component's local containment must remain within its existing authority and be reported for core evaluation.
+6. Isolation restricts interaction but does not cancel, reverse, or reconcile prior executions automatically.
+7. Reintegration may be partial; ending isolation does not end suspension or restore prior authorization.
+8. Incident scope remains a determination based on evidence and risk, not an assumption that every connected component is compromised.
+9. Untrusted messages do not establish authorization, execution, or verified completion.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should cover identity mismatch and transition, validation scope after component updates, selective isolation, possible data exposure, local containment authority, in-flight work during isolation, partial reintegration, uncertain incident scope, and untrusted responses or notifications. No cryptographic protocol, identity provider, attestation technology, security-monitoring system, containment mechanism, incident-management service, or reintegration workflow is prescribed.
