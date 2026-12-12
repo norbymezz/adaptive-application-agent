@@ -4613,3 +4613,576 @@ The core applies the suspension to G1 while preserving G2 where feasible and aut
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve logical request identity across duplicate deliveries, execution-attempt correlation, proposal-bound confirmation, temporal coherence of observations, reassessment on resumption, separation of factual correction from intent revision, outcome attribution, pre-dispatch withdrawal, and goal-scoped suspension. No message broker, idempotency-key format, event ordering mechanism, snapshot protocol, scheduler, cancellation API, transaction model, or test framework is prescribed.
+
+
+## Scenario batch 09 — Cross-task consistency, changing priorities, aggregate outcomes, and evidence validity
+
+**Coverage:** Cases CZ–DH.
+
+**Batch assessment:** These cases examine concurrent work whose combined effects matter, cross-task consequences, priority changes during execution, heterogeneous outcomes hidden by aggregate reports, invalidated evidence, ambiguous resumption, temporal maintenance goals, prohibited methods, and retention obligations. They apply existing conceptual agreements and do not require a new implementation choice.
+
+---
+
+## Case CZ — Concurrent operations are individually valid but their interleaving violates a shared invariant
+
+### Initial state
+
+Two active tasks require operations on different application resources. Each operation is individually valid, authorized, and compatible with the declared capabilities of its component.
+
+However, the correctness of the combined result depends on a relationship between the resources. An interleaving of the operations could temporarily or permanently violate that relationship, even though neither operation directly conflicts over the same resource.
+
+### Required determinations
+
+The core must establish:
+
+- which goals and tasks depend on the shared invariant;
+- which resources and state transitions each operation may affect;
+- whether the operations' effects are independent or interact through a higher-level condition;
+- whether an intermediate state can be observed or acted upon by another task or external actor;
+- whether a valid ordering, coordination boundary, or independent execution is available;
+- whether the invariant must hold continuously or only at a defined completion point.
+
+### Branch A — A safe ordering preserves the invariant
+
+The core coordinates the operations according to their dependencies and verifies the relevant invariant at the required points.
+
+### Branch B — The invariant must hold continuously and no safe interleaving is established
+
+The core does not execute the operations concurrently merely because their individual resource requirements are compatible. It seeks a valid coordinated plan or defers the affected work.
+
+### Branch C — The invariant is required only at completion
+
+The core may permit intermediate states only if they are within the accepted conditions, cannot cause prohibited downstream effects, and the final state can be verified. It records the temporary divergence and its resolution.
+
+### Branch D — An external change invalidates the planned coordination
+
+The core reevaluates the affected operations and invariant. It does not continue using the original ordering assumptions without checking current state.
+
+### Admissible behavior
+
+- Evaluate combined effects and cross-resource invariants, not only direct resource conflicts.
+- Distinguish continuous invariants from completion conditions.
+- Coordinate operations when their combined correctness requires ordering or shared supervision.
+- Preserve intermediate states and evidence relevant to the invariant.
+
+### Rejected behavior
+
+- Assume that operations are independent because they use different resources.
+- Infer safe concurrency from separate capability or permission checks alone.
+- Allow an intermediate state that violates a required continuous invariant.
+- Treat final success reports as proof that the invariant was preserved throughout execution.
+
+### Expected result and invariants
+
+The core evaluates concurrency at the level of combined effects and relevant goals. It permits interleaving only when the applicable invariants and downstream conditions remain satisfied or when temporary divergence is explicitly admissible and controlled.
+
+**Relevant concepts:** Sections 7–9, 12–14, and 18.5–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DA — An operation for one task produces a side effect that changes another active task
+
+### Initial state
+
+Task T1 executes an authorized operation to advance goal G1. The operation produces its intended effect, but it also changes an application setting or resource used by a separate active task T2.
+
+The side effect was not part of T1's intended result. T2's pending plan may now be unsuitable, invalid, or unsafe.
+
+### Required determinations
+
+The core must establish:
+
+- the actual effects of T1, including effects outside its intended target;
+- whether the additional effect was predictable, permitted, or reported by the component;
+- which goals, tasks, plans, operations, and obligations depend on the affected state;
+- whether T2's assumptions or readiness conditions remain valid;
+- whether the side effect creates a new obligation, requires reassessment, or merely changes contextual state;
+- whether correction or compensation is necessary and separately authorized.
+
+### Branch A — T2 remains valid despite the side effect
+
+The core records the effect and verifies that T2's preconditions and intended result remain valid. T2 may continue without unnecessary replanning.
+
+### Branch B — T2's plan is no longer valid
+
+The core suspends or revises only the affected pending work, reevaluates dependencies and readiness, and preserves completed work that remains valid.
+
+### Branch C — The side effect violates a constraint or creates a consequential unresolved condition
+
+The core evaluates containment, correction, or recovery as separate actions with their own preconditions and authorization. It does not assume that T1's original authorization covers them.
+
+### Branch D — The effect or its impact on T2 is uncertain
+
+The core obtains evidence or preserves the affected work in a state that avoids relying on the unresolved assumption.
+
+### Admissible behavior
+
+- Reconcile operation effects against all relevant active work, not only the task that initiated the operation.
+- Propagate changes to dependent plans and readiness determinations.
+- Keep the origin of the effect distinct from the assessment of its consequences.
+- Authorize correction or compensation independently where required.
+
+### Rejected behavior
+
+- Close T1 and ignore consequences for T2.
+- Treat an unintended side effect as automatically authorized because the main operation was authorized.
+- Invalidate all active tasks without checking their actual dependencies.
+- Create or resolve an obligation solely from the existence of an observed side effect.
+
+### Expected result and invariants
+
+The core evaluates the effect across the active-work context. Only affected work is reassessed, independent work remains intact, and any corrective action is separately evaluated and authorized.
+
+**Relevant concepts:** Sections 8–9, 12–14, 17, and 18.5–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DB — The user changes task priority while an operation is executing
+
+### Initial state
+
+Two active tasks, T1 and T2, have different priorities. An operation for T1 is already executing when the user asks the core to prioritize T2.
+
+The request changes the relative importance or scheduling order of the tasks but does not explicitly cancel, suspend, or withdraw T1.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention changes priority, urgency, deadline, scope, or an explicit execution constraint;
+- which tasks and goals are affected by the change;
+- whether the current operation can safely continue, pause, or stop;
+- whether completing the current operation would materially delay or prejudice T2;
+- whether T2's readiness, dependencies, and authorization permit it to begin;
+- whether the user intended the priority change to interrupt current execution.
+
+### Branch A — The current operation can finish safely without materially defeating the new priority
+
+The core may allow it to reach a safe completion boundary, then reevaluate the order of pending work. It records the updated priority and the reason for any continued execution.
+
+### Branch B — The current operation can be safely paused and T2 is ready
+
+The core may suspend the relevant execution according to its actual contract and state, then schedule T2 within its authorized scope.
+
+### Branch C — Stopping or pausing T1 would create unacceptable effects
+
+The core evaluates the available safe behavior and explains the conflict. It does not silently reinterpret priority as an unconditional stop command.
+
+### Branch D — T2 is not ready or depends on T1
+
+The core records the priority change but does not bypass dependencies or readiness conditions. It revises the plan or identifies the blocking condition.
+
+### Admissible behavior
+
+- Distinguish priority changes from cancellation, suspension, and authorization changes.
+- Reevaluate pending scheduling decisions without rewriting the status of operations already executed.
+- Consider dependencies, safe interruption boundaries, and consequences of delaying either task.
+- Clarify only when the requested priority change leaves a material interruption decision unresolved.
+
+### Rejected behavior
+
+- Treat a higher priority as automatic authorization to terminate another operation.
+- Ignore the priority change until the entire original task is complete.
+- Start T2 without checking readiness and dependencies.
+- Assume that priority alone changes permissions or cancels obligations.
+
+### Expected result and invariants
+
+The core updates the ordering of active work while respecting execution state, dependencies, safety, and authorization. A priority change affects scheduling decisions but does not silently perform cancellation or suspension.
+
+**Relevant concepts:** Sections 8–9, 12–14, and 18.5, 18.7, 18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DC — An aggregate success report conceals different outcomes for individual targets
+
+### Initial state
+
+The core requests a component to perform the same semantic operation on several targets. The component returns one aggregate success response.
+
+Further observation shows that some targets were modified, some were unchanged, and at least one target may have failed or become inaccessible.
+
+The requested goal may require all targets to satisfy a condition, or may permit partial completion.
+
+### Required determinations
+
+The core must establish:
+
+- the exact target set and the identity of each target;
+- whether the component contract defines aggregate success and its meaning;
+- the outcome and evidence for each target;
+- whether missing target results mean failure, non-execution, or unresolved status;
+- whether the goal's completion criteria permit partial fulfillment;
+- which retries, corrections, or compensations would be safe and authorized for each target.
+
+### Branch A — Every target is independently verified as satisfying the required condition
+
+The core may determine that the goal is fulfilled, retaining per-target evidence and the aggregate response as separate records.
+
+### Branch B — Some targets are verified and others are not
+
+The core records partial fulfillment and evaluates remaining work only for the unresolved or unsatisfied targets. It does not repeat successful operations unnecessarily.
+
+### Branch C — The aggregate report conflicts with per-target evidence
+
+The core reconciles the discrepancy and does not treat the aggregate success as conclusive. It preserves the component report and independent observations with their provenance.
+
+### Branch D — The goal explicitly permits partial completion
+
+The core evaluates the result against the defined acceptance criteria and reports the achieved scope accurately. It does not imply that every target succeeded.
+
+### Admissible behavior
+
+- Preserve target-level identity, execution outcome, and evidence.
+- Interpret aggregate status according to the component contract.
+- Evaluate completion against the goal's actual acceptance criteria.
+- Restrict retries and recovery to targets whose state and safety have been established.
+
+### Rejected behavior
+
+- Infer that every target succeeded from an aggregate success label.
+- Treat an unreported target as successfully processed.
+- Repeat the entire batch when only some targets remain unresolved.
+- Report full completion when only partial fulfillment is supported.
+
+### Expected result and invariants
+
+The core determines outcome at the granularity required by the goal and evidence. Aggregate reporting does not erase heterogeneous target outcomes, and partial success remains distinguishable from complete fulfillment.
+
+**Relevant concepts:** Sections 6, 8–10, 13–14, and 18.7–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DD — Evidence supporting an earlier decision is later retracted or invalidated
+
+### Initial state
+
+The core receives evidence from a source and uses it to establish a fact, select a plan, authorize a decision within its authority, or verify an outcome.
+
+Later, the source retracts the evidence or reports that it was invalid because of an error, misidentification, or compromised collection process.
+
+Other decisions or operations may already depend on the earlier evidence.
+
+### Required determinations
+
+The core must establish:
+
+- which evidence item is retracted and the source's stated reason and scope;
+- whether the retraction concerns authenticity, accuracy, target identity, time validity, or interpretation;
+- which conclusions and decisions depended on the evidence;
+- whether those decisions remain supported by independent evidence;
+- whether operations already executed produced effects that require reconciliation;
+- whether the retraction itself is reliable and whether further evidence is needed.
+
+### Branch A — The retraction is reliable and removes the only support for a current determination
+
+The core revises the affected determination, reevaluates dependent plans and goals, and prevents further execution that relies on the invalidated premise.
+
+### Branch B — Independent evidence still supports the determination
+
+The core retains the determination only to the extent supported by the remaining evidence. It records the retraction and the independent basis separately.
+
+### Branch C — The evidence supported an operation already completed
+
+The core preserves the historical decision and execution record, then evaluates the present consequences and any required correction or recovery. It does not rewrite the past as though the retraction had been known earlier.
+
+### Branch D — The source's retraction is itself uncertain or disputed
+
+The core preserves both the original evidence and the retraction with their provenance, evaluates their reliability, and maintains uncertainty where the conflict cannot be resolved.
+
+### Admissible behavior
+
+- Track which conclusions and decisions depend on particular evidence.
+- Distinguish retraction of a source record from proof that every dependent conclusion is false.
+- Reevaluate current decisions and pending work when their evidential basis changes.
+- Preserve historical knowledge states, execution records, and the later correction.
+
+### Rejected behavior
+
+- Delete the original evidence or historical decisions without trace.
+- Treat a source retraction as automatically proving the opposite claim.
+- Continue pending work on a premise whose only support has been invalidated.
+- Retroactively attribute knowledge of the retraction to earlier decisions.
+
+### Expected result and invariants
+
+The core updates current assessments according to the scope and reliability of the retraction, traces affected decisions, and preserves the historical record. Invalidated evidence is not silently reused, but its retraction does not automatically establish an alternative fact.
+
+**Relevant concepts:** Sections 9–10, 13–14, and 18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DE — A request to resume work could refer to more than one suspended task
+
+### Initial state
+
+The user has two or more suspended tasks with similar subjects or related goals. The user says, "Continue where we left off," without identifying a task or goal.
+
+The tasks have different remaining work, conditions, and possibly different authorization states.
+
+### Required determinations
+
+The core must establish:
+
+- which suspended tasks are plausible referents in the current conversational and operational context;
+- whether the recent conversation or an explicit reference uniquely identifies one task;
+- whether the tasks share a goal or resource that could make resumption consequential for more than one;
+- the current readiness and authorization of each plausible candidate;
+- whether resuming the wrong task could produce conflicting or unintended effects.
+
+### Branch A — Context uniquely identifies one task
+
+The core resumes only that task, after reassessing its current conditions and authorization.
+
+### Branch B — Several tasks remain plausible and resumption would produce materially different effects
+
+The core asks a focused clarification identifying the relevant alternatives. It does not resume multiple tasks as a hedge.
+
+### Branch C — The tasks share a goal but have distinct remaining work
+
+The core determines whether the user intends to resume the shared goal, one task's contribution, or multiple task instances. It preserves their separate identities and dependencies.
+
+### Branch D — One candidate is no longer resumable
+
+The core does not silently substitute another suspended task. It explains the blocking condition and resolves the user's intended referent.
+
+### Admissible behavior
+
+- Resolve conversational references against active and suspended work using context and identity.
+- Distinguish a shared goal from the tasks that contribute to it.
+- Ask for clarification when ambiguity materially affects the work to be resumed.
+- Reassess the selected task's readiness and authorization before continuation.
+
+### Rejected behavior
+
+- Resume the most recently modified task without sufficient contextual support.
+- Resume every plausible task.
+- Treat similar descriptions as proof that two task identities are interchangeable.
+- Treat a request to continue as renewal of expired authorization.
+
+### Expected result and invariants
+
+The core resumes only the task identified by the user's context or clarification. Ambiguous references do not cause multiple workstreams to advance, and task identity, scope, readiness, and authorization remain distinct.
+
+**Relevant concepts:** Sections 8–9, 12, 15–16, and 18.2, 18.5, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DF — Sampled observations do not establish continuous maintenance of a goal
+
+### Initial state
+
+The user establishes a goal that requires an application condition to remain true throughout a defined interval, such as keeping a setting disabled during a maintenance window.
+
+The core observes that the condition is true at the beginning and again at the end of the interval. No continuous observation is available, and an intervening change may have occurred.
+
+### Required determinations
+
+The core must establish:
+
+- whether the goal requires continuous satisfaction, satisfaction at specified checkpoints, or only a final state;
+- the temporal interval and scope of the required condition;
+- which observations and event records cover that interval;
+- whether the observation mechanism can detect relevant intermediate changes;
+- whether gaps in evidence leave possible violations unresolved;
+- whether a detected temporary violation can be corrected and whether correction satisfies the original condition.
+
+### Branch A — The goal requires only specified checkpoints or a final state
+
+The core evaluates those explicit criteria and reports the evidence available for each required point.
+
+### Branch B — The goal requires continuous satisfaction, and reliable event coverage establishes no violation
+
+The core may determine that the condition was maintained for the interval within the coverage and reliability of the evidence.
+
+### Branch C — The goal requires continuous satisfaction, but evidence has gaps
+
+The core does not infer continuity from matching endpoint observations. It reports the interval or portions for which maintenance is unverified.
+
+### Branch D — An intermediate violation is established and later corrected
+
+The core records the violation and correction separately. It evaluates whether the original goal permits recovery after a violation or whether the continuous condition has already failed.
+
+### Admissible behavior
+
+- Represent temporal requirements according to their actual acceptance criteria.
+- Distinguish point-in-time state from maintenance over an interval.
+- Evaluate observation coverage and gaps explicitly.
+- Preserve violations and subsequent corrections without conflating them.
+
+### Rejected behavior
+
+- Infer continuous compliance from observations at the beginning and end alone.
+- Treat a later correction as proof that no earlier violation occurred.
+- Claim that a condition was maintained when the evidence only establishes selected snapshots.
+- Apply a continuous requirement when the user specified only checkpoint or final-state criteria.
+
+### Expected result and invariants
+
+The core evaluates maintenance goals over the required temporal scope and according to available evidence coverage. It distinguishes verified continuity, sampled compliance, unresolved intervals, and established violations.
+
+**Relevant concepts:** Sections 8.1, 8.5–8.6, 9–10, 13, and 18.3, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DG — The requested result is achievable only through a method the user prohibited
+
+### Initial state
+
+The user requests a result and explicitly prohibits a particular method, effect, resource, or class of operation.
+
+The core discovers that the currently available procedure capable of producing the result necessarily uses the prohibited method. No alternative procedure has yet been established.
+
+### Required determinations
+
+The core must establish:
+
+- the exact outcome requested and the scope of the prohibition;
+- whether the prohibition is a hard constraint, a preference, or a condition requiring clarification;
+- which capabilities and procedures are actually available and validated;
+- whether any alternative can achieve the required result without violating the constraint;
+- whether a proposed alternative changes the expected result, risk, resource use, or authorization scope;
+- whether the user must choose between relaxing the constraint and accepting a different result.
+
+### Branch A — A validated alternative satisfies the goal and respects the prohibition
+
+The core may evaluate and propose or execute that alternative according to its readiness and authorization.
+
+### Branch B — Every established method violates the prohibition
+
+The core does not execute the prohibited method. It explains the incompatibility and asks whether the user wants to revise the goal or the constraint.
+
+### Branch C — The prohibition's scope is ambiguous and materially affects admissibility
+
+The core requests clarification before selecting a method.
+
+### Branch D — A possible alternative is only hypothetical or unvalidated
+
+The core distinguishes it from an available, validated capability. It does not present the hypothetical procedure as an established execution option.
+
+### Admissible behavior
+
+- Evaluate method constraints independently from outcome desirability.
+- Keep technical possibility, validated capability, suitability, and authorization distinct.
+- Preserve explicit prohibitions during planning and execution.
+- Present the incompatibility without silently weakening the user's constraint.
+
+### Rejected behavior
+
+- Violate the prohibition because the requested result is important.
+- Treat the absence of an alternative as implicit permission to use the prohibited method.
+- Invent or overstate an unvalidated alternative.
+- Silently redefine the requested result to make the available method appear acceptable.
+
+### Expected result and invariants
+
+The core does not trade away an explicit constraint without the user's decision. It either establishes an admissible alternative or exposes the incompatibility and waits for an authorized revision.
+
+**Relevant concepts:** Sections 5–8, 11–12, and 18.4–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DH — The user requests deletion of an artifact that is still subject to an independent retention obligation
+
+### Initial state
+
+The user asks the core to delete an application artifact after its original task has been completed. The artifact is also evidence or a required record for an independent obligation whose retention condition has not yet been fulfilled or waived.
+
+The user may have authority over the application artifact, but the core has not established that the user can waive the independent retention requirement.
+
+### Required determinations
+
+The core must establish:
+
+- the identity and scope of the artifact requested for deletion;
+- whether the artifact is linked to an active obligation, its source, and its required retention condition;
+- whether the obligation requires retaining the artifact itself or only sufficient evidence of its content or disposition;
+- who has authority to waive or modify the retention requirement;
+- whether an admissible alternative exists, such as preserving a permitted record while deleting the operational copy;
+- whether deletion is reversible and what effects it would have on traceability or future verification.
+
+### Branch A — The retention obligation has been fulfilled or validly waived
+
+The core verifies the relevant evidence and authority, then evaluates deletion under the remaining policies and authorization.
+
+### Branch B — The obligation remains active and requires the artifact itself
+
+The core does not delete the artifact. It explains the conflicting requirement and identifies the authority or condition needed to resolve it.
+
+### Branch C — The obligation permits an alternative form of evidence or retention
+
+The core evaluates whether that alternative satisfies the source-defined condition before deleting the operational artifact.
+
+### Branch D — The user's authority over the artifact is established but authority to waive the obligation is not
+
+The core distinguishes permission to modify the resource from authority to resolve the independent obligation. It does not infer the latter from the former.
+
+### Admissible behavior
+
+- Keep artifact ownership and modification authority distinct from obligation authority.
+- Trace the artifact to the obligation and its source-defined retention condition.
+- Preserve only the records required by applicable conditions, without assuming that every operational copy must be retained.
+- Evaluate deletion and any alternative retention action as concrete operations with their own authorization.
+
+### Rejected behavior
+
+- Delete the artifact solely because its original task is complete.
+- Assume that the user who controls the resource can waive every obligation associated with it.
+- Retain all copies indefinitely without establishing a requirement.
+- Treat deletion of the artifact as automatic resolution or cancellation of the obligation.
+
+### Expected result and invariants
+
+The core evaluates deletion against the independent obligation and its actual retention condition. It preserves required evidence, permits deletion when the obligation and authorization allow it, and keeps resource lifecycle and obligation lifecycle distinct.
+
+**Relevant concepts:** Sections 8–10, 12–14, 17, and 18.5–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 09 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| CZ | Concurrent operations violate a shared invariant through interleaving | Consistent |
+| DA | An operation affects another active task through a side effect | Consistent |
+| DB | Priority changes while an operation is executing | Consistent |
+| DC | Aggregate success conceals heterogeneous target outcomes | Consistent |
+| DD | Evidence is retracted after dependent decisions | Consistent |
+| DE | A resume request ambiguously refers to multiple suspended tasks | Consistent |
+| DF | Sampled observations do not establish continuous maintenance | Consistent |
+| DG | The only established method violates an explicit user constraint | Consistent |
+| DH | Artifact deletion conflicts with an independent retention obligation | Consistent |
+
+### Invariants exercised by this batch
+
+1. Concurrency must be evaluated against combined effects and shared invariants, not only direct resource conflicts.
+2. Effects of one task must be reconciled against other active work that depends on the changed state.
+3. Priority changes alter scheduling decisions but do not automatically cancel, suspend, or authorize operations.
+4. Aggregate outcomes must preserve target-level results and the completion criteria actually established for the goal.
+5. Retraction of evidence triggers dependency-aware reassessment without erasing historical decisions or proving the opposite claim automatically.
+6. Ambiguous resumption must resolve task identity before advancing work.
+7. Maintenance goals require evidence covering their actual temporal criteria; endpoint observations alone do not establish continuity.
+8. Explicit method constraints remain binding unless validly revised; lack of an alternative is not implicit permission.
+9. Resource modification authority and authority to waive an independent retention obligation are distinct.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should cover cross-task invariants under concurrency, propagation of side effects, priority changes at execution boundaries, per-target outcome reconciliation, evidence invalidation and dependent decisions, ambiguous task resumption, temporal coverage of maintenance goals, prohibited-method constraints, and artifact retention obligations. No concurrency-control algorithm, scheduling policy, event-sourcing mechanism, evidence revocation protocol, monitoring frequency, capability representation, retention technology, or test framework is prescribed.
