@@ -8083,3 +8083,583 @@ The pursuit situation is represented according to the actual circumstances and d
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve intention identity and provenance, validity-assessment status, pursuit circumstances and evidence of continued intent, outcome evidence, intervention-to-intention relationships, contextual retrieval criteria, reactivation decisions, and the independent lifecycle of associated goals, tasks, plans, and obligations. No parser, intention data model, lifecycle state machine, persistence mechanism, continuity algorithm, or test framework is prescribed.
+
+
+## Case FB — Composition, dependency, and specialization are treated as equivalent capability relationships
+
+### Initial state
+
+A provider declares several capabilities and relationships among them. One capability is composed of smaller capabilities, another requires a separate capability as a dependency, and a third is a specialization of a more general capability.
+
+A candidate plan uses these declarations to determine which functions are available and what requirements must be satisfied. The relationships have different semantic meanings and cannot be substituted for one another.
+
+### Required determinations
+
+The core must establish:
+
+- which declared relationships represent composition, dependency, or specialization;
+- whether a composite capability's constituent capabilities contribute to its functional structure;
+- which dependencies must be available before the capability can be used;
+- whether a specialized capability adds constraints or guarantees beyond the general capability;
+- whether the provider's declaration supplies sufficient evidence for each relationship;
+- which capabilities and conditions are actually required by the candidate operation.
+
+### Branch A — A capability is composed of other capabilities
+
+The core represents the constituent capabilities as elements of the composite function. It does not treat their presence as an independent dependency declaration unless the contract also establishes that requirement.
+
+### Branch B — A capability requires another capability as a dependency
+
+The core evaluates the dependency according to its declared type and conditions. It does not assume that the dependent capability is functionally composed of the required capability.
+
+### Branch C — A capability specializes a more general capability
+
+The core evaluates the specialized contract and its additional constraints or guarantees. It does not treat specialization as composition or assume that every implementation of the general capability satisfies the specialized contract.
+
+### Branch D — The relationship is declared ambiguously
+
+The core preserves the uncertainty and does not infer the relationship type from names, interface similarity, or provider grouping. It seeks clarification or additional evidence before relying on the declaration.
+
+### Admissible behavior
+
+- Preserve the semantic distinction between composition, dependency, and specialization.
+- Evaluate each relationship according to its own meaning.
+- Require evidence for the declared relationship rather than inferring it from presentation.
+- Assess the requirements of the actual capability selected for the task.
+- Preserve uncertainty when a declaration does not establish the relationship clearly.
+
+### Rejected behavior
+
+- Treat every constituent capability as a mandatory dependency.
+- Assume a dependency is part of the dependent capability's functional composition.
+- Treat a specialization as interchangeable with its general capability without evaluating its additional contract.
+- Infer capability relationships solely from names or interface structure.
+- Transfer guarantees between related capabilities without supporting evidence.
+
+### Expected result and invariants
+
+Capability composition, dependency, and specialization remain distinct relationships. The core evaluates functional structure, requirements, and semantic guarantees independently and does not derive one relationship from another.
+
+**Relevant concepts:** Sections 6.1–6.3, 6.5–6.6, and 14.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FC — An alternative capability dependency is treated as requiring every alternative
+
+### Initial state
+
+A capability declaration specifies a dependency group in which one of several capabilities is sufficient to satisfy a requirement. The candidate operation has access to one valid alternative, while the other alternatives are unavailable.
+
+The core must determine whether the dependency group is satisfied and whether the unavailable alternatives affect the capability's admissibility.
+
+### Required determinations
+
+The core must establish:
+
+- whether the dependency is mandatory, alternative, conditional, or optional;
+- which capabilities belong to the alternative group;
+- whether at least one alternative is currently available and suitable;
+- whether the selected alternative satisfies the dependency's semantic requirement;
+- whether additional constraints apply to the selected alternative;
+- whether the candidate operation relies on any other independent mandatory dependencies.
+
+### Branch A — One suitable alternative is available
+
+The core treats the alternative dependency as satisfied, subject to the selected capability's own requirements. It does not require the remaining alternatives to be available.
+
+### Branch B — Several alternatives are available
+
+The core evaluates the suitable alternatives according to the task's requirements and applicable selection criteria. It does not treat the existence of several alternatives as a requirement to invoke all of them.
+
+### Branch C — No alternative is available or suitable
+
+The core records that the dependency is unsatisfied and does not treat the capability as ready for use under the declared contract.
+
+### Branch D — The declaration does not establish whether the alternatives are interchangeable
+
+The core does not assume that any available member satisfies the requirement. It seeks evidence about the dependency's meaning and the conditions under which each alternative is acceptable.
+
+### Admissible behavior
+
+- Interpret alternative dependencies as satisfied by one suitable alternative when the contract says so.
+- Evaluate each candidate against the dependency's actual semantic requirement.
+- Preserve other mandatory dependencies independently.
+- Distinguish availability from suitability.
+- Record why a selected alternative satisfies the dependency.
+
+### Rejected behavior
+
+- Require every alternative dependency to be available.
+- Invoke all alternatives when one is sufficient.
+- Select an available alternative without checking its suitability.
+- Treat alternatives as interchangeable when their contracts establish different constraints.
+- Infer that an alternative dependency is optional or can be ignored.
+
+### Expected result and invariants
+
+An alternative dependency is satisfied by at least one suitable alternative under its declared conditions. The availability of unused alternatives does not become a prerequisite, and the selected alternative must still meet the dependency's semantic requirement.
+
+**Relevant concepts:** Sections 6.2–6.3, 6.6, and 7.2.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FD — A conditional capability dependency is applied when its condition does not hold
+
+### Initial state
+
+A capability declaration includes a dependency that is required only when a specified condition applies. The current task appears to fall outside that condition, but contextual information is incomplete or potentially outdated.
+
+The core must determine whether the condition is satisfied before treating the dependency as required or irrelevant.
+
+### Required determinations
+
+The core must establish:
+
+- the exact condition governing the dependency;
+- which contextual facts determine whether that condition holds;
+- whether those facts are current and sufficiently reliable;
+- whether the dependency is required in the present task;
+- whether the condition may change before the capability is used;
+- whether any independent requirement makes the dependency necessary regardless of the conditional rule.
+
+### Branch A — The condition is established as true
+
+The core treats the dependency as required and evaluates its availability, suitability, and other applicable constraints before proceeding.
+
+### Branch B — The condition is established as false
+
+The core does not require the conditional dependency for this use. It still evaluates all independent mandatory dependencies and other contract requirements.
+
+### Branch C — The condition cannot be determined
+
+The core preserves the uncertainty. If the dependency's applicability affects readiness or risk, it obtains the missing evidence or requests clarification rather than assuming either outcome.
+
+### Branch D — The condition changes after the initial evaluation
+
+The core reevaluates the dependency before relying on the capability. It does not continue using an earlier applicability determination when its supporting conditions are no longer current.
+
+### Admissible behavior
+
+- Evaluate conditional dependencies against their stated conditions.
+- Distinguish a dependency that is not applicable from one that is unavailable.
+- Preserve independent mandatory requirements.
+- Reassess applicability when relevant context changes.
+- Record the evidence and conditions supporting the determination.
+
+### Rejected behavior
+
+- Require every conditional dependency in every context.
+- Ignore a dependency after its condition becomes true.
+- Treat missing evidence as proof that the condition is false.
+- Reuse a stale condition assessment after relevant context changes.
+- Confuse conditional applicability with optionality.
+
+### Expected result and invariants
+
+A conditional dependency applies only when its governing condition holds. Its applicability is evaluated from current evidence, independently of whether the dependency itself is available.
+
+**Relevant concepts:** Sections 6.2–6.3, 6.6–6.7, and 7.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FE — An optional capability dependency is treated as mandatory
+
+### Initial state
+
+A capability declaration identifies an additional capability as optional. Its presence may improve or extend the result, but the primary capability can satisfy its contract without it.
+
+The optional capability is unavailable or unsuitable in the current context. The core must determine whether this limits the result or prevents the operation altogether.
+
+### Required determinations
+
+The core must establish:
+
+- whether the dependency is explicitly optional;
+- what benefit or extension it provides;
+- whether the task requires that benefit as an independent goal or mandatory criterion;
+- whether the primary capability can still satisfy its applicable contract without the optional dependency;
+- whether omitting the dependency changes the expected result or introduces a relevant limitation;
+- whether the user must be informed of that limitation before proceeding.
+
+### Branch A — The optional dependency is unavailable and its benefit is not required
+
+The core may proceed using the primary capability, provided all mandatory requirements and authorizations are satisfied. It records any relevant limitation without treating the dependency as a blocker.
+
+### Branch B — The task independently requires the benefit supplied by the optional dependency
+
+The core reevaluates suitability against the task's requirements. Although the dependency is optional in the capability's general contract, its benefit may be necessary for this particular task.
+
+### Branch C — The optional dependency is available and improves the result
+
+The core may consider it as part of capability selection, subject to its own conditions, effects, and authorization. Its availability does not make its use compulsory.
+
+### Branch D — The declaration does not explain the consequence of omission
+
+The core does not assume that omission is harmless or fatal. It seeks evidence about the resulting behavior before making a readiness determination.
+
+### Admissible behavior
+
+- Interpret optionality relative to the capability contract.
+- Distinguish a generally optional feature from a task-specific mandatory requirement.
+- Evaluate the result and limitations when the dependency is omitted.
+- Use an optional dependency only when it is suitable and authorized.
+- Communicate material differences in the expected result.
+
+### Rejected behavior
+
+- Block every use of the primary capability because an optional dependency is unavailable.
+- Ignore a task requirement merely because the corresponding capability dependency is generally optional.
+- Invoke an optional dependency automatically.
+- Assume omission has no effect without evidence.
+- Reclassify an optional dependency as mandatory without identifying the task-specific requirement that makes its benefit necessary.
+
+### Expected result and invariants
+
+Optional dependencies do not become general prerequisites merely because they improve a result. Their absence is evaluated against the current task's requirements, and their use remains subject to their own conditions and authorization.
+
+**Relevant concepts:** Sections 6.2–6.3, 6.5, and 7.2–7.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FF — Interdependent capability parameters are validated independently
+
+### Initial state
+
+A capability accepts several parameters whose allowed values or constraints depend on one another. Each supplied value is individually within its declared domain, but their combination may violate a cross-parameter constraint.
+
+The core must evaluate the parameter set as a whole before determining whether the capability can be used for the task.
+
+### Required determinations
+
+The core must establish:
+
+- the declared domain and constraints of each parameter;
+- which parameters depend on or constrain other parameters;
+- whether the supplied values satisfy the combined constraints;
+- whether a parameter change invalidates another previously accepted value;
+- the provenance of each value and whether its source remains applicable;
+- whether a valid parameter combination can be obtained without changing the user's requirements.
+
+### Branch A — All values satisfy individual and combined constraints
+
+The core accepts the parameter set for further capability evaluation. It preserves the values and their provenance.
+
+### Branch B — Each value is individually valid but the combination is invalid
+
+The core rejects the combination as a whole. It identifies the conflicting constraints and does not treat individual validity as proof of collective validity.
+
+### Branch C — Changing one parameter invalidates another
+
+The core reevaluates all dependent parameters and the resulting combination. It does not retain a previous validation after its assumptions have changed.
+
+### Branch D — No valid combination satisfies the task's requirements
+
+The core records the limitation and considers another suitable capability or asks the user when a requirement must be changed. It does not silently weaken a constraint.
+
+### Admissible behavior
+
+- Evaluate parameter constraints both individually and jointly.
+- Preserve dependencies among parameters.
+- Revalidate affected values after a parameter changes.
+- Retain the provenance of supplied, inferred, and provider-constrained values.
+- Preserve task requirements when no valid combination exists.
+
+### Rejected behavior
+
+- Accept a parameter set because each value is individually in range.
+- Ignore cross-parameter constraints.
+- Reuse validation performed before a dependent parameter changed.
+- Resolve an invalid combination by silently changing a user-defined value.
+- Treat provider acceptance as proof that the values satisfy the task's requirements.
+
+### Expected result and invariants
+
+Parameter validity is determined for the complete combination under the declared constraints. A change to one parameter triggers reassessment of the parameters and conditions that depend on it.
+
+**Relevant concepts:** Sections 6.2, 6.4, 6.5, and 7.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FG — A parameter value is used without preserving its provenance and precedence
+
+### Initial state
+
+A capability requires a parameter value. Candidate values are available from different sources: an explicit current user instruction, an active task constraint, a previously established preference, contextual inference, and a provider-supplied default.
+
+Some values conflict. The core must determine which value governs the current task and whether the selected value may be used without further confirmation.
+
+### Required determinations
+
+The core must establish:
+
+- the source and provenance of each candidate value;
+- whether each source is applicable to the current task;
+- whether the values conflict;
+- which source has precedence under the agreed conceptual hierarchy;
+- whether the selected value is critical to the result or its consequences;
+- whether a provider default or contextual inference is being mistaken for an explicit user choice.
+
+### Branch A — An explicit current instruction determines the value
+
+The core uses the current instruction, provided it does not violate independent safety, authorization, or task constraints. It does not silently replace it with a lower-precedence preference or default.
+
+### Branch B — An active task constraint determines the value
+
+The core applies the task constraint when no conflicting explicit current instruction takes precedence and when the constraint remains applicable.
+
+### Branch C — No higher-precedence value exists
+
+The core evaluates previously established explicit preferences, contextual inference, and provider defaults in their applicable order. It retains the source of the selected value and distinguishes inferred or provider-supplied values from explicit choices.
+
+### Branch D — A critical value remains unresolved
+
+The core requests the necessary definition or confirmation. It does not silently select a default when doing so could materially change the result or create significant consequences.
+
+### Admissible behavior
+
+- Preserve the provenance of every parameter value.
+- Apply the agreed precedence among applicable sources.
+- Keep safety and authorization constraints independent of parameter preference.
+- Distinguish explicit values from inferred and provider-supplied values.
+- Require clarification for unresolved critical parameters.
+
+### Rejected behavior
+
+- Treat all candidate values as equally authoritative.
+- Allow a provider default to override an applicable higher-precedence instruction.
+- Present an inferred value as if the user had explicitly supplied it.
+- Discard provenance after selecting a value.
+- Resolve a material conflict through an undisclosed default.
+
+### Expected result and invariants
+
+A parameter value is selected according to its provenance, applicability, and the agreed precedence. Its source remains traceable, and unresolved critical values are not silently defaulted.
+
+**Relevant concepts:** Sections 6.4, 6.5, 7.3, and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FH — A capability's purpose is mistaken for a guarantee absent from its semantic contract
+
+### Initial state
+
+A capability declaration describes a purpose that appears to match the user's goal. However, the contract does not establish one or more properties that may be essential to the requested result, such as completeness, accuracy, preservation of structure, or a particular postcondition.
+
+The core must determine whether the capability actually guarantees the required result or merely contributes to it.
+
+### Required determinations
+
+The core must establish:
+
+- the capability's stated purpose and expected result;
+- which properties are explicitly guaranteed by its semantic contract;
+- which task requirements are mandatory, conditional, or optional;
+- whether the missing guarantee is essential to the current goal;
+- whether another capability, verification step, or complementary operation can establish the missing property;
+- whether the remaining uncertainty must be communicated to the user.
+
+### Branch A — The contract establishes all mandatory properties
+
+The core may consider the capability suitable, subject to its preconditions, dependencies, availability, and authorization.
+
+### Branch B — A mandatory property is not guaranteed
+
+The core does not infer the property from the capability's name or general purpose. It seeks another capability or an appropriate verification path that can establish the requirement.
+
+### Branch C — The property is desirable but not mandatory
+
+The core evaluates whether the capability remains suitable and communicates the limitation when it materially affects the expected result.
+
+### Branch D — The contract is incomplete or ambiguous
+
+The core preserves uncertainty and seeks additional evidence. It does not convert an unstated property into a guarantee.
+
+### Admissible behavior
+
+- Evaluate capabilities against their semantic contracts and the task's actual requirements.
+- Distinguish purpose, expected result, and guaranteed postconditions.
+- Identify missing guarantees before treating a capability as suitable.
+- Use complementary verification when it can establish the required property.
+- Communicate limitations that affect the expected result.
+
+### Rejected behavior
+
+- Infer guarantees from a capability's name or broad purpose.
+- Treat an intended result as a guaranteed postcondition.
+- Assume that a successful invocation establishes every property required by the task.
+- Hide an unverified mandatory property behind an overall success description.
+- Reject a capability for lacking a property that is not required by the task.
+
+### Expected result and invariants
+
+Capability suitability depends on the relationship between its semantic contract and the task's requirements. A matching purpose does not establish guarantees that the contract does not provide.
+
+**Relevant concepts:** Sections 6.2, 6.5, 7.1–7.2, and 13.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FI — Capability selection ignores the scope and persistence of its effects
+
+### Initial state
+
+Two capability implementations can produce the requested result, but their contracts differ in the scope and persistence of their effects. One affects only the intended resource and produces a temporary change; the other affects a broader set of resources or creates persistent changes.
+
+The core must evaluate these differences against the task's requirements, constraints, and authorization before selecting an implementation.
+
+### Required determinations
+
+The core must establish:
+
+- the scope of effects for each candidate implementation;
+- whether the effects are temporary or persistent;
+- which resources or actors may be affected directly or indirectly;
+- whether the task authorizes the full scope of each candidate's effects;
+- whether the broader or persistent effects are necessary to achieve the goal;
+- whether the expected result can be achieved with a more limited implementation.
+
+### Branch A — A candidate's effects fit the required scope and authorization
+
+The core may consider that candidate suitable, subject to its other contract requirements and current conditions.
+
+### Branch B — A candidate produces effects beyond the authorized scope
+
+The core excludes it from execution unless the required authorization is independently established. A matching purpose does not justify broader effects.
+
+### Branch C — A broader or persistent effect is necessary to achieve the goal
+
+The core identifies the additional consequences and determines whether the task's instructions and applicable authorization permit them. If not, it requests the necessary decision or reports the limitation.
+
+### Branch D — The effect scope or persistence is not established
+
+The core preserves the uncertainty and does not assume that the candidate is limited or temporary. It seeks sufficient contract information or evidence before proceeding.
+
+### Admissible behavior
+
+- Evaluate scope and persistence as distinct contract properties.
+- Compare each candidate's effects with the task's actual requirements and authorization.
+- Prefer neither narrow nor broad effects solely by category; assess their relevance and consequences.
+- Exclude effects beyond the established authorization.
+- Preserve uncertainty when effect scope or persistence is unknown.
+
+### Rejected behavior
+
+- Select a capability solely because its purpose matches the requested result.
+- Assume that a user-interface action affects only the visible target.
+- Treat temporary and persistent effects as equivalent.
+- Infer authorization for additional resources from authorization to affect the primary target.
+- Proceed while material effect scope remains unknown.
+
+### Expected result and invariants
+
+Capability selection accounts for the full scope and persistence of expected effects. Functional suitability does not override task constraints or authorization boundaries.
+
+**Relevant concepts:** Sections 6.2, 6.5, 7.2–7.3, and 12–13.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FJ — Reversibility is inferred from the access mechanism rather than the capability contract
+
+### Initial state
+
+A capability can be invoked through an access mechanism that appears to support undo, rollback, or restoration. However, the capability's semantic contract does not establish that all of its effects are reversible, or that reversal restores the complete prior state.
+
+The core must evaluate reversibility as a property of the capability and its effects, not as an assumed property of the mechanism used to invoke it.
+
+### Required determinations
+
+The core must establish:
+
+- which effects the capability may produce;
+- whether the contract identifies those effects as reversible;
+- the conditions and limits under which reversal is possible;
+- whether reversal restores the prior state or only compensates for part of the effect;
+- whether other actors or processes may produce dependent effects that cannot be reversed by the same mechanism;
+- whether the proposed operation or experiment is authorized under the established recovery conditions.
+
+### Branch A — The contract establishes a feasible and sufficiently complete reversal path
+
+The core may treat the capability as reversible within the stated conditions. It preserves the limits of that guarantee and verifies restoration when reversal is required.
+
+### Branch B — Only some effects are reversible
+
+The core distinguishes reversible effects from persistent or irreversible effects. It does not characterize the capability as wholly reversible.
+
+### Branch C — The access mechanism offers an undo function but the capability's effects are not established as reversible
+
+The core does not infer reversibility from the presence of the undo function. It seeks evidence about the actual effects and the restoration guarantee before relying on that mechanism.
+
+### Branch D — Reversal is technically possible but does not restore the relevant prior state
+
+The core treats the operation as only partially reversible or compensable. It evaluates the residual effects and applicable authorization rather than representing the prior state as restored.
+
+### Admissible behavior
+
+- Evaluate reversibility at the level of the capability's effects and contract.
+- Distinguish full restoration from partial compensation.
+- Identify conditions, limits, and residual effects.
+- Verify restoration when it is required.
+- Apply authorization according to the actual consequences and recovery guarantees.
+
+### Rejected behavior
+
+- Infer reversibility from an undo button, rollback command, or other access mechanism.
+- Assume that reversing one visible change reverses every effect of the capability.
+- Treat compensation as restoration of the original state.
+- Declare an experiment safely reversible before establishing a feasible recovery path.
+- Omit residual effects from the evaluation of risk and authorization.
+
+### Expected result and invariants
+
+Reversibility is determined by the capability's actual effects and the contract's recovery guarantees. An access mechanism may support reversal, but it does not establish that the capability is fully reversible.
+
+**Relevant concepts:** Sections 6.2, 6.5, 11.1, and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 15 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| FB | Composition, dependency, and specialization confused | Consistent |
+| FC | Alternative dependencies treated as jointly mandatory | Consistent |
+| FD | Conditional dependency applied outside its condition | Consistent |
+| FE | Optional dependency treated as mandatory | Consistent |
+| FF | Interdependent parameters validated independently | Consistent |
+| FG | Parameter provenance and precedence lost | Consistent |
+| FH | Capability purpose mistaken for an unstated guarantee | Consistent |
+| FI | Capability effects selected without evaluating scope and persistence | Consistent |
+| FJ | Reversibility inferred from the access mechanism | Consistent |
+
+### Invariants exercised by this batch
+
+1. Composition, dependency, and specialization describe different capability relationships and must not be conflated.
+2. Mandatory, alternative, conditional, and optional dependencies are evaluated according to their distinct semantics.
+3. Dependency applicability is determined by its declared conditions and current evidence.
+4. Capability suitability is assessed against the complete task-specific requirement set, not merely the capability's general purpose.
+5. Parameter constraints are evaluated jointly when values depend on one another.
+6. Parameter provenance and precedence remain traceable; critical unresolved values are not silently defaulted.
+7. A capability's purpose does not establish postconditions or guarantees absent from its semantic contract.
+8. Scope and persistence of effects are evaluated independently and remain subject to authorization.
+9. Reversibility is established from the capability's effects and recovery guarantees, not inferred from its access mechanism.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve capability relationship types, dependency semantics, contract guarantees, parameter domains and provenance, effect scope and persistence, reversibility conditions, and the evidence supporting capability suitability. No capability registry, parameter representation, dependency evaluator, policy engine, provider protocol, or execution mechanism is prescribed.
