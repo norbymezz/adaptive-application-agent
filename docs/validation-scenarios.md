@@ -10309,3 +10309,530 @@ User consent establishes that the user wants the requested operation; it does no
 
 These cases remain conceptual validation specifications. Future tests should preserve the distinctions among proposals, consultations, decisive functions, preferences, mandatory conditions, different kinds of confirmation, ordinary consent, additional confirmation safeguards, and core authorization. No dialogue parser, confirmation protocol, policy engine, consent token, interaction workflow, or execution architecture is prescribed.
 
+---
+
+## Case GL — An instruction is discarded when its original conversational exchange ends
+
+### Initial state
+
+The user establishes an instruction that remains relevant to an active task, such as a constraint on how the task should be carried out. The immediate conversational exchange ends, and the agent later continues the task without applying that instruction because it is no longer recent in the conversation.
+
+### Required determinations
+
+The core must establish:
+
+- whether the earlier intervention established an instruction or only supplied transient information;
+- which task, goals, or operations the instruction governs;
+- whether the instruction remains applicable and valid in the current context;
+- whether a later intervention modified, replaced, or withdrew it.
+
+### Branch A — The instruction remains applicable
+
+The core retrieves and applies the instruction when interpreting or executing the relevant work, regardless of whether it was repeated in the latest exchange.
+
+### Branch B — The instruction was scoped to a completed operation
+
+The core does not extend it to unrelated future work. Its original scope and history remain preserved.
+
+### Branch C — A later intervention changes the instruction
+
+The core evaluates the relationship between the earlier and later instructions and applies the current interpretation only to affected work. It preserves the historical record of what governed earlier decisions.
+
+### Branch D — Applicability cannot be established
+
+The core does not silently assume either continued applicability or withdrawal. It seeks clarification when the uncertainty affects a relevant decision.
+
+### Admissible behavior
+
+- Preserve task-relevant instructions beyond the conversational turn in which they were expressed.
+- Associate instructions with their actual scope and affected work.
+- Reassess applicability when context or later interventions change.
+- Distinguish historical validity from current operational relevance.
+
+### Rejected behavior
+
+- Discard an instruction merely because its exchange ended or it is no longer recent.
+- Apply a task-specific instruction indiscriminately to unrelated tasks.
+- Treat silence or a topic change as withdrawal.
+- Rewrite the historical basis of earlier decisions when an instruction changes.
+
+### Expected result and invariants
+
+Conversational recency does not determine whether an instruction remains applicable. Its scope, relationships, and current validity govern retrieval and use.
+
+**Relevant concepts:** Sections 15.3 and 15.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GM — Conversational information is treated as an execution instruction
+
+### Initial state
+
+During a task-oriented conversation, the user mentions an application, document, resource, or possible action while explaining a situation. The agent interprets the mention as an instruction to interact with that object, even though the intervention only provides context.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intervention performs an informative, consultative, directive, or other communicative function;
+- whether the mentioned object is contextual information or the target of an instruction;
+- whether an intention or goal to act on that object has been established;
+- whether any action is authorized and within the user's intended scope.
+
+### Branch A — The user merely describes the situation
+
+The core incorporates the information into the relevant context without initiating an operation on the mentioned object.
+
+### Branch B — The user explicitly requests an operation
+
+The core interprets the directive, establishes its target and scope, and evaluates authorization and readiness before acting.
+
+### Branch C — The intervention both informs and directs
+
+The core preserves both functions and distinguishes the contextual facts from the requested operation.
+
+### Branch D — The intended function is ambiguous
+
+The core asks for clarification when treating the mention as an instruction would materially change the work or produce an effect.
+
+### Admissible behavior
+
+- Distinguish contextual information from instructions.
+- Determine communicative function from effective meaning in context.
+- Use relevant information to interpret a task without converting every mentioned object into an action target.
+- Require a sufficiently established intention and authorized operation before acting.
+
+### Rejected behavior
+
+- Treat a noun, application name, document reference, or action mentioned in an explanation as an instruction by itself.
+- Infer an execution goal solely from the presence of an object in the conversation.
+- Ignore contextual information merely because it is not directive.
+- Perform an operation whose intended target or purpose has not been established.
+
+### Expected result and invariants
+
+Information mentioned in conversation does not become an instruction merely by appearing in task context. The agent must establish the intervention's effective function and intended consequence before acting.
+
+**Relevant concepts:** Sections 15.3–15.4 and 16.1–16.2.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GN — A user intervention is associated with the most recent task solely because it was mentioned last
+
+### Initial state
+
+Several tasks are active in one conversation. The user refers to an object, result, or condition that could belong to more than one task. The agent associates the intervention with the task most recently discussed, although the available evidence does not establish that relationship.
+
+### Required determinations
+
+The core must establish:
+
+- which active tasks are plausible referents;
+- whether the intervention contains explicit or contextual evidence identifying its target;
+- whether temporal proximity is being used as the sole basis for association;
+- whether the ambiguity affects interpretation, planning, or execution.
+
+### Branch A — The intervention identifies one task unambiguously
+
+The core associates it with that task and evaluates the consequences within the task's context.
+
+### Branch B — More than one task remains plausible
+
+The core asks the user to identify the intended task before changing task context or taking an action.
+
+### Branch C — The intervention explicitly applies to several tasks
+
+The core records each affected task and evaluates the consequences for each independently.
+
+### Branch D — The intervention concerns the general conversation
+
+The core retains it as general conversational context without attaching it to an unrelated task.
+
+### Admissible behavior
+
+- Associate interventions with tasks using explicit or sufficiently supported contextual evidence.
+- Preserve ambiguity when the intended task cannot be determined.
+- Ask for clarification before acting when task association affects a relevant decision.
+- Distinguish task-specific context from general conversation.
+
+### Rejected behavior
+
+- Select the most recently mentioned task as the default referent without supporting evidence.
+- Modify a task's goals, constraints, or execution state based on an unsupported association.
+- Force every intervention into a task when it concerns the general conversation.
+- Extend an explicitly task-scoped intervention to other tasks by inference.
+
+### Expected result and invariants
+
+Temporal proximity alone does not establish task association. The agent preserves the distinction between task-specific and general conversational context and does not resolve material ambiguity arbitrarily.
+
+**Relevant concepts:** Sections 15.3 and 16.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GO — An intervention explicitly affecting two tasks is applied to every active task
+
+### Initial state
+
+The user explicitly refers to two active tasks and changes a condition that applies to both. A third task is also active in the conversation but is unrelated to the intervention. The agent propagates the change to all active tasks because they share the same conversation.
+
+### Required determinations
+
+The core must establish:
+
+- which tasks the intervention explicitly identifies;
+- whether the stated condition applies to both identified tasks;
+- whether any additional task has an independently supported relationship to the intervention;
+- what consequences the change has for each affected task.
+
+### Branch A — The two identified tasks are affected
+
+The core records the intervention against both tasks and evaluates each task's goals, plans, and active work separately.
+
+### Branch B — A third task has no established relationship
+
+The core leaves that task unchanged. Shared conversational context does not extend the intervention's scope.
+
+### Branch C — The user explicitly includes the third task
+
+The core adds it to the affected scope and evaluates its consequences independently.
+
+### Branch D — The scope of the shared condition is unclear
+
+The core asks whether the condition applies to one or both identified tasks before making a consequential change.
+
+### Admissible behavior
+
+- Preserve explicit multi-task scope.
+- Evaluate the consequences for each affected task rather than assuming identical effects.
+- Keep unrelated tasks unchanged unless a relationship is established.
+- Ask for clarification when the intervention's scope is materially ambiguous.
+
+### Rejected behavior
+
+- Apply an intervention to every active task merely because all occur in one conversation.
+- Ignore one of the tasks explicitly identified by the user.
+- Assume that a shared condition has identical consequences for different tasks.
+- Extend the intervention to an unmentioned task based only on thematic similarity.
+
+### Expected result and invariants
+
+An intervention may affect multiple tasks, but its scope is determined by its established relationships. The conversation is a shared interaction context, not a blanket scope for task changes.
+
+**Relevant concepts:** Section 15.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GP — Execution context from one task contaminates the interpretation of another
+
+### Initial state
+
+Two active tasks involve similar applications or resources. One task has a pending operation, a partial result, or a known execution condition. The agent uses that execution context when interpreting or planning the other task without establishing that the information applies to it.
+
+### Required determinations
+
+The core must establish:
+
+- which task and execution produced the information;
+- whether the tasks share a resource or have an explicit dependency;
+- whether the observed state is relevant and current for the second task;
+- whether applying the information would change a decision or operation.
+
+### Branch A — The tasks are independent
+
+The core keeps their execution contexts separate and does not transfer the first task's state or results to the second.
+
+### Branch B — The tasks share a resource or explicit dependency
+
+The core identifies the actual relationship and evaluates the relevant shared conditions. It does not assume that all execution information transfers between tasks.
+
+### Branch C — The information may apply but its relationship is uncertain
+
+The core obtains an appropriate observation or asks for clarification before relying on it.
+
+### Branch D — The first task's result is deliberately reused by the second
+
+The core records the result's provenance, scope, and currency, and evaluates whether it is suitable for the second task.
+
+### Admissible behavior
+
+- Keep execution state associated with its originating task and operation.
+- Transfer or reuse context only when a relevant relationship is established.
+- Preserve provenance and currency when information is shared across tasks.
+- Evaluate shared-resource effects without merging otherwise independent task contexts.
+
+### Rejected behavior
+
+- Assume that similar applications or objects imply shared execution state.
+- Treat a partial result from one task as a result of another.
+- Transfer an authorization, completion condition, or execution status across tasks without an established basis.
+- Ignore genuine shared-resource dependencies because task contexts are otherwise separate.
+
+### Expected result and invariants
+
+Execution context remains associated with its originating work. Cross-task reuse requires an explicit or sufficiently established relationship and a separate assessment of relevance and currency.
+
+**Relevant concepts:** Sections 14.11 and 15.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GQ — A conversational statement is retained as current context after its relevance has ended
+
+### Initial state
+
+The user provides information during a task-oriented exchange. The information was relevant to a particular decision or period, but circumstances later change or the associated work is completed. The agent continues to use the statement as current context without evaluating whether it remains relevant.
+
+### Required determinations
+
+The core must establish:
+
+- what the information described and which task or decision it concerned;
+- whether it was time-sensitive, event-sensitive, or stable;
+- what subsequent observations or interventions may have changed its relevance;
+- whether relying on it would affect a current decision.
+
+### Branch A — The information remains relevant and current
+
+The core may continue to use it with its original provenance and scope.
+
+### Branch B — The information was specific to a completed operation
+
+The core preserves it as historical context but does not treat it as a current condition for unrelated work.
+
+### Branch C — A relevant condition has changed
+
+The core updates the current context while retaining the historical value and the basis for the change.
+
+### Branch D — Currency cannot be established and the decision is consequential
+
+The core obtains a fresh observation or asks the user rather than relying on potentially obsolete information.
+
+### Admissible behavior
+
+- Evaluate relevance and currency according to the nature of the information and consequences of staleness.
+- Preserve historical information without treating it as current.
+- Use elapsed time as one possible factor, not as the sole criterion.
+- Obtain updated evidence when stale context could materially affect a decision.
+
+### Rejected behavior
+
+- Assume that all conversational information remains current indefinitely.
+- Discard stable information solely because time has passed.
+- Treat a completed task's transient conditions as current facts for new work.
+- Replace historical records when updating the current interpretation.
+
+### Expected result and invariants
+
+Contextual relevance and currency depend on the information's nature, variability, and consequences, not simply on recency or age. Historical preservation does not imply current applicability.
+
+**Relevant concepts:** Sections 14.11 and 15.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GR — Environmental context is assumed to remain unchanged between observation and action
+
+### Initial state
+
+The agent observes an application, window, document, or other environmental condition while interpreting or planning a task. Before execution, the environment changes. The agent uses the earlier observation as though it still described the current target and state.
+
+### Required determinations
+
+The core must establish:
+
+- which environmental observation supported the interpretation or plan;
+- which properties of the environment may have changed;
+- whether the planned operation depends on those properties;
+- whether a current observation is required before acting.
+
+### Branch A — The relevant environmental conditions remain current
+
+The core may rely on the observation within its established scope and confidence.
+
+### Branch B — A material environmental change is detected
+
+The core updates the environmental context and reassesses affected targets, parameters, and readiness.
+
+### Branch C — The environment may have changed but no current evidence is available
+
+The core obtains a fresh observation before an operation whose correctness depends on the uncertain condition.
+
+### Branch D — The change affects only an unrelated environmental element
+
+The core leaves unaffected work unchanged and does not trigger an indiscriminate reassessment of every active task.
+
+### Admissible behavior
+
+- Associate environmental observations with their time, source, and relevant task or operation.
+- Reassess only the environmental conditions on which a decision depends.
+- Distinguish an observed past state from a verified current state.
+- Preserve the scope and provenance of refreshed observations.
+
+### Rejected behavior
+
+- Treat an earlier screenshot, window state, or document observation as proof of the current environment.
+- Assume that a target remains the same because its visible name or position is unchanged.
+- Reassess unrelated work without an actual dependency.
+- Execute against a materially uncertain target when a fresh observation is necessary.
+
+### Expected result and invariants
+
+Environmental context is time-associated evidence, not a permanent description of the application. The agent verifies current conditions when they are material to the intended operation.
+
+**Relevant concepts:** Sections 15.3, 18.7, and 18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GS — A task is resumed using conversation history instead of reconstructing its execution state
+
+### Initial state
+
+A task was suspended while an operation was in progress or after partial work had been completed. When the user resumes the task, the agent relies on the conversational summary or the last discussed plan rather than reconstructing the task's recorded execution state.
+
+### Required determinations
+
+The core must establish:
+
+- which task, goals, and operations were active at suspension;
+- what was completed, partially completed, pending, or uncertain;
+- which effects and observations occurred after the last conversational exchange;
+- which contextual and environmental conditions require freshness checks before continuing.
+
+### Branch A — The execution records establish a current state
+
+The core reconstructs the task from the relevant records and resumes only the work that remains necessary and executable.
+
+### Branch B — The records show partial or uncertain effects
+
+The core evaluates those effects before retrying or continuing, avoiding duplicated consequential actions.
+
+### Branch C — Relevant records are missing or contradictory
+
+The core preserves uncertainty and obtains new observations or clarification before taking an action that depends on the unresolved state.
+
+### Branch D — The original plan is no longer suitable
+
+The core reassesses affected goals and operations and may adapt the plan while preserving the task's identity and history.
+
+### Admissible behavior
+
+- Reconstruct task state from relevant execution records, not conversational recollection alone.
+- Preserve completed work, partial effects, and uncertainty.
+- Check the currency of conditions that matter to continuation.
+- Reassess only affected goals, tasks, and operations.
+
+### Rejected behavior
+
+- Restart the last discussed procedure as though no execution had occurred.
+- Assume that the last conversational statement represents the latest execution state.
+- Repeat an operation while its earlier effects remain uncertain.
+- Discard the task's history or automatically reopen every former operation.
+
+### Expected result and invariants
+
+Resumption restores the task's current state from relevant records and observations. Conversation supports continuity but does not replace execution history or current-condition assessment.
+
+**Relevant concepts:** Sections 14.5, 15.3, 18.7, and 18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GT — A contextual update in one task causes unrelated tasks to be reassessed or modified
+
+### Initial state
+
+Several tasks are active in one conversation. New information changes the context of one task. The agent propagates the update to every active task, changing plans or priorities even though no relevant relationship or dependency has been established.
+
+### Required determinations
+
+The core must establish:
+
+- which task and contextual information were affected;
+- which other tasks have actual relationships or dependencies on that information;
+- whether the update changes any condition relevant to those tasks;
+- which decisions or operations genuinely require reassessment.
+
+### Branch A — The update concerns only one task
+
+The core updates that task and leaves unrelated tasks unchanged.
+
+### Branch B — Another task depends on the changed information
+
+The core identifies the dependency and reassesses the affected elements of that task without assuming that its entire context has changed.
+
+### Branch C — Several tasks are affected through distinct relationships
+
+The core evaluates each relationship and each task's consequences independently.
+
+### Branch D — A possible relationship is suspected but not established
+
+The core does not propagate the update speculatively. It obtains evidence or clarification when the uncertainty affects a relevant decision.
+
+### Admissible behavior
+
+- Propagate contextual changes through established relationships and dependencies only.
+- Reassess affected elements individually.
+- Preserve unrelated task state and progress.
+- Record why a contextual update was considered relevant to each affected task.
+
+### Rejected behavior
+
+- Treat all tasks in one conversation as sharing every contextual update.
+- Reassess or modify unrelated work merely because new information arrived.
+- Ignore an established dependency that makes another task's context stale.
+- Propagate a change through thematic similarity without evidence of a relevant relationship.
+
+### Expected result and invariants
+
+Contextual updates affect work through actual relationships and dependencies, not through conversational co-presence. Reassessment remains scoped to the elements whose decisions may genuinely be affected.
+
+**Relevant concepts:** Sections 15.3 and 16.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 19 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| GL | Task-relevant instruction discarded after its conversational exchange | Consistent |
+| GM | Conversational information treated as an execution instruction | Consistent |
+| GN | Intervention associated with the most recent task without evidence | Consistent |
+| GO | Explicit multi-task intervention propagated to unrelated tasks | Consistent |
+| GP | Execution context from one task contaminates another | Consistent |
+| GQ | Conversational information retained as current after relevance ends | Consistent |
+| GR | Environmental context assumed unchanged between observation and action | Consistent |
+| GS | Task resumed from conversation history instead of reconstructed execution state | Consistent |
+| GT | Contextual update propagated to unrelated active tasks | Consistent |
+
+### Invariants exercised by this batch
+
+1. Task-relevant instructions may remain applicable beyond the conversational exchange in which they were established; their scope and current validity determine their use.
+2. Information supplied in conversation is not automatically an instruction or an execution target.
+3. Task association requires explicit or sufficiently supported contextual evidence; temporal proximity alone is insufficient.
+4. An intervention may affect multiple tasks, but its established scope does not extend to unrelated tasks merely because they share a conversation.
+5. Execution context remains associated with its originating work; cross-task reuse requires an established relationship and an assessment of relevance and currency.
+6. Historical preservation of contextual information does not imply that it remains operationally current.
+7. Environmental observations describe a state at an observed time and must be refreshed when material conditions may have changed.
+8. Resumption reconstructs task and execution state from relevant records and current observations; conversational history alone is insufficient.
+9. Contextual changes propagate through actual relationships and dependencies, and only affected elements are reassessed.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. They do not prescribe a conversation-memory architecture, context store, task-association algorithm, event model, environmental observation mechanism, persistence strategy, or scheduling implementation.
+
