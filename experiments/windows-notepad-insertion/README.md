@@ -65,7 +65,7 @@ All text files are UTF-8 without BOM. Decoding is strict. No newline conversion,
 expected == initial.Insert(caret_offset, insert)
 ```
 
-The initial document is restricted to ASCII in this first battery so the UTF-16 caret offset maps unambiguously to the provider's observed position. B4 exercises supplementary characters in the inserted payload.
+The document prefix before the caret is restricted to ASCII in this first battery so the absolute UIA range offset maps unambiguously to the declared UTF-16 offset. Text after the caret is not subject to that offset restriction. B4 exercises supplementary characters in the inserted payload.
 
 `Exact` compares the UIA-observed representation literally. `UiAObserved` is an explicit fixture declaration for cases where the expected file contains the provider representation established for that experiment. Neither policy authorizes implicit conversion. B6 uses isolated CR characters in its fixture files, reflecting the representation previously observed from UIA; this is an experiment-specific test input, not a general Notepad line-ending rule.
 

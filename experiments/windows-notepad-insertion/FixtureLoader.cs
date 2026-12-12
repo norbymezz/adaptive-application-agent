@@ -44,11 +44,12 @@ public static class FixtureLoader
         if (string.IsNullOrEmpty(insert))
             throw new InvalidDataException("insert.txt no puede estar vacío.");
 
-        if (initial.Any(character => character > 0x7f))
-            throw new InvalidDataException("El documento inicial debe ser ASCII para que CaretOffset UTF-16 sea inequívoco en esta batería.");
-
         if (definition.CaretOffset < 0 || definition.CaretOffset > initial.Length)
             throw new InvalidDataException($"CaretOffset {definition.CaretOffset} queda fuera del documento inicial ({initial.Length} unidades UTF-16).");
+
+        // UIA's absolute range offset is compared with a UTF-16 offset; the prefix before the caret is ASCII in this experiment.
+        if (initial[..definition.CaretOffset].Any(character => character > 0x7f))
+            throw new InvalidDataException("El prefijo anterior al caret debe ser ASCII para que CaretOffset UTF-16 sea inequívoco en esta batería.");
 
         string calculated = initial.Insert(definition.CaretOffset, insert);
         if (!string.Equals(calculated, expected, StringComparison.Ordinal))
