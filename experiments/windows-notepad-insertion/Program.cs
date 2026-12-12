@@ -129,9 +129,13 @@ internal static class Program
     {
         Console.WriteLine();
         Console.WriteLine("La batería ejecutará cada fixture como una prueba independiente.");
+        Console.WriteLine("Revisá los contenidos que se enviarán en cada prueba:");
+        foreach (var fixture in fixtures)
+            PrintAuthorization(fixture);
+        Console.WriteLine();
         Console.WriteLine("Deberás preparar manualmente en Notepad el documento inicial y el caret de cada prueba.");
         Console.WriteLine("No se restaurará ni modificará automáticamente ningún documento.");
-        Console.Write("Autorizás iniciar la batería? Escribí BATERIA para confirmar: ");
+        Console.Write("Autorizás iniciar esta batería completa? Escribí BATERIA para confirmar: ");
         if (Console.ReadLine() != "BATERIA")
         {
             Console.WriteLine("Batería cancelada.");
@@ -146,8 +150,7 @@ internal static class Program
             report.AuthorizationGranted = true;
 
             Console.WriteLine();
-            PrintAuthorization(fixture);
-            Console.WriteLine("Prepará Notepad con initial.txt y ubicá el caret en CaretOffset.");
+            Console.WriteLine($"Preparación de {fixture.Definition.TestId}: cargá initial.txt y ubicá el caret en CaretOffset.");
             Console.Write("Cuando esté listo, presioná Enter para inspeccionar: ");
             Console.ReadLine();
 
