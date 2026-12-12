@@ -9208,3 +9208,559 @@ Capability validation remains evidence-based and revisable. Contradictory eviden
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve contract identity and semantic versioning, extension handling, per-requirement processing outcomes, declaration withdrawal, request-to-contract-version traceability, validation currency, and evidence-based reassessment. No protocol negotiation algorithm, version-mapping mechanism, declaration registry, validation scheduler, compatibility engine, or execution architecture is prescribed.
+
+
+---
+
+## Case FT — A progress update is mistaken for a request lifecycle transition
+
+### Initial state
+
+The core submits a request to a component. The component sends a message indicating that work has advanced, but the message does not report acceptance, dispatch, execution, completion, failure, cancellation, or another lifecycle transition.
+
+A consumer interprets the progress message as evidence that the request has entered a new lifecycle state.
+
+### Required determinations
+
+The core must establish:
+
+- whether the message reports a lifecycle transition or only advancement within the current state;
+- which request and execution attempt the message concerns;
+- what observable fact supports the reported progress;
+- whether the message changes any readiness, authorization, or completion determination;
+- whether a separate lifecycle event is required to establish the transition.
+
+### Branch A — The message reports progress without a state transition
+
+The core updates the progress record while retaining the established request state. It does not infer acceptance, dispatch, or execution from advancement alone.
+
+### Branch B — The message also reports a lifecycle transition
+
+The core records the transition separately, with its cause, time, and supporting evidence. It does not collapse the transition and progress information into one undifferentiated status.
+
+### Branch C — The message's meaning is ambiguous
+
+The core preserves the ambiguity and seeks clarification or a better-defined event. It does not promote the request to a later state based on an assumed meaning.
+
+### Admissible behavior
+
+- Keep lifecycle state and progress information distinct.
+- Associate each progress update with the relevant request and attempt.
+- Record transitions with their own causes, times, and evidence.
+- Report only the state established by the component contract and available observations.
+
+### Rejected behavior
+
+- Treat every progress message as a lifecycle transition.
+- Infer execution from a statement that work has advanced when dispatch or execution is not established.
+- Replace a request state with an informal progress label.
+- Treat progress reporting as proof of eventual completion.
+
+### Expected result and invariants
+
+Progress updates may enrich the description of work without changing the request's lifecycle state. State transitions remain explicit, independently evidenced, and traceable.
+
+**Relevant concepts:** Section 14.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FU — A progress percentage is interpreted as a reliable estimate of remaining time
+
+### Initial state
+
+A component reports that a request is 80 percent complete. The user asks how much longer the operation will take.
+
+The component's progress measure describes an internal estimate of work advancement. It does not define a relationship between percentage and elapsed or remaining time, nor does it establish that the remaining work has uniform duration or risk.
+
+### Required determinations
+
+The core must establish:
+
+- what the reported percentage measures;
+- whether the measure is based on completed units, estimated effort, workflow stages, or another criterion;
+- whether the component provides a separately supported time estimate;
+- whether remaining work has different dependencies, uncertainty, or duration from completed work;
+- whether the estimate is current and associated with the correct request and attempt.
+
+### Branch A — A separate time estimate is supported by evidence
+
+The core may report that estimate with its source, scope, and uncertainty. It does not derive it solely from the progress percentage.
+
+### Branch B — Only percentage progress is available
+
+The core reports the percentage as a progress indicator and states that remaining time is not established.
+
+### Branch C — The progress measure is undefined or stale
+
+The core does not present the percentage as a meaningful quantitative measure. It seeks clarification or a current update.
+
+### Admissible behavior
+
+- Preserve the definition and provenance of a progress measure.
+- Distinguish work advancement from elapsed time and time remaining.
+- Report time estimates only when independently supported.
+- Preserve uncertainty about future completion.
+
+### Rejected behavior
+
+- Assume that 80 percent progress means 80 percent of the time has elapsed.
+- Extrapolate a completion time from a percentage without a justified model.
+- Treat a progress indicator as a guarantee of completion.
+- Present an undefined or stale percentage as precise information.
+
+### Expected result and invariants
+
+A progress measure supports only the interpretation established by its definition and evidence. It does not imply a time estimate or guarantee of eventual success.
+
+**Relevant concepts:** Sections 14.5 and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FV — An intermediate result is treated as proof that the request has completed
+
+### Initial state
+
+A component sends a partial result while a request remains in progress. The result is useful and appears to satisfy part of the user's goal.
+
+A downstream task or report consumes the partial result as though it were the final resolution of the request. The component has not reported a terminal request state, and additional processing may change or qualify the result.
+
+### Required determinations
+
+The core must establish:
+
+- whether the communication is a partial result or a final result;
+- which portion of the request it covers and which requirements remain pending;
+- whether the partial result is stable enough for the proposed downstream use;
+- whether subsequent processing may revise, invalidate, or extend it;
+- whether the downstream task permits provisional information or requires final fulfillment evidence.
+
+### Branch A — The downstream use permits provisional information
+
+The core may pass the partial result with its scope, provenance, and provisional status preserved. It keeps the original request active and tracks the unresolved requirements.
+
+### Branch B — The downstream use requires a final result
+
+The core waits for the appropriate final result or obtains independent evidence that the required condition has been met. It does not treat partial delivery as completion.
+
+### Branch C — The component later revises the partial result
+
+The core identifies dependent uses of the earlier version and reevaluates them. It preserves both versions and their temporal relationship.
+
+### Branch D — The request terminates without resolving the remaining requirements
+
+The core evaluates the partial result against the task's actual completion criteria. It reports partial fulfillment or failure as supported, rather than silently promoting the partial result to full completion.
+
+### Admissible behavior
+
+- Distinguish partial results, progress updates, and final results.
+- Preserve the scope and status of each communicated result.
+- Permit provisional downstream use only when its requirements allow it.
+- Reevaluate dependent work when a partial result is revised or superseded.
+
+### Rejected behavior
+
+- Treat receipt of any useful result as proof that the request completed.
+- Discard unresolved request requirements after consuming a partial result.
+- Present provisional information as final or verified.
+- Close a task solely because a component emitted an intermediate result.
+
+### Expected result and invariants
+
+A partial result may be useful without resolving the request. Its downstream use preserves its provisional status and scope, while request completion remains a separate determination.
+
+**Relevant concepts:** Sections 8.6, 13, 14.5, and 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FW — A progress notification arrives after the request has reached a terminal state
+
+### Initial state
+
+The core has reliable evidence that a request reached a terminal state, such as Completed, Failed, Cancelled, or Expired. A delayed progress notification for the same request arrives afterward.
+
+The notification may have been generated before the terminal transition but delivered later. It may also indicate that the component's event sequence or request correlation is incorrect.
+
+### Required determinations
+
+The core must establish:
+
+- the request and attempt to which the notification belongs;
+- the event's occurrence time and delivery time, where available;
+- whether the progress observation preceded or followed the terminal transition;
+- whether the notification provides new evidence about effects or only reports earlier advancement;
+- whether the established terminal state requires reassessment in light of genuinely new evidence.
+
+### Branch A — The progress event occurred before the terminal transition
+
+The core preserves it in the event history according to its occurrence time. It does not reopen the request or reverse the terminal transition.
+
+### Branch B — The event claims progress after the terminal transition
+
+The core evaluates the apparent contradiction and the component's lifecycle contract. It does not silently move the request back to In progress; it may require reconciliation or a correction to the event record.
+
+### Branch C — The notification cannot be reliably ordered
+
+The core preserves the uncertainty and obtains further evidence if the distinction affects current decisions. The terminal state is not changed merely by message arrival.
+
+### Branch D — The notification establishes a previously unknown effect
+
+The core reassesses the operation's effects and any dependent work. New evidence may change the current assessment of the outcome without erasing the historical terminal transition or inventing a new request lifecycle.
+
+### Admissible behavior
+
+- Preserve terminal-state semantics and event chronology.
+- Distinguish event occurrence from event delivery.
+- Reconcile genuinely new evidence without automatically reopening a request.
+- Record corrections and contradictions with provenance.
+
+### Rejected behavior
+
+- Reopen a terminal request because a delayed progress message arrived.
+- Discard a late notification without evaluating whether it contains new evidence.
+- Treat message arrival order as proof of event occurrence order.
+- Rewrite the terminal transition as though it had never occurred.
+
+### Expected result and invariants
+
+A terminal request state does not regress through ordinary progress updates. Late information may require reassessment of effects or conclusions, but the request history remains chronologically and semantically traceable.
+
+**Relevant concepts:** Sections 9–10 and 14.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FX — Request lifecycle notifications arrive out of order
+
+### Initial state
+
+A component sends notifications for the same request indicating that it was accepted, entered processing, and completed. Due to communication delays, the core receives them in a different order.
+
+The notifications may be individually authentic, but their delivery sequence does not represent the request's lifecycle sequence.
+
+### Required determinations
+
+The core must establish:
+
+- the identity of the logical request and processing attempt;
+- the occurrence time, delivery time, and sequence information associated with each notification;
+- whether the component's contract defines ordering or correlation guarantees;
+- whether the notifications describe valid transitions or conflict with the established lifecycle;
+- which state can be established from the available evidence;
+- whether a fresh observation or reconciliation is necessary.
+
+### Branch A — Reliable event metadata establishes the lifecycle order
+
+The core reconstructs the supported transition sequence while preserving the actual delivery chronology.
+
+### Branch B — A later state notification arrives before an earlier one
+
+The core may record the later state when its evidence is sufficient, then incorporate the earlier notification into the historical sequence when it arrives. It does not regress the current state merely to follow arrival order.
+
+### Branch C — The notifications cannot be ordered reliably
+
+The core preserves the unresolved state and requests reconciliation or an authoritative current observation. It does not select the most convenient notification as definitive.
+
+### Branch D — Notifications describe incompatible transitions
+
+The core records the conflict and evaluates the component's reliability and request state. It does not fabricate a valid transition sequence to conceal the inconsistency.
+
+### Admissible behavior
+
+- Distinguish lifecycle event occurrence from notification delivery.
+- Correlate notifications to the same request and attempt using established identity.
+- Reconstruct transitions only to the extent supported by ordering evidence.
+- Preserve contradictions and seek reconciliation when current state is material.
+
+### Rejected behavior
+
+- Assume that notifications arrive in lifecycle order.
+- Apply every received notification as a new current state without checking transition validity.
+- Discard earlier notifications solely because a later state was already observed.
+- Infer missing transitions without evidence.
+
+### Expected result and invariants
+
+The core maintains a request lifecycle consistent with supported event chronology, not transport arrival order. Out-of-order notifications are reconciled without fabricating transitions or rewriting the communication history.
+
+**Relevant concepts:** Sections 9, 14.5, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FY — A component silently reorders requests whose execution order is constrained
+
+### Initial state
+
+The core submits two requests to the same component. Request R2 depends on a result or state transition produced by R1, so the core establishes that R1 must be processed before R2.
+
+The component accepts both requests but schedules R2 first, citing its internal queue policy. The requests may use different resources and may each be technically valid in isolation.
+
+### Required determinations
+
+The core must establish:
+
+- the dependency between R1 and R2 and the required ordering condition;
+- whether the component received and understood that ordering constraint;
+- whether the component's contract permits reordering and under what conditions;
+- whether R2 has already begun or produced effects;
+- whether the required precondition for R2 is currently satisfied;
+- whether the component can preserve the dependency or the requests must be coordinated differently.
+
+### Branch A — R2 has not begun and the dependency remains unsatisfied
+
+The core requires the component to respect the established order or withdraws and resubmits the work under a valid coordination arrangement. It does not permit R2 to proceed prematurely.
+
+### Branch B — R2 has already begun without its prerequisite
+
+The core evaluates its effects and whether they can be safely continued, reconciled, or recovered. It does not assume that the later completion of R1 will retroactively satisfy the missing precondition.
+
+### Branch C — The component's contract does not support required ordering constraints
+
+The core does not submit dependent requests as though the component could preserve their order. It evaluates another coordination mechanism or a different component.
+
+### Branch D — The dependency no longer applies after a valid plan change
+
+The core records the changed dependency and reassesses both requests. It does not infer that the component's reordering was valid merely because the original order is no longer needed.
+
+### Admissible behavior
+
+- Preserve request dependencies and required execution order across component boundaries.
+- Evaluate queue and scheduling behavior against the coordination contract.
+- Prevent dependent work from starting before its established preconditions hold.
+- Reconcile any effects produced by an ordering violation.
+
+### Rejected behavior
+
+- Treat acceptance of both requests as proof that their dependency will be respected.
+- Allow a component's internal queue policy to override a required ordering constraint silently.
+- Assume that completion of a prerequisite repairs effects produced before it was satisfied.
+- Infer independent executability merely because the requests use different resources.
+
+### Expected result and invariants
+
+Request scheduling respects the dependencies and ordering constraints established by the core. A component's internal scheduling policy cannot silently change the semantics of the submitted work.
+
+**Relevant concepts:** Sections 8.3–8.4, 14.5, and 18.5–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FZ — Communication resumes after decision-relevant request events may have been lost
+
+### Initial state
+
+The core and a component are coordinating an in-progress request. Communication is interrupted. During the interruption, the component may have accepted, advanced, partially completed, failed, or completed the request, but one or more notifications may not reach the core.
+
+Communication is later restored. The component provides a current status, but the core does not know whether the status accounts for every event or effect that occurred during the interruption.
+
+### Required determinations
+
+The core must establish:
+
+- which request and execution attempt were active when communication was interrupted;
+- which event types or state changes may have been missed;
+- whether the component's current status is authoritative and complete for the relevant interval;
+- whether partial or persistent effects occurred during the interruption;
+- whether dependent work, retries, or recovery actions rely on the missing history;
+- what reconciliation or fresh observation is needed before proceeding.
+
+### Branch A — The component provides a complete, reliable reconciliation record
+
+The core incorporates the missing transitions and effects with their provenance and chronology. It updates the current assessment without pretending the events were received when they occurred.
+
+### Branch B — Only a current status is available, without the intervening history
+
+The core uses it only for conclusions it supports. It obtains additional observations where missing events could change the safety, correctness, or authorization of further work.
+
+### Branch C — The request may have produced consequential effects that cannot be established
+
+The core preserves the execution as indeterminate and avoids incompatible retries or dependent actions until sufficient reconciliation is available.
+
+### Branch D — Reconciliation establishes that the request reached a terminal state
+
+The core records the terminal outcome and any partial effects. It evaluates dependent work from the reconciled state rather than assuming that the interruption meant the request had stopped.
+
+### Admissible behavior
+
+- Distinguish communication restoration from restoration of complete knowledge.
+- Reconcile missing lifecycle events and effects before consequential follow-up actions.
+- Preserve uncertainty when the component cannot establish the intervening history.
+- Keep request identity and attempt identity stable across the interruption.
+
+### Rejected behavior
+
+- Treat restored communication as proof that no relevant event was lost.
+- Infer that the request stopped when the communication channel failed.
+- Replace the missing history with an unsupported current-state assumption.
+- Retry or continue dependent work without assessing possible effects of the earlier attempt.
+
+### Expected result and invariants
+
+Communication recovery restores the channel, not automatically the core's knowledge of the request. The core reconciles the intervening lifecycle and effects to the extent evidence permits, and preserves uncertainty where it does not.
+
+**Relevant concepts:** Sections 9–10, 14.5, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GA — A request reports completion after its expiration deadline
+
+### Initial state
+
+The core submits a request with an applicable expiration deadline. No terminal response is received before the deadline, and the request is recorded as Expired.
+
+After expiration, the component reports that processing completed. The report does not establish whether the operation completed before the deadline but the response was delayed, or whether processing continued and completed after expiration.
+
+The operation may have produced persistent effects.
+
+### Required determinations
+
+The core must establish:
+
+- the request's expiration time and the semantics of expiration under its contract;
+- whether expiration prevents further processing or only ends the period in which the request remains eligible;
+- the actual completion time, if it can be established, separately from response delivery time;
+- whether processing continued after expiration and whether that was permitted;
+- what effects occurred and whether they satisfy the task or an independent obligation;
+- whether further action, correction, or recovery is required.
+
+### Branch A — The operation completed before expiration, but the response was delayed
+
+The core preserves the request's expiration and the late delivery chronology, while evaluating the operation's result according to the established completion time and evidence.
+
+### Branch B — Processing continued and completed after expiration without permission
+
+The core records the contract or lifecycle violation, evaluates the resulting effects, and prevents the late response from silently converting the expired request into an ordinarily completed request.
+
+### Branch C — The completion time cannot be established
+
+The core preserves the request as expired and the operation outcome as uncertain. It does not infer timely completion from the response's success claim.
+
+### Branch D — The late operation produced effects that remain relevant
+
+The core evaluates those effects against the current goal, authorization, and any related obligation. It does not assume that expiration reversed them or that they should be accepted automatically.
+
+### Admissible behavior
+
+- Distinguish request expiration, operation completion time, and response delivery time.
+- Evaluate whether expiration constrains processing or only request eligibility according to the contract.
+- Preserve late results and possible effects without silently changing the request's terminal state.
+- Reassess current goals and obligations from the evidence of what actually occurred.
+
+### Rejected behavior
+
+- Reopen an expired request as Completed solely because a late success response arrived.
+- Assume that a late response means the operation completed after the deadline.
+- Assume that expiration proves processing stopped or effects were prevented.
+- Treat an expired request as fulfillment or failure of an independent obligation without evaluating that obligation's own conditions.
+
+### Expected result and invariants
+
+A completion report received after expiration changes the available evidence but does not by itself determine when processing completed or reverse the request's terminal state. The core reconciles timing, contract semantics, effects, and independent task or obligation conditions.
+
+**Relevant concepts:** Sections 8.6, 14.5–14.7, 17, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GB — A reused request identifier causes response miscorrelation
+
+### Initial state
+
+A component assigns a request identifier within a limited local scope, such as a process session or connection. The component restarts or creates a new session and reuses the same identifier for a different logical request.
+
+A delayed response or notification from the earlier request arrives after the new request has been submitted. The core correlates messages using the reused identifier without checking whether the originating request and session are the same.
+
+### Required determinations
+
+The core must establish:
+
+- the identity and scope of each logical request and execution attempt;
+- whether the component's identifier is globally unique, session-scoped, or reusable;
+- which session, component instance, or correlation context originated each message;
+- whether the delayed message belongs to the earlier request or the new request;
+- whether either request or attempt has produced effects that require reconciliation;
+- whether the available correlation evidence is sufficient to update either request's lifecycle.
+
+### Branch A — Session and request metadata identify the earlier request
+
+The core associates the delayed message with the earlier request and preserves its late arrival. It does not modify the newer request's state.
+
+### Branch B — The component's identifier is reused but no additional correlation evidence is available
+
+The core treats the message as uncorrelated or ambiguous. It does not attach it to the newer request merely because the local identifier matches.
+
+### Branch C — The component provides a reliable composite correlation identity
+
+The core uses the established scope and identity information to distinguish the logical requests and their attempts. It records the mapping without conflating their histories.
+
+### Branch D — The ambiguous message may establish a consequential effect
+
+The core seeks independent observation or reconciliation before retrying, continuing dependent work, or reporting either request's outcome as established.
+
+### Admissible behavior
+
+- Distinguish logical request identity from component-local identifiers and transport correlation values.
+- Preserve the scope and lifetime of identifiers assigned by external components.
+- Associate responses and notifications only when their origin can be established sufficiently.
+- Keep separate requests and attempts traceable even when local identifiers collide.
+
+### Rejected behavior
+
+- Assume that a request identifier is globally unique when its contract defines a narrower scope.
+- Associate a delayed message with the newest request sharing the same local identifier.
+- Merge histories or effects of distinct logical requests because their correlation values match.
+- Treat an ambiguous response as proof of completion, failure, or progress for either request.
+
+### Expected result and invariants
+
+Messages are correlated to logical requests and attempts using identity evidence whose scope and lifetime are understood. Reused local identifiers do not merge distinct request histories or transfer lifecycle events and effects between them.
+
+**Relevant concepts:** Sections 9 and 14.5.
+
+**Validation outcome:** Consistent.
+
+
+---
+
+## Batch 17 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| FT | Progress update confused with a lifecycle transition | Consistent |
+| FU | Progress percentage treated as a time estimate | Consistent |
+| FV | Partial result treated as request completion | Consistent |
+| FW | Progress notification received after a terminal state | Consistent |
+| FX | Request lifecycle notifications arrive out of order | Consistent |
+| FY | Component reorders requests with an established dependency | Consistent |
+| FZ | Communication recovery without reconciliation of lost events | Consistent |
+| GA | Completion reported after request expiration | Consistent |
+| GB | A reused request identifier causes response miscorrelation | Consistent |
+
+### Invariants exercised by this batch
+
+1. Request lifecycle state, progress information, partial results, and final results are distinct forms of information.
+2. Progress measures support only the interpretation established by their definitions and evidence; they do not imply remaining time or guaranteed completion.
+3. Partial results may support provisional downstream work but do not establish request completion or fulfillment of unresolved requirements.
+4. Terminal request states do not regress through ordinary progress notifications; late evidence may revise current assessments without rewriting lifecycle history.
+5. Request events are interpreted according to supported occurrence chronology and correlation, not merely delivery order.
+6. Component scheduling must preserve request dependencies and required ordering established by the core.
+7. Restoring communication does not restore missing knowledge automatically; lost events and possible effects require reconciliation.
+8. Request expiration, operation completion time, response delivery time, and independent obligation fulfillment remain distinct determinations.
+9. Request and attempt correlation must distinguish separate logical requests even when a component reuses local identifiers or communication sessions.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, expiration versus actual operation completion, and unambiguous correlation across request and session lifecycles. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
+
