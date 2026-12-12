@@ -6,7 +6,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 
 - Runtime: .NET 9, Windows.
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
-- Input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`.
+- Input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -73,8 +73,8 @@ The document prefix before the caret is restricted to ASCII in this first batter
 
 - Ordinary text is submitted as UTF-16 code units using Unicode keyboard events.
 - Supplementary characters are emitted as their ordered surrogate code units.
-- An isolated CR (`\\r`) is mapped explicitly to a `VK_RETURN` key-down/key-up pair. This is an input mapping for the experiment; fixture bytes and expected UIA text remain unchanged.
-- LF (`\\n`), including CRLF payloads, is rejected before submission in this version. No newline conversion is performed.
+- An isolated CR (`\r`) is mapped explicitly to a `VK_RETURN` key-down/key-up pair. This is an input mapping for the experiment; fixture bytes and expected UIA text remain unchanged.
+- LF (`\n`), including CRLF payloads, is rejected before submission in this version. No newline conversion is performed.
 - Tabs remain on the Unicode-event path and are not yet characterized.
 - A held Shift, Ctrl, Alt, or Windows key blocks submission.
 - The runner makes one `SendInput` call for the complete payload.
