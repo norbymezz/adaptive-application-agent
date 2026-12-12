@@ -1,0 +1,10 @@
+{
+  "TestId": "B7",
+  "Description": "One and multiple tab characters",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 10,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}

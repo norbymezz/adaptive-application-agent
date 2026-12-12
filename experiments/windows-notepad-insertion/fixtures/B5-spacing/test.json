@@ -1,0 +1,10 @@
+{
+  "TestId": "B5",
+  "Description": "Consecutive spaces, punctuation and repeated sequences",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 12,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}

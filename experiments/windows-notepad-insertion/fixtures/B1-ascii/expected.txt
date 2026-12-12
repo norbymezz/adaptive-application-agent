@@ -1,0 +1,1 @@
+START|ASCII- [ASCII: abc XYZ 123 !?.,;:()]DOCUMENT|END

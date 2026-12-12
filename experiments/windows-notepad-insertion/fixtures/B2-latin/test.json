@@ -1,0 +1,10 @@
+{
+  "TestId": "B2",
+  "Description": "Latin letters with accents, ñ and Ñ",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 12,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}
