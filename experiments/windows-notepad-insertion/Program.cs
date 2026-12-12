@@ -315,11 +315,20 @@ internal static class Program
         Console.WriteLine($"{fixture.Definition.TestId} — {fixture.Definition.Description}");
         Console.WriteLine($"CaretOffset UTF-16: {fixture.Definition.CaretOffset}");
         Console.WriteLine($"LineEndingPolicy: {fixture.Definition.LineEndingPolicy}");
+        int caret = fixture.Definition.CaretOffset;
+        Console.WriteLine("Documento inicial esperado (|<CARET>| marca la posición):");
+        Console.WriteLine(EscapeForDisplay(fixture.InitialText[..caret]) + "|<CARET>|" + EscapeForDisplay(fixture.InitialText[caret..]));
         Console.WriteLine("Texto que se enviará:");
         Console.WriteLine("----- BEGIN INSERT -----");
         Console.WriteLine(fixture.InsertText.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t"));
         Console.WriteLine("----- END INSERT -----");
     }
+
+    private static string EscapeForDisplay(string text) =>
+        text.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\r", "\\r", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal)
+            .Replace("\t", "\\t", StringComparison.Ordinal);
 
     private static void PrintOutcome(TestExecutionReport report)
     {
