@@ -179,7 +179,7 @@ internal static class InputDiagnostics
         // ------------------------------------------------------------
         // 4. Single input submission and native event trace
         // ------------------------------------------------------------
-        report.InputExecution = InputExecutor.SubmitUnicode(test.Payload);
+        report.InputExecution = InputExecutor.SubmitUnicode(test.Payload, captureEventTrace: true);
         if (!report.InputExecution.SubmissionStarted)
         {
             report.Outcome = "NotExecuted";
