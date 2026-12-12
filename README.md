@@ -49,6 +49,7 @@ No particular programming language, automation framework, model provider, or int
 - [Concepts and terminology](docs/concepts.md)
 - [Functional validation scenarios](docs/validation-scenarios.md)
 - [First operation design: text.insert](docs/design/text-insert.md)
+- [Technical design proposal: Windows/Notepad text.insert](docs/design/text-insert-technical.md)
 
 ## Project status
 
