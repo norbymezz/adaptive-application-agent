@@ -379,7 +379,7 @@ The fail-closed behavior preserves the functional requirements when UIA cannot e
 
 The isolated harness is implemented under [`experiments/windows-notepad-insertion/`](../../experiments/windows-notepad-insertion/README.md).
 
-It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad process/window/editor inspection, selection and caret validation, a five-second authorization-to-actuation countdown, one Unicode `SendInput` submission, post-action document retrieval, exact comparison, outcome classification, and JSON/CSV reports.
+It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad process/window/editor inspection, selection and caret validation, a five-second authorization-to-actuation countdown, one `SendInput` submission for each ordinary B1-B7 test, post-action document retrieval, exact comparison, outcome classification, and JSON/CSV reports. The separate D1-D3 diagnostics can submit two calls when testing call boundaries.
 
 The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. Its current input mapping sends isolated CR as `VK_RETURN`; LF and CRLF payloads are blocked. In particular:
 
