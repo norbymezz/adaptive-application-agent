@@ -363,6 +363,12 @@ internal static class Program
     {
         Console.WriteLine();
         Console.WriteLine($"Resultado {report.TestId}: {report.Outcome}");
+        foreach (var condition in report.InitialValidations.Concat(report.FinalValidations)
+                     .Where(condition => condition.Status != ConditionStatus.Passed))
+            Console.WriteLine($"Precondición {condition.ConditionId}: {condition.Status} | esperado={condition.Expected} | observado={condition.Observed} | {condition.Reason}");
+        foreach (string diagnostic in report.Diagnostics)
+            Console.WriteLine($"Diagnóstico: {diagnostic}");
+
         if (report.Verification is not null)
         {
             Console.WriteLine($"Exact match: {report.Verification.IsExactMatch}");
