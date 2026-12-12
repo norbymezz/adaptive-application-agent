@@ -10,7 +10,7 @@ public static class InputExecutor
     private const ushort VirtualKeyReturn = 0x0D;
     private static readonly int[] ModifierKeys = [0x10, 0x11, 0x12, 0x5B, 0x5C];
 
-    public static InputExecutionResult SubmitUnicode(string text)
+    public static InputExecutionResult SubmitUnicode(string text, bool captureEventTrace = false)
     {
         var diagnostics = new List<string>();
 
@@ -70,11 +70,13 @@ public static class InputExecutor
         }
 
         // Preserve the exact native event representation for diagnostic reports.
-        var eventTrace = inputs.Select((input, eventIndex) =>
-        {
-            Native.KEYBDINPUT keyboard = input.Data.Keyboard;
-            return $"[{eventIndex}] Type={input.Type} VK=0x{keyboard.VirtualKey:X4} ScanCode=0x{keyboard.ScanCode:X4} Flags=0x{keyboard.Flags:X8}";
-        }).ToList();
+        var eventTrace = captureEventTrace
+            ? inputs.Select((input, eventIndex) =>
+            {
+                Native.KEYBDINPUT keyboard = input.Data.Keyboard;
+                return $"[{eventIndex}] Type={input.Type} VK=0x{keyboard.VirtualKey:X4} ScanCode=0x{keyboard.ScanCode:X4} Flags=0x{keyboard.Flags:X8}";
+            }).ToList()
+            : [];
 
         uint accepted = Native.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Native.INPUT>());
         int submissionError = Marshal.GetLastWin32Error();
