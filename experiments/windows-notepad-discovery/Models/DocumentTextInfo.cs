@@ -19,4 +19,6 @@ public sealed class DocumentTextInfo
     public bool? IsReadOnly { get; init; }
 
     public string? RetrievalError { get; init; }
+
+    public string? EditabilityError { get; init; }
 }
