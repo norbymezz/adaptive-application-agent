@@ -11804,6 +11804,61 @@ Goal-directed exploration is within the initial functional scope when justified 
 
 ---
 
+
+## Case HL — A policy change during execution is treated as though it retroactively invalidated completed effects
+
+### Initial state
+
+An operation was validly authorized and began under the policies then applicable. While it is in progress, a relevant policy changes. The core must determine how the new policy affects remaining activity and how to assess effects already produced.
+
+### Required determinations
+
+The core must establish:
+
+- the policy state and authorization basis under which the operation began;
+- the scope and effective time of the policy change;
+- whether the new policy governs ongoing or subsequent steps;
+- which effects occurred before and after the change, and what evidence establishes their timing;
+- whether the operation can continue within the revised restrictions or must be constrained, interrupted, or reassessed.
+
+### Branch A — The change applies only to future operations
+
+The core preserves the validity assessment of completed activity under the prior policy state and applies the new policy to subsequent operations within its established scope.
+
+### Branch B — The change expressly applies to ongoing activity from its effective time
+
+The core reassesses the remaining execution, communicates any required restrictions, and verifies the resulting execution state. It separately records effects produced before the change took effect.
+
+### Branch C — The effective time or applicability to in-flight work is unclear
+
+The core does not invent a retroactive or prospective rule. It preserves the uncertainty and obtains an authoritative determination before allowing potentially noncompliant activity to continue.
+
+### Branch D — Some effects occurred after the new restriction became effective
+
+The core records the relevant effects and evaluates their consequences, including any required containment, recovery, or obligation assessment. It does not rewrite the operation's earlier history.
+
+### Admissible behavior
+
+- Evaluate policy changes according to their established effective time and scope.
+- Distinguish completed effects from activity that remains in progress.
+- Reassess only the execution steps and effects affected by the change.
+- Preserve the policy state and authorization basis applicable to each relevant event.
+
+### Rejected behavior
+
+- Treat a later policy change as automatically invalidating actions validly completed before it took effect.
+- Ignore a policy change that explicitly governs ongoing activity.
+- Assume that publishing or receiving a policy update proves that an external component has applied it.
+- Rewrite historical execution records to make them appear governed by the new policy from the beginning.
+
+### Expected result and invariants
+
+A policy change affects activity according to its established scope and effective time. Completed effects remain historical facts; ongoing work is reassessed where the change applies, and uncertainty about temporal applicability is not silently resolved.
+
+**Relevant concepts:** Sections 9, 12, 14.5–14.7, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
 ## Batch 21 summary
 
 | Case | Validation focus | Outcome |
@@ -11816,6 +11871,7 @@ Goal-directed exploration is within the initial functional scope when justified 
 | HI | Temporary policy exception reused as standing permission | Consistent |
 | HJ | Unresolved applicable policy treated as permission | Consistent |
 | HK | Proactive exploration treated as initial functional scope | Consistent |
+| HL | Policy change during execution retroactively invalidates completed effects | Consistent |
 
 ### Invariants exercised by this batch
 
@@ -11827,6 +11883,7 @@ Goal-directed exploration is within the initial functional scope when justified 
 6. Exceptions remain bounded by their originating authority, purpose, scope, conditions, and validity.
 7. Missing or unresolved policy information does not establish permission or prohibition.
 8. Goal-directed exploration belongs to the initial functional scope; proactive exploration remains a future capability unless separately established.
+9. Policy changes govern activity according to their established effective time and scope; they do not rewrite earlier execution history.
 
 ### Implementation independence
 
