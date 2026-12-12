@@ -72,9 +72,9 @@ Place the caret at UTF-16 offset 17: immediately after `LINE-TWO` and before the
 
 | Test | Payload | Expected UIA-observed document |
 |---|---|---|
-| C1 | `INSERTED-LINE` | `LINE-ONE\\rLINE-TWOINSERTED-LINE\\rLINE-THREE` |
-| C2 | one isolated `\\r` (mapped to `VK_RETURN`) | `LINE-ONE\\rLINE-TWO\\r\\rLINE-THREE` |
-| C3 | `\\rINSERTED-LINE` | `LINE-ONE\\rLINE-TWO\\rINSERTED-LINE\\rLINE-THREE` |
+| C1 | `INSERTED-LINE` | `LINE-ONE\rLINE-TWOINSERTED-LINE\rLINE-THREE` |
+| C2 | one isolated `\r` (mapped to `VK_RETURN`) | `LINE-ONE\rLINE-TWO\r\rLINE-THREE` |
+| C3 | `\rINSERTED-LINE` | `LINE-ONE\rLINE-TWO\rINSERTED-LINE\rLINE-THREE` |
 
 C1 is the Unicode-only control. C2 characterizes Enter in isolation. C3 reproduces the mixed sequence from B6. C1-C3 use the same `InputExecutor.SubmitUnicode` event builder as B6; they do not introduce an alternate injection implementation.
 
