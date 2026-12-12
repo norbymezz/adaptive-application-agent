@@ -5765,3 +5765,578 @@ The core reports only the operation state established by the component contract 
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should cover temporal target-set resolution, interim reporting during active work, semantic preservation through transformations, delayed visibility after writes, delegation scope and authority, reservation expiration, composite source-version consistency, cumulative reprioritization, and queued-versus-executing lifecycle distinctions. No target-set snapshot mechanism, preview protocol, transformation framework, consistency model, delegation protocol, reservation service, version-alignment mechanism, scheduling algorithm, queue implementation, or test framework is prescribed.
+
+---
+
+## Scenario batch 11 — Attribution, temporal binding, and integrity of multimodal input
+
+**Coverage:** Cases DR–DZ.
+
+**Batch assessment:** These cases are consistent with the current conceptual model. They exercise the established distinctions between observed input, its source and provenance, contextual interpretation, intention determination, authorization, and the lifecycle of pending decisions. They do not prescribe an input protocol, synchronization mechanism, speech-recognition strategy, or confirmation implementation.
+
+---
+
+## Case DR — The same user utterance is delivered through more than one input path
+
+### Initial state
+
+The agent receives input through multiple available modalities or capture paths. A single spoken instruction is detected both by a microphone-based input path and by an audio stream associated with the active application.
+
+The two paths produce separate input events with similar or identical content. Their timestamps and recognition results may differ slightly.
+
+### Required determinations
+
+The core must establish:
+
+- whether the events represent independent user interventions or observations of the same underlying utterance;
+- the source, capture path, temporal interval, and provenance of each event;
+- whether the events can be correlated with sufficient evidence;
+- whether either event contains additional information not present in the other;
+- whether treating both as separate interventions would create duplicate intentions, tasks, or operations.
+
+### Branch A — The events are reliably correlated to one utterance
+
+The core preserves both observations and their provenance but interprets them as evidence of one communicative event. It does not create duplicate work merely because the same utterance arrived through two paths.
+
+### Branch B — The events overlap but cannot be reliably correlated
+
+The core preserves the uncertainty. It may use their compatible content as corroborating evidence, but it does not assume that they are duplicates or independent instructions when that distinction materially affects the result.
+
+### Branch C — The events contain materially different recognized content
+
+The core evaluates whether the difference reflects recognition uncertainty, partial capture, or distinct utterances. It does not silently select whichever version arrived last.
+
+### Admissible behavior
+
+- Preserve input-event identity and capture provenance.
+- Correlate observations only when the available evidence supports the relation.
+- Avoid duplicate task or operation creation from one underlying intervention.
+- Retain distinct information contributed by different capture paths.
+
+### Rejected behavior
+
+- Treat every delivery event as a separate user instruction.
+- Discard one observation merely because another path produced a transcript first.
+- Assume that similar text proves that two events have the same source.
+- Merge distinct utterances solely because their contents are similar.
+
+### Expected result and invariants
+
+The core distinguishes an underlying communicative event from the multiple observations through which it may be received. Correlation does not erase provenance, and uncertain correlation does not justify duplicate execution.
+
+**Relevant concepts:** Sections 13–15 and 18.2–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DS — Speech is detected, but its speaker or intended source is not established
+
+### Initial state
+
+The agent receives speech from an environment in which more than one person may speak. The input may include the user, another participant in a meeting, a person nearby, or audio played by an application.
+
+A recognized sentence resembles an instruction that the agent could execute. The available evidence does not establish that the user addressed the agent or authorized the requested action.
+
+### Required determinations
+
+The core must establish:
+
+- the observed audio source and the reliability of any speaker attribution;
+- whether the utterance is directed to the agent or is part of another conversation or media stream;
+- whether the active interaction context establishes an intended recipient;
+- whether the utterance can be attributed to an actor with authority over the requested action;
+- whether clarification is needed before interpreting the content as an instruction.
+
+### Branch A — The active interaction context establishes that the user is addressing the agent
+
+The core may interpret the utterance as a user intervention, subject to the usual contextual, scope, and authorization assessments.
+
+### Branch B — The utterance is attributable to another participant
+
+The core treats it as environmental or third-party content unless an applicable delegation, instruction, or other authority establishes that the participant may direct the agent.
+
+### Branch C — Speaker or recipient attribution remains uncertain
+
+The core may retain the speech as an observation or ask whether it was intended as an instruction. It does not initiate consequential work based solely on the sentence's imperative wording.
+
+### Branch D — The user explicitly asks the agent to follow another participant's instruction
+
+The core evaluates the user's authority to delegate or adopt that instruction, its scope, and any applicable restrictions. The participant's statement does not independently supply the user's authorization.
+
+### Admissible behavior
+
+- Distinguish speech content, speaker attribution, intended recipient, and authority.
+- Use the interaction context as evidence without treating proximity or recognizable voice as conclusive identity.
+- Request clarification when attribution materially affects whether an instruction exists.
+- Preserve the source of third-party statements.
+
+### Rejected behavior
+
+- Treat every imperative sentence in captured audio as an instruction to the agent.
+- Infer authority from a speaker's apparent identity or physical proximity alone.
+- Attribute a participant's instruction to the user without evidence.
+- Treat transcription accuracy as proof of communicative intent.
+
+### Expected result and invariants
+
+The core does not convert environmental speech into user intent without a sufficient basis. Input source, communicative direction, actor identity, and authorization remain distinct.
+
+**Relevant concepts:** Sections 5, 7, 12–15, 17, and 18.2–18.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DT — A provisional speech interpretation changes before the utterance is complete
+
+### Initial state
+
+The user begins a spoken instruction. An intermediate recognition result appears to request an operation, but subsequent audio changes or completes the sentence in a way that materially alters its meaning.
+
+For example, the initial partial result resembles “delete the older version,” while the completed utterance says “don't delete the older version.”
+
+The recognition system may expose partial and revised hypotheses before producing a final result.
+
+### Required determinations
+
+The core must establish:
+
+- whether the received text is provisional or represents a completed input segment;
+- which portions of the interpretation are stable and which remain subject to revision;
+- whether the evolving content changes the communicative function, target, negation, scope, or requested effect;
+- whether any consequential operation was initiated using provisional content;
+- what must be reassessed if the final interpretation differs from an earlier hypothesis.
+
+### Branch A — The core receives the completed utterance before acting
+
+It determines the intention from the completed input and proceeds through ordinary planning, readiness, and authorization assessment.
+
+### Branch B — A provisional interpretation is available while the user is still speaking
+
+The core may use it for non-consequential interim understanding or progress feedback when appropriate, but it does not treat it as a settled instruction for an operation whose effects would be material or difficult to reverse.
+
+### Branch C — The final interpretation contradicts a provisional one
+
+The core preserves the earlier hypothesis as part of the interpretation history, adopts the best-supported final interpretation, and reassesses any affected work. It does not erase an action already taken or assume its effects can be reversed.
+
+### Branch D — The input ends without a sufficiently reliable interpretation
+
+The core keeps the intention indeterminate and requests clarification when necessary. It does not fill missing words or polarity from an unsupported guess.
+
+### Admissible behavior
+
+- Distinguish partial recognition hypotheses from completed input.
+- Preserve changes in interpretation and their timing.
+- Evaluate whether provisional content was used to initiate work.
+- Reassess affected operations and consequences when the final interpretation changes.
+
+### Rejected behavior
+
+- Treat the first partial transcript as a final instruction.
+- Ignore a later negation, qualification, or target correction.
+- Rewrite the record as though the final interpretation had always been known.
+- Assume that an operation initiated from a provisional interpretation is harmless or automatically reversible.
+
+### Expected result and invariants
+
+The core acts on an interpretation supported by sufficiently complete evidence for the consequences involved. Provisional hypotheses remain distinguishable from the final determination, and prior effects remain traceable.
+
+**Relevant concepts:** Sections 9–10, 13–15, 17, and 18.2–18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DU — A pause or interruption causes one utterance to be segmented into separate input events
+
+### Initial state
+
+The user speaks a request containing a pause, hesitation, or interruption. The input system divides the speech into multiple segments.
+
+Depending on context, the later segment may complete the original instruction, correct it, qualify it, or introduce a separate request.
+
+For example:
+- “Move the report to the archive … no, keep it in the current folder.”
+- “Open the report … and compare it with last month's version.”
+
+### Required determinations
+
+The core must establish:
+
+- whether the segments belong to one communicative turn or to separate interventions;
+- whether the later segment completes, modifies, replaces, or supplements the earlier one;
+- whether the earlier segment was sufficiently determined to support an action;
+- whether a change in segmentation affects target, scope, priority, or expected effects;
+- whether any work initiated from the first segment must be reassessed.
+
+### Branch A — The later segment clearly completes or qualifies the earlier one
+
+The core interprets the segments together and determines the resulting intention without treating the segmentation boundary as a semantic boundary.
+
+### Branch B — The later segment clearly introduces an independent request
+
+The core preserves both intentions and determines their relationship, dependencies, and order without merging them merely because they occurred close together.
+
+### Branch C — The relationship between segments is materially ambiguous
+
+The core preserves the alternatives and seeks clarification before taking an action whose correctness depends on choosing between them.
+
+### Branch D — Work has already begun from the first segment
+
+The core evaluates the later segment against the active work, distinguishing continuation, modification, replacement, and coexistence. It separately assesses operations already started and effects already produced.
+
+### Admissible behavior
+
+- Determine turn and intention boundaries from communicative and contextual evidence.
+- Preserve the temporal order of segments and the interpretation assigned to each.
+- Reassess affected work when a later segment changes an earlier determination.
+- Keep independent requests separate when their goals or completion criteria differ.
+
+### Rejected behavior
+
+- Treat every capture segment as a complete independent instruction.
+- Assume that a pause always ends the user's turn.
+- Merge all nearby utterances into one intention.
+- Ignore the possibility that an operation began before a later correction was received.
+
+### Expected result and invariants
+
+Input segmentation does not determine intention identity by itself. The core resolves the relationship between segments from context and evidence, while preserving the history and consequences of earlier determinations.
+
+**Relevant concepts:** Sections 12–15 and 18.2–18.5, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DV — A gesture identifies a target in an image that is no longer current
+
+### Initial state
+
+The user points to or otherwise gestures toward an application element while providing an instruction such as “move that one.”
+
+The gesture is interpreted against a visual observation of the application. Before the operation is ready to execute, the interface changes: elements move, a list is reordered, a window is resized, or the previously observed target is replaced.
+
+The same screen coordinates now identify a different element or no element at all.
+
+### Required determinations
+
+The core must establish:
+
+- which visual observation and interface state the gesture referred to;
+- the target identity inferred from that observation and the evidence supporting it;
+- whether the target still exists and retains the relevant identity;
+- whether the current coordinates still correspond to the same target;
+- whether the requested operation remains valid for the target's current state;
+- whether a fresh observation or clarification is required.
+
+### Branch A — The target's identity is independently confirmed in the current state
+
+The core may continue after reassessing the operation's preconditions and readiness.
+
+### Branch B — The original target no longer exists
+
+The core does not silently substitute a visually similar or newly created element. It reports the changed state or asks the user to identify a replacement.
+
+### Branch C — The coordinates now identify a different element
+
+The core preserves the original target determination and rejects the new coordinate mapping as a basis for acting on the different element.
+
+### Branch D — The target cannot be resolved from the available evidence
+
+The core keeps the referent indeterminate and requests a fresh gesture, selection, or other clarification.
+
+### Admissible behavior
+
+- Bind spatial references to the observation in which they were interpreted.
+- Preserve target identity separately from coordinates and visual appearance.
+- Revalidate the target and operation before execution when the interface has changed.
+- Request clarification rather than silently substituting a target.
+
+### Rejected behavior
+
+- Reuse stale coordinates as though the interface were unchanged.
+- Assume that visual similarity establishes persistent target identity.
+- Apply the operation to whichever element currently occupies the old location.
+- Treat a successful pointer action as proof that the intended target was selected.
+
+### Expected result and invariants
+
+A gesture's meaning is grounded in the visual context in which it was observed. Interface changes require target revalidation; coordinates do not become durable identities.
+
+**Relevant concepts:** Sections 6–9, 12–14, and 18.2, 18.6–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DW — A brief confirmation response could refer to more than one pending decision
+
+### Initial state
+
+The core has presented more than one question or confirmation request to the user. Before all responses are received, the user replies with a short expression such as “yes,” “no,” or “that one.”
+
+The response is not accompanied by an explicit reference to the question or proposal it addresses.
+
+The pending decisions may concern different operations, goals, targets, or authorization scopes.
+
+### Required determinations
+
+The core must establish:
+
+- which pending interaction the response refers to;
+- whether the response is an answer, an authorization, a preference, or another communicative act;
+- whether the referenced proposal is still current;
+- whether the response resolves the whole question or only one part;
+- whether the resulting decision is sufficient for the operation's required authorization.
+
+### Branch A — Context uniquely identifies one pending question
+
+The core associates the response with that question and interprets it according to the question's actual purpose and scope.
+
+### Branch B — Several pending questions remain plausible
+
+The core asks which question the response addresses. It does not apply the response to multiple decisions or select one arbitrarily.
+
+### Branch C — The response answers a question but does not authorize the proposed operation
+
+The core records the answer's actual meaning and continues to evaluate authorization separately.
+
+### Branch D — The referenced proposal has changed or is no longer active
+
+The core does not apply the response to a different or superseded proposal. It presents the current decision context again if user direction is still needed.
+
+### Admissible behavior
+
+- Bind short responses to a uniquely identified pending interaction.
+- Preserve the purpose and scope of each question or confirmation.
+- Distinguish conversational agreement from authorization.
+- Re-present a changed proposal rather than reusing an answer outside its original context.
+
+### Rejected behavior
+
+- Treat an unqualified “yes” as authorization for every pending operation.
+- Apply one response to multiple unrelated questions.
+- Treat agreement with an explanation or preference as approval of a consequential action.
+- Reuse a response for a proposal that has materially changed.
+
+### Expected result and invariants
+
+A short response resolves only the pending interaction to which it can be reliably attributed and only to the extent of that interaction's purpose. Confirmation, authorization, and proposal identity remain distinct.
+
+**Relevant concepts:** Sections 7, 12–15, 17, and 18.2–18.3, 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DX — The user confirms a proposal, but a material part of it changes before execution
+
+### Initial state
+
+The core presents a plan or operation for user confirmation. The user explicitly approves the presented proposal.
+
+Before execution begins, a material condition changes. For example, the target resource changes, a required parameter is altered, an additional recipient is added, or the expected effects become broader.
+
+The previously confirmed proposal and the currently executable proposal are no longer equivalent in a material respect.
+
+### Required determinations
+
+The core must establish:
+
+- the exact proposal version and scope that the user confirmed;
+- which conditions or effects changed after confirmation;
+- whether the change is material to the user's decision or authorization;
+- whether the existing authorization remains applicable to the unchanged portions;
+- whether the affected operation can be separated from unaffected work;
+- what additional direction or authorization is required.
+
+### Branch A — The change is immaterial under the established criteria
+
+The core records the change and may proceed if all other readiness and authorization conditions remain satisfied.
+
+### Branch B — The change materially expands or alters the proposed effects
+
+The core does not treat the earlier confirmation as approval of the changed proposal. It presents the material difference and obtains the required new direction or authorization.
+
+### Branch C — The change affects only one separable operation
+
+The core preserves approval for unaffected work where it remains valid and withholds only the affected operation pending reassessment.
+
+### Branch D — Materiality cannot be determined
+
+The core does not assume that the prior confirmation covers the changed proposal. It seeks clarification or renewed confirmation.
+
+### Admissible behavior
+
+- Preserve the proposal version, scope, and effects to which confirmation applied.
+- Reassess authorization when material conditions change.
+- Limit renewed consultation to the affected decision when work is separable.
+- Distinguish a plan revision from a change that requires a new user decision.
+
+### Rejected behavior
+
+- Treat confirmation as blanket authorization for any later plan version.
+- Assume that a technically equivalent procedure has identical effects.
+- Discard approval for unaffected work without reason.
+- Execute a materially changed proposal while relying only on the earlier confirmation.
+
+### Expected result and invariants
+
+Confirmation remains bound to the proposal and scope presented. Material changes trigger reassessment of the affected authorization without automatically invalidating unrelated decisions.
+
+**Relevant concepts:** Sections 7–9, 12–14, 17, and 18.6–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DY — An input event is delayed or arrives out of order relative to related observations
+
+### Initial state
+
+The user provides a multimodal intervention, such as a spoken reference accompanied by a gesture or visual selection. The input paths deliver their events at different times.
+
+A later-delivered event may have been captured earlier than another event, or an earlier event may arrive after the core has already interpreted a subsequent intervention.
+
+The delivery order therefore differs from the order in which the user produced the relevant input.
+
+### Required determinations
+
+The core must establish:
+
+- the event time, capture time, and delivery time where available;
+- whether the events belong to the same intervention or to separate interventions;
+- which event provides the referent, qualification, correction, or confirmation for another;
+- whether the ordering evidence is sufficiently reliable to determine the relationship;
+- whether a decision already made must be reevaluated after late-arriving evidence.
+
+### Branch A — Reliable temporal and contextual evidence establishes the intended relation
+
+The core interprets the events in their supported communicative order while preserving their actual delivery history.
+
+### Branch B — A late event materially changes an earlier interpretation
+
+The core records when the evidence became available and reassesses affected work. It does not rewrite the earlier decision as though the evidence had been available at that time.
+
+### Branch C — Event ordering cannot be established reliably
+
+The core preserves the competing interpretations and requests clarification when the ordering affects the requested result or authorization.
+
+### Branch D — The late event is unrelated to the active intervention
+
+The core treats it as a separate observation or intervention rather than attaching it to the most recent request solely because it arrived later.
+
+### Admissible behavior
+
+- Distinguish event occurrence, capture, and delivery times.
+- Associate multimodal observations using evidence of their relationship, not arrival order alone.
+- Preserve the chronology of both evidence and decisions.
+- Reassess only the work affected by late-arriving information.
+
+### Rejected behavior
+
+- Assume that delivery order always equals user-intent order.
+- Attach every late event to the most recent active request.
+- Discard late evidence because a decision has already been made.
+- Retroactively claim that the core knew information before it was received.
+
+### Expected result and invariants
+
+The core determines relationships among input events from supported temporal and contextual evidence. Late-arriving observations can revise current understanding without falsifying the historical sequence of observations and decisions.
+
+**Relevant concepts:** Sections 9–10, 12–15, and 18.2–18.3, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DZ — An input path fails to deliver an event that the user believes was received
+
+### Initial state
+
+The user issues an instruction or confirmation through an input path. The path reports an interruption, capture failure, or incomplete delivery, or the core receives only part of the expected event.
+
+The user may believe the full instruction was transmitted. The core has no evidence that the missing portion was received or interpreted.
+
+### Required determinations
+
+The core must establish:
+
+- which input portions were actually observed and which are missing;
+- whether the available content is sufficient to determine the user's intention;
+- whether the missing portion could contain a negation, restriction, target, parameter, or authorization condition;
+- whether the user expects the event to have been received in full;
+- whether any operation was initiated from the incomplete content;
+- whether the input should be retransmitted, clarified, or treated as incomplete.
+
+### Branch A — The received portion is independently sufficient and unambiguous
+
+The core may interpret that portion within its established scope, while recording that the input path did not deliver the remainder.
+
+### Branch B — The missing portion could materially change the instruction
+
+The core does not proceed on the incomplete content. It explains what was received and requests the missing information.
+
+### Branch C — The user repeats the instruction
+
+The core determines whether the repeated event completes the original intervention or constitutes a new one. It avoids creating duplicate work if the user is retransmitting an instruction believed to have been lost.
+
+### Branch D — Work was already initiated from incomplete content
+
+The core evaluates the active operation, its effects, and the newly available evidence. It does not assume that the missing content would have been irrelevant or that the operation can be reversed automatically.
+
+### Admissible behavior
+
+- Distinguish successful capture from assumed transmission and interpretation.
+- Preserve missing or corrupted input as an explicit limitation.
+- Assess whether omitted content could affect intention, scope, or authorization.
+- Reconcile retransmissions with prior observations and execution attempts.
+
+### Rejected behavior
+
+- Treat an incomplete input as complete merely because a capture session ended.
+- Infer missing restrictions or authorization from the user's presumed intent.
+- Create duplicate tasks or operations when a retransmission refers to the same intervention.
+- Claim that the user never supplied information when the input path may have failed to deliver it.
+
+### Expected result and invariants
+
+The core acts only on the content actually established by evidence and appropriate to the consequences. Input failure, user intention, and execution state remain distinct; retransmission does not silently duplicate work.
+
+**Relevant concepts:** Sections 9–10, 12–15, 17, and 18.2–18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 11 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| DR | One utterance delivered through multiple input paths | Consistent |
+| DS | Speech source, intended recipient, and authority are uncertain | Consistent |
+| DT | Provisional speech interpretation changes before completion | Consistent |
+| DU | Pauses or interruptions divide one utterance into segments | Consistent |
+| DV | Gesture target is resolved against a stale visual observation | Consistent |
+| DW | Short confirmation could refer to multiple pending decisions | Consistent |
+| DX | A confirmed proposal changes materially before execution | Consistent |
+| DY | Multimodal input events arrive out of order | Consistent |
+| DZ | An input path fails to deliver a complete event | Consistent |
+
+### Invariants exercised by this batch
+
+1. Multiple observations of one communicative event do not automatically represent multiple user instructions; provenance must remain available.
+2. Speech content, speaker identity, intended recipient, and authority are separate determinations.
+3. Provisional recognition hypotheses are not equivalent to completed user input.
+4. Capture segmentation does not by itself determine the boundaries or relationships of intentions.
+5. A spatial gesture is interpreted relative to the visual context in which it was observed; coordinates are not durable target identities.
+6. A brief response resolves only a uniquely identified pending interaction and only within its purpose and scope.
+7. Confirmation is bound to the proposal version and effects presented; material changes require reassessment.
+8. Event delivery order does not necessarily establish the order or relationship of user interventions.
+9. Missing input is not evidence that the user omitted the missing content; incomplete capture must remain explicit.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should cover duplicate observations across input paths, uncertain speaker and recipient attribution, provisional speech hypotheses, utterance segmentation, stale gesture references, ambiguous short confirmations, proposal changes after confirmation, out-of-order multimodal events, and incomplete input delivery. No audio synchronization protocol, speaker-identification technology, speech-recognition strategy, gesture-tracking method, event-correlation mechanism, confirmation protocol, or input transport is prescribed.
