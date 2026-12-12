@@ -50,6 +50,42 @@ After authorization, a five-second countdown allows switching to Notepad. The ru
 
 The runner does not bring Notepad to the foreground or move the caret.
 
+## Isolated input-event diagnostics (C1-C3)
+
+These diagnostics isolate the interaction observed in B6 without changing fixtures B1-B7 or their execution path. Run from this directory:
+
+```powershell
+dotnet run -- --input-diagnostics
+```
+
+Select exactly one test per invocation. Each test requires its own manual preparation, authorization, five-second countdown, final focus/state validation, one `SendInput` call, and post-action UIA observation. A test result never authorizes the next test.
+
+Use this exact initial document for all three tests:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17: immediately after `LINE-TWO` and before the existing line break preceding `LINE-THREE`. There must be no non-empty selection.
+
+| Test | Payload | Expected UIA-observed document |
+|---|---|---|
+| C1 | `INSERTED-LINE` | `LINE-ONE\\rLINE-TWOINSERTED-LINE\\rLINE-THREE` |
+| C2 | one isolated `\\r` (mapped to `VK_RETURN`) | `LINE-ONE\\rLINE-TWO\\r\\rLINE-THREE` |
+| C3 | `\\rINSERTED-LINE` | `LINE-ONE\\rLINE-TWO\\rINSERTED-LINE\\rLINE-THREE` |
+
+C1 is the Unicode-only control. C2 characterizes Enter in isolation. C3 reproduces the mixed sequence from B6. C1-C3 use the same `InputExecutor.SubmitUnicode` event builder as B6; they do not introduce an alternate injection implementation.
+
+The JSON report records the exact pre-submission event array as index, `Type`, `VirtualKey`, `ScanCode`, and `Flags`, as well as accepted event count, native error, snapshots, expected/actual text, exact-match result, and first differing UTF-16 position. Reports are stored under:
+
+```text
+artifacts/notepad-insertion/diagnostics/runs/<run-id>/<C1-C3>.json
+```
+
+Run C1, C2, and C3 separately. If any test is `Failed`, `NotExecuted`, or `Indeterminate`, stop and inspect its report before deciding whether another test should be run. No document restoration, retry, or automatic continuation occurs.
+
 ## Fixture format
 
 Each fixture contains:
