@@ -117,6 +117,8 @@ The initial implementation must validate the actual Notepad variants in scope. T
 
 For ordinary Unicode text, the candidate is `KEYEVENTF_UNICODE` using paired key-down/key-up events. Logical line breaks require an explicitly tested mapping to the target editor's line-break behavior. Other control characters (for example tab) must have a validated mapping; otherwise the payload is incompatible and must not be sent.
 
+**Current experiment-specific mapping:** the B6 fixture represents line breaks as isolated CR characters because that is the representation previously observed through UIA. The runner maps each isolated CR to a `VK_RETURN` key-down/key-up pair. It rejects LF-containing payloads (including CRLF) before submission; it does not rewrite fixture bytes or expected text. This mapping is limited to the current experiment and is not a general `text.insert` or production-adapter decision.
+
 Submit the complete event sequence in one `SendInput` call when its size is within API and implementation limits. Windows documents that events in one call are inserted serially rather than interspersed with other keyboard or mouse input events. This reduces interleaving during the submitted sequence; it does not make the preceding observation and subsequent execution an atomic transaction.
 
 The adapter must:
@@ -330,6 +332,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 - Treat `TextPattern2.GetCaretRange` as optional diagnostic evidence only; `IsActive=True` and cross-checking against its range are not required.
 - Identify the target through process, window, and UIA editor; additionally establish the active tab/document relationship when multiple tabs share a window.
 - Use the explicit `Exact` or `UiAObserved` line-ending policy; do not convert line endings implicitly.
+- In the isolated insertion runner only, map an isolated CR payload character to a `VK_RETURN` key-down/key-up pair. Reject LF-containing payloads, including CRLF, before submission. This does not alter the fixture's stored or expected representation.
 
 ### Remaining technical proposals (not yet adopted)
 
@@ -378,7 +381,7 @@ The isolated harness is implemented under [`experiments/windows-notepad-insertio
 
 It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad process/window/editor inspection, selection and caret validation, a five-second authorization-to-actuation countdown, one Unicode `SendInput` submission, post-action document retrieval, exact comparison, outcome classification, and JSON/CSV reports.
 
-The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. In particular:
+The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. Its current input mapping sends isolated CR as `VK_RETURN`; LF and CRLF payloads are blocked. In particular:
 
 - C#/.NET 9 is the runner's implementation choice only; production runtime remains open.
 - UIA observations and `SendInput` have not yet been executed together on the project owner's Windows environment.
