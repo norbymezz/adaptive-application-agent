@@ -69,6 +69,13 @@ public static class InputExecutor
             }
         }
 
+        // Preserve the exact native event representation for diagnostic reports.
+        var eventTrace = inputs.Select((input, eventIndex) =>
+        {
+            Native.KEYBDINPUT keyboard = input.Data.Keyboard;
+            return $"[{eventIndex}] Type={input.Type} VK=0x{keyboard.VirtualKey:X4} ScanCode=0x{keyboard.ScanCode:X4} Flags=0x{keyboard.Flags:X8}";
+        }).ToList();
+
         uint accepted = Native.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Native.INPUT>());
         int submissionError = Marshal.GetLastWin32Error();
 
@@ -109,7 +116,8 @@ public static class InputExecutor
             CleanupAttempted = cleanupAttempted,
             CleanupAccepted = cleanupAccepted,
             CleanupErrorCode = cleanupError,
-            Diagnostics = diagnostics
+            Diagnostics = diagnostics,
+            EventTrace = eventTrace
         };
     }
 
