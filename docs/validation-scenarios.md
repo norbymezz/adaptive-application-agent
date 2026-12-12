@@ -8001,6 +8001,7 @@ The core must establish:
 
 - whether activity directed toward satisfying the intention currently exists;
 - whether a concrete impediment prevents or constrains progress;
+- whether there is evidence that the user still intends to pursue the intention despite the absence of a running operation;
 - whether a deliberate decision to suspend pursuit was made and remains applicable;
 - whether the absence of activity is simply an inactive interval rather than a suspension;
 - whether resumption requires reassessment of associated goals, tasks, and conditions;
@@ -8010,15 +8011,19 @@ The core must establish:
 
 The core records the intention as having no associated activity. It does not classify it as suspended or blocked merely because no operation is running.
 
-### Branch B — A concrete impediment prevents progress
+### Branch B — A concrete impediment prevents progress and continued pursuit is evidenced
 
-The core records the intention as blocked while preserving its validity. It identifies the impediment and does not infer that the user has suspended or abandoned pursuit.
+The core records the intention as blocked while preserving its validity. It identifies the impediment and records the evidence that the user still intends to pursue the intention. Such evidence may include an explicit statement or sufficiently clear, relevant context; the impediment itself is not evidence of continued intent.
 
-### Branch C — Pursuit was deliberately suspended
+### Branch C — An impediment exists but continued pursuit is not established
+
+The core does not classify the intention as blocked solely on the basis of the impediment. It preserves the uncertainty about the pursuit situation and, when the distinction affects a relevant decision, asks the user whether the intention is still meant to be pursued. Until that is established, it does not infer either continued pursuit or abandonment.
+
+### Branch D — Pursuit was deliberately suspended
 
 The core preserves the suspension determination and the associated context. It does not treat suspension as abandonment or loss of validity.
 
-### Branch D — The intention is both blocked and suspended
+### Branch E — The intention is both blocked and suspended
 
 The core preserves both circumstances because they describe different aspects of pursuit. When resumption is considered, it reassesses the impediment and the associated goals and tasks before proceeding.
 
@@ -8073,7 +8078,8 @@ The pursuit situation is represented according to the actual circumstances and d
 7. One intervention may establish different relationships with multiple intentions, each evaluated independently.
 8. Replacement creates a new intention while preserving the earlier intention's identity, history, and relationships.
 9. A validity change may trigger reevaluation of related intentions but does not propagate automatically; shared work remains while independently necessary.
+10. A concrete impediment establishes blocking only when there is also evidence that pursuit is still intended.
 
 ### Implementation independence
 
-These cases remain conceptual validation specifications. Future tests should preserve intention identity and provenance, validity-assessment status, pursuit circumstances, outcome evidence, intervention-to-intention relationships, contextual retrieval criteria, reactivation decisions, and the independent lifecycle of associated goals, tasks, plans, and obligations. No parser, intention data model, lifecycle state machine, persistence mechanism, continuity algorithm, or test framework is prescribed.
+These cases remain conceptual validation specifications. Future tests should preserve intention identity and provenance, validity-assessment status, pursuit circumstances and evidence of continued intent, outcome evidence, intervention-to-intention relationships, contextual retrieval criteria, reactivation decisions, and the independent lifecycle of associated goals, tasks, plans, and obligations. No parser, intention data model, lifecycle state machine, persistence mechanism, continuity algorithm, or test framework is prescribed.
