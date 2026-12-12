@@ -20,6 +20,73 @@ public static class AutomationInspector
         return InspectElement(window);
     }
 
+    public static IReadOnlyList<DocumentTextInfo> InspectDocumentText(nint hwnd)
+    {
+        var window = AutomationElement.FromHandle(hwnd);
+
+        if (window is null)
+        {
+            throw new InvalidOperationException(
+                $"No se pudo obtener el elemento UIA para HWND {hwnd}.");
+        }
+
+        var documents = window.FindAll(
+            TreeScope.Descendants,
+            new PropertyCondition(
+                AutomationElement.ControlTypeProperty,
+                ControlType.Document));
+
+        var results = new List<DocumentTextInfo>();
+
+        foreach (AutomationElement document in documents)
+        {
+            if (!document.TryGetCurrentPattern(
+                TextPattern.Pattern,
+                out var pattern))
+            {
+                continue;
+            }
+
+            var textPattern = (TextPattern)pattern;
+            string text = string.Empty;
+            string? retrievalError = null;
+
+            try
+            {
+                // -1 requests the complete text exposed by the provider.
+                text = textPattern.DocumentRange.GetText(-1);
+            }
+            catch (Exception ex)
+            {
+                retrievalError = $"{ex.GetType().Name}: {ex.Message}";
+            }
+
+            bool hasValuePattern = document.TryGetCurrentPattern(
+                ValuePattern.Pattern,
+                out var valuePattern);
+
+            bool? isReadOnly = hasValuePattern
+                ? ((ValuePattern)valuePattern).Current.IsReadOnly
+                : null;
+
+            var current = document.Current;
+
+            results.Add(new DocumentTextInfo
+            {
+                DocumentName = current.Name,
+                Text = text,
+                Utf16Length = text.Length,
+                IsEnabled = current.IsEnabled,
+                IsKeyboardFocusable = current.IsKeyboardFocusable,
+                HasValuePattern = hasValuePattern,
+                IsReadOnly = isReadOnly,
+                RetrievalError = retrievalError
+            });
+        }
+
+        return results;
+    }
+
     public static IReadOnlyList<TextSelectionInfo> InspectTextSelection(
         nint hwnd)
     {
