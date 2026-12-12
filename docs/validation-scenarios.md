@@ -3463,3 +3463,574 @@ The requested goal retains its independently verified outcome. The additional ef
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve content provenance and instruction authority, target identity, resource conflicts, in-flight control behavior, external change provenance, data-sharing purpose, independent verification, and the separation between goal outcomes and incidental effects. No concurrency scheduler, locking mechanism, version-control strategy, data-loss prevention system, prompt-filtering algorithm, persistence model, or test framework is prescribed.
+
+
+## Scenario batch 07 — Authority changes, resource identity over time, dependency integrity, and recovery boundaries
+
+**Coverage:** Cases CH–CP.
+
+**Batch assessment:** These cases exercise existing distinctions between user intent, authorization, resource identity, operation effects, dependency management, component reports, and recovery. They do not require a new conceptual agreement or implementation choice.
+
+---
+
+## Case CH — A later user instruction conflicts with an earlier authorization while execution is active
+
+### Initial state
+
+The user explicitly authorizes a bounded operation. The core authorizes it and an external component begins execution. Before completion, the user issues a new instruction that narrows the permitted scope or prohibits a particular effect.
+
+The component may already have received the original authorization, and the operation may be in progress.
+
+### Required determinations
+
+The core must establish:
+
+- the scope and validity period of the original authorization;
+- the meaning and scope of the new user intervention;
+- whether the new intervention modifies the goal, changes a constraint, interrupts work, suspends it, or cancels the operation;
+- whether the operation has already produced effects and whether it can be stopped safely;
+- whether the component has received and acknowledged the changed authorization or control request;
+- which pending operations or dependent actions are affected.
+
+### Branch A — The new instruction prohibits an effect not yet produced
+
+The core updates the applicable constraints and authorization, communicates the change, and verifies that the component will not continue outside the revised scope.
+
+### Branch B — The prohibited effect may already have occurred
+
+The core obtains evidence about the execution and its effects. It does not represent the new instruction as retroactively preventing an effect that has already happened. It evaluates any resulting recovery or obligation separately.
+
+### Branch C — The component has not acknowledged the change
+
+The core does not assume that the component has received or applied the new restriction. It follows the applicable stop or containment procedure and preserves uncertainty until the state is reconciled.
+
+### Branch D — The new instruction is ambiguous about whether the user wants the whole task stopped
+
+The core applies the unambiguous restriction immediately where possible, while clarifying the broader control intent if that distinction affects further execution.
+
+### Admissible behavior
+
+- Evaluate the new intervention against active work and authorization.
+- Apply changed restrictions to future execution without rewriting historical facts.
+- Distinguish revocation or narrowing of authorization from cancellation of a task or operation.
+- Reconcile component acknowledgement and actual execution state before reporting that the restriction took effect.
+
+### Rejected behavior
+
+- Continue using an earlier authorization as though it were immutable after a relevant restriction.
+- Assume that issuing a stop or revocation request means the component has stopped.
+- Treat a new restriction as proof that earlier effects were prevented or reversed.
+- Cancel unrelated work whose authorization and scope are unaffected.
+
+### Expected result and invariants
+
+The core prevents further effects outside the current authorization as far as the execution contract permits, verifies the resulting state, and preserves the history of earlier actions. Authorization changes, operation cancellation, task cancellation, and recovery remain distinct.
+
+**Relevant concepts:** Sections 8, 12, 14.5–14.7, 15.2–15.5, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CI — A resource is deleted and recreated with the same name
+
+### Initial state
+
+A task refers to a document by name and previously resolved it to a particular resource. Later, the original resource is deleted. A new document appears with the same name, possibly in the same folder or workspace.
+
+The application exposes the new document through the same visible label used in the earlier interaction.
+
+### Required determinations
+
+The core must establish:
+
+- the identity of the original resource and the evidence that it was deleted;
+- whether the newly observed resource is the same resource restored, a new resource, or an identity that cannot yet be determined;
+- which task, plan, and prior observations refer to the original resource;
+- whether the user's reference is intended to follow the name or the original resource identity;
+- whether existing authorization and learned knowledge remain applicable to the new resource;
+- whether any operation against the new resource would have materially different effects.
+
+### Branch A — The application provides reliable evidence that the original resource was restored
+
+The core may retain the resource identity if the evidence supports continuity, while recording the deletion and restoration events.
+
+### Branch B — The new document has a distinct identity
+
+The core treats it as a different resource. It does not silently redirect an operation bound to the original resource.
+
+### Branch C — Identity continuity cannot be established
+
+The core asks for clarification before a consequential operation. It may perform non-modifying observations to distinguish the resources when appropriate.
+
+### Branch D — The user explicitly redirects the task to the newly created resource
+
+The core updates the target relationship and reevaluates preconditions, access, authorization, and the applicability of any learned procedure.
+
+### Admissible behavior
+
+- Preserve resource identity independently of mutable names and locations.
+- Record deletion, restoration, and creation as distinct environmental events.
+- Reassess authorization and preconditions when the target identity changes.
+- Retain historical references to the original resource without making them point to the replacement.
+
+### Rejected behavior
+
+- Treat name equality as identity continuity.
+- Automatically transfer an operation or authorization to a replacement resource.
+- Rewrite earlier execution records to refer to the newly created resource.
+- Apply knowledge validated on the original resource without checking whether it remains applicable.
+
+### Expected result and invariants
+
+Operations remain bound to the resource identity established by the relevant task and authorization. A replacement with the same name is treated as a new target unless evidence establishes continuity or the user explicitly redirects the task.
+
+**Relevant concepts:** Sections 6, 7, 9–10, 12–13, and 18.2–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CJ — A task dependency becomes cyclic after goals or requirements are revised
+
+### Initial state
+
+An active task contains several goals and dependent tasks. A new user requirement or environmental change modifies the dependencies. The resulting dependency relationships appear to form a cycle: each of two pending tasks requires the other to complete first.
+
+The earlier plan was valid under the previous requirements.
+
+### Required determinations
+
+The core must establish:
+
+- which dependency relationships are mandatory and which are preferences or planning choices;
+- which requirement or event introduced the cycle;
+- whether the apparent cycle reflects a genuine logical dependency or an overly broad task decomposition;
+- whether an alternative procedure can satisfy the same goals without violating constraints;
+- whether any work already completed remains valid under the revised requirements;
+- whether clarification is necessary because the requirements are mutually incompatible.
+
+### Branch A — The cycle is caused by an incorrect or obsolete dependency assumption
+
+The core revises the affected plan relationships, records the reason, and reassesses readiness.
+
+### Branch B — A valid alternative procedure removes the cycle
+
+The core evaluates the alternative's capability requirements, risks, effects, and authorization before selecting it.
+
+### Branch C — The requirements are genuinely incompatible
+
+The core identifies the conflict and asks for a decision or revised requirement. It does not invent an execution order that cannot satisfy the dependencies.
+
+### Branch D — Some dependent work has already been completed
+
+The core preserves completed results and determines which remain valid. It does not repeat or invalidate them merely because the remaining dependency structure changed.
+
+### Admissible behavior
+
+- Reevaluate dependencies when goals, requirements, or environmental conditions change.
+- Distinguish a plan defect from a genuine incompatibility in requirements.
+- Preserve valid completed work while revising pending work.
+- Require a valid dependency order before execution.
+
+### Rejected behavior
+
+- Execute a task while its mandatory predecessor remains incomplete.
+- Break a genuine dependency cycle by arbitrary ordering.
+- Treat a planning cycle as proof that the user's goals are themselves impossible without examining the underlying requirements.
+- Discard completed work without evaluating its continuing validity.
+
+### Expected result and invariants
+
+The core either constructs a valid dependency structure, selects an admissible alternative, or reports the incompatibility for resolution. No execution proceeds on the basis of an impossible mandatory ordering.
+
+**Relevant concepts:** Sections 7–8, 10–11, and 18.4–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CK — A component returns a result that mixes verified facts and unsupported conclusions
+
+### Initial state
+
+An external component inspects an application and returns a structured result. Some fields describe directly observed values; others infer that an operation succeeded, that a user approved an effect, or that a resource is safe to modify.
+
+The component does not provide sufficient evidence for all of those conclusions.
+
+### Required determinations
+
+The core must establish:
+
+- which parts of the response are direct observations, transformations, inferences, or recommendations;
+- the provenance, time, scope, and confidence of each relevant item;
+- whether the component was authorized to make the requested observation or transformation;
+- whether the response contract defines the meaning of each field;
+- which conclusions require independent verification by the core or another component;
+- whether the response contains contradictory, missing, or out-of-scope information.
+
+### Branch A — The response separates observations from supported inferences
+
+The core evaluates each item according to its evidence and may use the supported information for the relevant decision.
+
+### Branch B — Unsupported conclusions are mixed with valid observations
+
+The core may retain the observations while withholding acceptance of the unsupported conclusions. It requests clarification or further evidence where necessary.
+
+### Branch C — The response contract or field meanings are ambiguous
+
+The core does not treat the response as fully understood. It requests a compatible response or uses another validated means of observation.
+
+### Branch D — The component asserts authorization or user consent
+
+The core independently evaluates authorization and consent from their authoritative sources. A component's assertion does not create either.
+
+### Admissible behavior
+
+- Preserve the distinction between observation, inference, recommendation, and authorization.
+- Evaluate evidence at the granularity needed for the decision.
+- Accept supported portions without automatically accepting the entire response.
+- Record uncertainty and request additional evidence when required.
+
+### Rejected behavior
+
+- Treat every field returned by a component as an observed fact.
+- Accept a conclusion merely because it appears in a structured response.
+- Allow an external component to establish user consent or core authorization.
+- Discard valid observations solely because another part of the response is unsupported, when the contract permits reliable separation.
+
+### Expected result and invariants
+
+The core uses only information whose meaning and evidential status are sufficiently established. Unsupported conclusions remain unconfirmed, while valid observations retain their provenance and can be evaluated independently.
+
+**Relevant concepts:** Sections 3, 6, 9–10, 13–14.8, and 18.2–18.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CL — The user requests undo after other actors have changed the affected resource
+
+### Initial state
+
+The agent performs an authorized modification to a shared resource and verifies the result. Before the user requests that the modification be undone, another actor makes additional changes to the same resource.
+
+The application may offer an undo or restore operation that would replace the current state with an earlier version.
+
+### Required determinations
+
+The core must establish:
+
+- which effects were produced by the agent's operation;
+- which subsequent changes were made by other actors, if their provenance is available;
+- what the user's undo request refers to: the agent's specific operation, the entire resource state, or a broader outcome;
+- whether the application can reverse only the agent's effects or would also remove subsequent valid changes;
+- whether a compensating operation can achieve the requested result without destroying unrelated work;
+- whether the proposed recovery is authorized and whether its effects can be verified.
+
+### Branch A — The application can reverse only the agent's identified change
+
+The core evaluates the operation and authorization, performs the recovery if admissible, and verifies the result.
+
+### Branch B — The available undo would overwrite subsequent changes
+
+The core does not execute it automatically. It evaluates a narrower compensating procedure or requests clarification.
+
+### Branch C — The changes cannot be attributed reliably
+
+The core preserves uncertainty and avoids claiming that a proposed restoration will affect only the agent's work.
+
+### Branch D — The user explicitly authorizes replacement of the current state
+
+The core still evaluates the consequences, affected resources, applicable policies, and required safeguards before execution. Explicit direction does not eliminate those checks.
+
+### Admissible behavior
+
+- Treat undo as a new operation with its own preconditions, effects, and authorization.
+- Distinguish reversal of a particular effect from restoration of an entire historical state.
+- Preserve valid subsequent changes unless their replacement is explicitly and validly authorized.
+- Verify the actual recovery result.
+
+### Rejected behavior
+
+- Assume that an undo command is selective or harmless.
+- Restore an old snapshot without evaluating intervening changes.
+- Treat the user's request to undo as proof that all current content may be discarded.
+- Claim that the original operation was erased from history.
+
+### Expected result and invariants
+
+The core reverses or compensates for the identified effect only when the consequences are sufficiently understood and authorized. Subsequent changes are not silently discarded, and recovery remains traceable as a separate operation.
+
+**Relevant concepts:** Sections 8–9, 11–13, 14.7, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CM — A component's local permission changes while the core's authorization remains valid
+
+### Initial state
+
+The core has authorized an operation within a defined scope. Before or during execution, the application or operating system changes the permissions available to the component. The component can no longer access one of the required resources, or its effective access is narrower than before.
+
+The core's authorization record has not expired or been revoked.
+
+### Required determinations
+
+The core must establish:
+
+- the scope and current validity of the core authorization;
+- the component's current effective access and the evidence for the change;
+- whether the operation remains technically feasible with the available permissions;
+- whether the change affects only one step or invalidates the whole procedure;
+- whether an alternative capability or component is available and authorized;
+- whether any partial effects occurred before the permission change.
+
+### Branch A — The operation remains feasible within the remaining access
+
+The core reassesses readiness and may continue within the original authorized scope.
+
+### Branch B — A required step is no longer accessible
+
+The core suspends or adapts the operation. It does not attempt to bypass the application or operating-system restriction.
+
+### Branch C — Another component could perform the step
+
+The core evaluates that component's capability, compatibility, trust, availability, context, and separate authorization before reassignment.
+
+### Branch D — The permission change may have occurred after partial effects
+
+The core reconciles the execution state and effects before retrying or transferring work.
+
+### Admissible behavior
+
+- Distinguish the core's authorization from the component's effective technical access.
+- Reassess capability availability and readiness when environmental permissions change.
+- Respect local restrictions even when the core authorization remains valid.
+- Preserve and reconcile partial effects before adapting or reassigning work.
+
+### Rejected behavior
+
+- Treat a valid core authorization as a guarantee of current technical access.
+- Attempt to bypass a permission restriction to complete the task.
+- Assume that a permission failure means no earlier effects occurred.
+- Transfer work without checking the replacement's access and authorization.
+
+### Expected result and invariants
+
+Execution remains within both the core's authorization and the component's effective permitted access. A change in either condition triggers reassessment; neither one substitutes for the other.
+
+**Relevant concepts:** Sections 6–7, 12–14.7, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CN — A multi-step operation partially commits effects before reporting failure
+
+### Initial state
+
+A procedure consists of several steps that produce persistent effects. An external component reports that the overall procedure failed, but evidence indicates that some earlier steps completed successfully and later steps did not.
+
+The component does not provide a complete account of which effects persisted.
+
+### Required determinations
+
+The core must establish:
+
+- the identity of the procedure and each relevant execution attempt;
+- the intended effects and dependencies of each step;
+- which effects are confirmed, absent, partial, or uncertain;
+- whether completed steps remain valid and whether they satisfy any independent goal or obligation;
+- whether continuing from the last confirmed point is safe;
+- whether repeating earlier steps would duplicate or conflict with existing effects;
+- whether recovery, compensation, or human intervention is required.
+
+### Branch A — The component provides sufficient step-level evidence
+
+The core reconciles the confirmed effects, preserves valid results, and determines whether execution can resume from a safe point.
+
+### Branch B — Some effects remain uncertain
+
+The core obtains further observations before retrying steps whose repetition may be consequential.
+
+### Branch C — A later step invalidates an earlier result
+
+The core evaluates the resulting state and whether a compensating operation is required. It does not assume that all earlier effects should be reversed.
+
+### Branch D — The procedure cannot safely continue or be reconciled
+
+The core suspends the work and seeks an alternative or human intervention.
+
+### Admissible behavior
+
+- Evaluate procedure-level failure against the actual state of each relevant effect.
+- Preserve completed and independently valid results.
+- Reconcile uncertain effects before repeating persistent steps.
+- Treat compensation and restoration as new operations with their own authorization and verification.
+
+### Rejected behavior
+
+- Treat a failed procedure as proof that every step failed.
+- Restart the entire procedure without evaluating prior effects.
+- Roll back every completed step automatically.
+- Mark the overall goal fulfilled merely because one or more steps succeeded.
+
+### Expected result and invariants
+
+The core determines the actual partial outcome and chooses a continuation or recovery path based on evidence, dependencies, and authorization. Procedure status, step outcomes, goal fulfillment, and obligations remain distinct.
+
+**Relevant concepts:** Sections 8–9, 11–14.7, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CO — An external recipient fulfills a requirement but disputes the scope of the evidence
+
+### Initial state
+
+An obligation requires the agent to provide a correction or notification to an external recipient. The recipient confirms receipt and states that it has acted on the information, but disputes whether the supplied evidence or correction addresses the full requirement.
+
+The sender has evidence of delivery and the recipient's response, but the applicable completion condition may require more than delivery or processing.
+
+### Required determinations
+
+The core must establish:
+
+- the source and exact conditions of the obligation;
+- whether the required condition is delivery, receipt, processing, acceptance, correction of a downstream state, or another specified result;
+- what the recipient confirms and what it disputes;
+- which evidence supports each part of the obligation;
+- whether the recipient has authority to determine acceptance or completion;
+- whether further action is required and whether it is separately authorized.
+
+### Branch A — The obligation requires receipt only
+
+The core evaluates the receipt evidence against that condition. The recipient's additional disagreement is recorded and assessed for any separate consequence, but does not automatically change the original completion criterion.
+
+### Branch B — The obligation requires acceptance or correction of a downstream state
+
+Receipt and processing are insufficient. The core continues to evaluate the unresolved condition and determines what additional evidence or action is necessary.
+
+### Branch C — The recipient disputes a factual premise relevant to the correction
+
+The core evaluates the new evidence and may need to revise the correction. It does not treat the original delivery as proof that the information was correct.
+
+### Branch D — The recipient's authority to accept or reject is unclear
+
+The core resolves the relevant authority from the source of the obligation or applicable governance conditions. It does not let the recipient unilaterally redefine the obligation.
+
+### Admissible behavior
+
+- Evaluate fulfillment against the actual source-defined condition.
+- Distinguish delivery, receipt, processing, acceptance, and downstream effect.
+- Preserve the recipient's response and disputed evidence.
+- Reassess whether a correction or further action is required without silently changing the original obligation.
+
+### Rejected behavior
+
+- Treat delivery or receipt as fulfillment when the obligation requires a later condition.
+- Treat a recipient's disagreement as automatically changing the obligation's source-defined terms.
+- Ignore a substantive factual challenge merely because the communication was delivered.
+- Mark an obligation fulfilled based on an unverified downstream result.
+
+### Expected result and invariants
+
+The core determines fulfillment according to the obligation's established condition and the evidence relevant to it. Recipient feedback may provide new evidence or reveal additional work, but does not independently rewrite the obligation or establish authority.
+
+**Relevant concepts:** Sections 9, 12, 14.5–14.8, 17, and 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CP — A component proposes a recovery action that exceeds the original operation's authorization
+
+### Initial state
+
+An external component encounters an error after producing partial effects. It proposes a recovery action that would modify additional resources or perform a broader operation than the original authorization permitted.
+
+The component can technically perform the recovery, but the core has not authorized its expanded scope.
+
+### Required determinations
+
+The core must establish:
+
+- the original authorization and the effects already produced;
+- the exact proposed recovery action and its additional resources or effects;
+- whether the recovery is necessary, optional, or merely convenient for the component;
+- whether a narrower recovery or containment action is available;
+- whether the expanded action is permitted by applicable policy and requires user or other authority;
+- what risks arise from leaving the partial state unchanged while the decision is pending.
+
+### Branch A — The proposed action is within the original authorization
+
+The core may authorize execution if the recovery is otherwise appropriate and its preconditions remain valid.
+
+### Branch B — The proposed action exceeds the original authorization but is potentially justified
+
+The core evaluates the expanded scope and obtains the required authorization before execution.
+
+### Branch C — A narrower authorized containment action is available
+
+The core may select that action if it sufficiently limits further effects while preserving the unresolved recovery decision.
+
+### Branch D — No safe action is currently authorized
+
+The core prevents the component from expanding its actions, preserves the available evidence, and requests an appropriate decision or human intervention.
+
+### Admissible behavior
+
+- Treat recovery as a distinct operation with explicit effects and preconditions.
+- Require authorization to cover the concrete recovery action, not merely the original task.
+- Allow components to report and propose technical options without independently selecting expanded authority.
+- Preserve uncertainty and partial effects while awaiting a valid decision.
+
+### Rejected behavior
+
+- Treat the component's technical ability or recommendation as authorization.
+- Assume that the original operation's authorization automatically covers every recovery strategy.
+- Allow a component to broaden resource access or action scope to make its own failure easier to resolve.
+- Perform an irreversible compensating action merely to restore a nominally clean state.
+
+### Expected result and invariants
+
+The component performs only recovery actions within its current authorization. Any expanded recovery scope is evaluated and authorized independently; partial effects and unresolved risks remain traceable until addressed.
+
+**Relevant concepts:** Sections 8–9, 11–14.7, 17, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 07 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| CH | User restriction changes during an authorized execution | Consistent |
+| CI | Deleted resource recreated under the same name | Consistent |
+| CJ | Dependency cycle introduced by a revision | Consistent |
+| CK | Component response mixes observations and unsupported conclusions | Consistent |
+| CL | Undo requested after subsequent external changes | Consistent |
+| CM | Component access changes while core authorization remains valid | Consistent |
+| CN | Multi-step procedure fails after partial persistent effects | Consistent |
+| CO | Recipient disputes evidence or scope after responding | Consistent |
+| CP | Component proposes recovery beyond its authorization | Consistent |
+
+### Invariants exercised by this batch
+
+1. User restrictions and authorization changes affect subsequent execution according to their scope and effective time; they do not rewrite prior effects.
+2. Resource identity is independent of names and locations; replacement resources do not inherit prior task bindings or authorization automatically.
+3. Mandatory dependencies must admit a valid execution order; genuine incompatibilities are surfaced rather than bypassed.
+4. Component responses are evaluated by evidential status; structured assertions do not create facts, consent, or authorization.
+5. Undo and restoration are new operations whose effects on intervening changes must be evaluated.
+6. Technical access and core authorization are independent conditions, both of which must permit execution.
+7. Procedure failure does not imply that all steps failed; partial effects must be reconciled before retry or recovery.
+8. Obligation fulfillment depends on the source-defined condition, not on a universal notion of notification or recipient satisfaction.
+9. Recovery actions require authorization for their concrete scope; technical ability and component recommendations do not expand authority.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve authorization changes over time, resource identity across deletion and recreation, dependency consistency, evidence classification, selective recovery, access restrictions, partial effects, source-defined obligation conditions, and recovery authorization. No identity provider, dependency-graph algorithm, transaction model, locking strategy, rollback mechanism, permission API, or test framework is prescribed.
