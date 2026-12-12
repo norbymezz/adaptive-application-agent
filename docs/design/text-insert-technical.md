@@ -389,3 +389,18 @@ The harness is an implementation of the experiment protocol, not evidence that t
 - The runner does not implement the general agent core, application-independent adapter contracts, capability registration, or production `text.insert`.
 
 The first owner-side action is to build the runner and validate fixture loading without authorizing an insertion. Subsequent Windows tests must be performed individually under the authorization and fail-closed rules in the experiment README.
+
+
+### 12.1 Isolated input-event diagnostics added after B6
+
+The runner now provides an independent `--input-diagnostics` mode with three separately authorized tests:
+
+- **C1:** Unicode text only, with no Enter event.
+- **C2:** one isolated CR mapped to a single `VK_RETURN` key-down/key-up pair.
+- **C3:** the same `VK_RETURN` pair followed by Unicode text, in one `SendInput` call.
+
+All three use the same initial multiline document and caret offset as B6. Each invocation runs only one selected test, validates the target/document/caret/selection/editability before and after the countdown, submits once, and compares the complete UIA-observed document with the exact expected representation. No automatic continuation or restoration occurs.
+
+For these diagnostics, the runner can record each constructed native event before submission: event index, `INPUT.Type`, `KEYBDINPUT.wVk`, `wScan`, and `dwFlags`. The trace is included in the diagnostic JSON report together with the accepted event count and post-action observation. Ordinary B1-B7 reports do not capture this additional trace.
+
+These tests are designed to distinguish a Unicode-only control, Enter in isolation, and the mixed sequence that failed in B6. They are not yet executed or verified on the owner's Windows environment. Their outcomes will determine the next technical investigation; they do not settle the production input mechanism.
