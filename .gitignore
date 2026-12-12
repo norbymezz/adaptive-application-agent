@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+
+# Experimental inspection artifacts
+/artifacts/
+
+# Local diagnostic output
+/build-output.txt
+/discovery-output.txt
+/element-interface.txt
+/native-caret-test-output.txt
+/reflection-output.txt
