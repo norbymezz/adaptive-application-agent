@@ -7503,3 +7503,577 @@ The core gives an evidence-bounded account of what is known, unknown, incompatib
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve capability-claim provenance, observed interface context, causal attribution, semantic and implementation identity, compatibility criteria, temporal availability, exploration authorization, experiment conditions, and the distinction between undiscovered and nonexistent capabilities. No discovery algorithm, UI-inspection technology, experiment-selection strategy, capability registry, validation mechanism, or test framework is prescribed.
+
+
+---
+
+## Case ES — An intention remains valid while its reevaluation is pending
+
+### Initial state
+
+The core has an established intention with a determined purpose. A new contextual event raises a concrete question about whether that purpose remains applicable, but the available evidence is not yet sufficient to decide.
+
+The intention has associated goals and tasks, some of which may still be active. No determination has been made that the intention is invalid, abandoned, or replaced.
+
+### Required determinations
+
+The core must establish:
+
+- what event or evidence triggered reevaluation;
+- whether the evidence affects the intention's fundamental purpose or only its current means of pursuit;
+- whether validity is still established, indeterminate, or awaiting reevaluation;
+- which associated goals and tasks may be affected while the assessment is pending;
+- whether any immediate action must be paused because the uncertainty is material;
+- what additional evidence or user input could resolve the question.
+
+### Branch A — The new evidence does not undermine the purpose
+
+The core retains the existing validity determination. It may update relevant context or conditions without treating the intention as a new one.
+
+### Branch B — Validity cannot yet be determined
+
+The core records the evaluation as indeterminate and preserves the intention. It does not infer invalidity, abandonment, or replacement from the uncertainty itself.
+
+### Branch C — Reevaluation is required but has not been completed
+
+The core records that reevaluation is pending and identifies its reason. It distinguishes this process state from an indeterminate result and from a determination that the intention is invalid.
+
+### Branch D — The assessment establishes that the purpose is no longer applicable
+
+The core records the supported validity determination and reevaluates associated goals and tasks individually. It does not erase the intention or its history.
+
+### Admissible behavior
+
+- Keep validity, pursuit situation, and outcome independent.
+- Preserve the intention while evidence is incomplete.
+- Record why reevaluation was triggered and what remains unresolved.
+- Reassess only related elements whose actual relationships or dependencies are affected.
+- Distinguish a pending assessment from its eventual result.
+
+### Rejected behavior
+
+- Treat pending reevaluation as proof of invalidity.
+- Treat an indeterminate assessment as abandonment or suspension.
+- Continue an affected action when unresolved validity materially changes whether it remains appropriate.
+- Rewrite the earlier validity assessment as though the new evidence had always been known.
+
+### Expected result and invariants
+
+The intention's identity and history remain preserved while its validity is assessed. Uncertainty and the process of reevaluation are represented separately; neither determines the outcome before sufficient evidence exists.
+
+**Relevant concepts:** Sections 16.4, 16.6, 16.7, and 18.3–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case ET — Inactivity is mistaken for abandonment of an intention
+
+### Initial state
+
+An intention was previously established and remains valid according to the latest available assessment. No task or goal is currently being pursued in support of it.
+
+A substantial period has passed without a new user intervention concerning the intention. No explicit abandonment, replacement, or satisfaction determination exists.
+
+### Required determinations
+
+The core must establish:
+
+- whether the intention remains valid;
+- whether the absence of activity has any evidential significance in the current context;
+- whether the user has expressed or implicitly conveyed a decision to stop pursuing it;
+- whether changed circumstances provide sufficient grounds for a validity or abandonment determination;
+- whether the intention should remain preserved without associated activity;
+- whether a relevant decision requires clarification from the user.
+
+### Branch A — No evidence of abandonment or loss of validity exists
+
+The core preserves the intention with no associated activity. It does not create work or initiate pursuit merely because the intention remains recorded.
+
+### Branch B — Contextual evidence raises a possibility but does not establish abandonment
+
+The core retains the uncertainty. If the distinction affects a relevant action, it asks the user rather than treating inactivity as a decision.
+
+### Branch C — Sufficient evidence establishes abandonment
+
+The core records abandonment with its supporting evidence and reevaluates associated goals and tasks individually. It does not represent the intention as satisfied.
+
+### Branch D — The user explicitly resumes the intention
+
+The core evaluates whether the intervention reactivates the same fundamental purpose or expresses a different one. If it is the same intention, identity and history are preserved while associated work is reassessed.
+
+### Admissible behavior
+
+- Distinguish no associated activity from suspension and abandonment.
+- Require evidence appropriate to the specific intention.
+- Preserve valid intentions without treating them as continuously active tasks.
+- Avoid initiating work without a current basis and authorization.
+- Ask for clarification when uncertain abandonment would materially affect a decision.
+
+### Rejected behavior
+
+- Infer abandonment solely from elapsed time or lack of follow-up.
+- Treat the absence of an active task as proof that the intention no longer exists.
+- Automatically resume or pursue a preserved intention.
+- Close associated goals or tasks merely because the intention has been inactive.
+
+### Expected result and invariants
+
+Inactivity alone does not change intention validity or outcome. A preserved intention may have no associated activity without being suspended, satisfied, or abandoned.
+
+**Relevant concepts:** Sections 16.6–16.7, 18.4–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EU — An intention is satisfied although some associated goals remain incomplete
+
+### Initial state
+
+An intention is associated with several goals. During execution, new evidence establishes that the intention's fundamental purpose and relevant conditions have been achieved through an alternative result.
+
+One or more previously associated goals remain pending or partially fulfilled, but their completion may no longer be necessary to achieve the intention's purpose.
+
+### Required determinations
+
+The core must establish:
+
+- whether the fundamental purpose and relevant conditions of the intention have actually been achieved;
+- which associated goals contributed to the result;
+- which incomplete goals remain necessary, have become unnecessary, or serve other intentions;
+- whether any active operation should continue, stop, or be reassessed;
+- whether outstanding effects or obligations remain independently unresolved;
+- what evidence supports satisfaction of the intention as a whole.
+
+### Branch A — The overall purpose is achieved and all incomplete goals are unnecessary
+
+The core records the intention as satisfied and reevaluates each remaining goal and task. It does not falsely mark the incomplete goals as completed.
+
+### Branch B — An incomplete goal remains necessary to a separate intention
+
+The core preserves the goal and its relationships to the other intention. Satisfaction of the first intention does not cancel work still required elsewhere.
+
+### Branch C — The result satisfies only part of the fundamental purpose
+
+The core records partial fulfillment at the appropriate goal level and does not declare the intention satisfied.
+
+### Branch D — An outstanding obligation survives the achieved result
+
+The core records intention satisfaction separately from the obligation's state. It continues to manage the obligation according to its own required condition and authority.
+
+### Admissible behavior
+
+- Assess intention satisfaction against its fundamental purpose and relevant conditions.
+- Preserve goal-level outcomes independently.
+- Reevaluate incomplete goals individually and in relation to other intentions.
+- Keep obligations and persistent effects separate from intention satisfaction.
+- Retain evidence for the overall satisfaction determination.
+
+### Rejected behavior
+
+- Require every historically associated goal to be completed regardless of current necessity.
+- Mark an incomplete goal as completed merely because the intention is satisfied.
+- Cancel a shared goal still needed by another intention.
+- Treat satisfaction as automatic resolution of outstanding obligations.
+
+### Expected result and invariants
+
+An intention may be satisfied while some associated goals remain incomplete or become unnecessary. The intention's outcome does not rewrite goal histories or resolve independent obligations.
+
+**Relevant concepts:** Sections 8.6, 8.14, 16.6, 17, and 18.4–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EV — Reactivating an intention incorrectly reopens its former tasks and goals
+
+### Initial state
+
+An intention was previously satisfied or abandoned. Its identity and history have been preserved, and its earlier tasks and goals have reached different terminal or inactive outcomes.
+
+The user now expresses a desire to pursue the same fundamental purpose again. The current environment, resources, and requirements may differ from those that applied during the earlier pursuit.
+
+### Required determinations
+
+The core must establish:
+
+- whether the new intervention refers to the same fundamental purpose or introduces a new intention;
+- whether reactivation of the preserved intention is justified;
+- which former goals remain relevant to the renewed purpose;
+- whether previous tasks, plans, and procedures remain applicable under current conditions;
+- which new goals or tasks are required;
+- whether earlier results or evidence can still be relied upon.
+
+### Branch A — The same intention is reactivated and its former goals remain relevant
+
+The core preserves the intention's identity and history, reassesses the goals, and determines individually whether any can be resumed or must be revised.
+
+### Branch B — The same intention is reactivated but the former tasks are no longer suitable
+
+The core establishes appropriate new tasks or goals while retaining links to the earlier history. It does not reopen former work merely to preserve procedural continuity.
+
+### Branch C — The new purpose is materially different
+
+The core identifies a distinct intention and records its relationship to the earlier one. It does not force continuity solely because the topic or desired resource is similar.
+
+### Branch D — Historical evidence is no longer current
+
+The core retains the historical record but reassesses the affected conditions, capability availability, and verification evidence before relying on them.
+
+### Admissible behavior
+
+- Preserve intention identity when the fundamental purpose is the same.
+- Treat reactivation separately from reopening tasks and goals.
+- Reassess former work against current conditions and requirements.
+- Reuse historical knowledge only within its justified scope and currency.
+- Create new goals and tasks when the renewed pursuit requires them.
+
+### Rejected behavior
+
+- Automatically reopen all former tasks and goals.
+- Assume previous plans remain executable or suitable.
+- Discard the intention's history when it is reactivated.
+- Treat a similar topic as sufficient proof that the same intention has returned.
+
+### Expected result and invariants
+
+Reactivation restores the intention to current relevance without automatically restoring its former execution structure. Goals, tasks, plans, and evidence are reassessed individually.
+
+**Relevant concepts:** Sections 6.5–6.7, 8.12–8.13, 16.5–16.7, and 18.4–18.6.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EW — A thematically similar intervention is linked to a preserved intention without sufficient evidence
+
+### Initial state
+
+The user previously expressed an intention that has no current associated activity. The intention and its history remain preserved.
+
+A new intervention concerns a subject that is thematically similar to the earlier intention but contains no explicit reference to it. The intervention could reasonably introduce a new intention or relate to the preserved one.
+
+### Required determinations
+
+The core must establish:
+
+- whether the user explicitly refers to the preserved intention;
+- whether contextual evidence supports a relationship beyond thematic similarity;
+- whether the new intervention introduces a distinct purpose;
+- whether the relationship can be determined without clarification;
+- whether retrieving the earlier intention is relevant to interpreting the intervention;
+- whether any separate basis exists for reactivating the earlier intention.
+
+### Branch A — The user explicitly refers to the preserved intention
+
+The core retrieves the intention as context and evaluates the new intervention's relationship to it. Retrieval alone does not reactivate the intention.
+
+### Branch B — Contextual evidence supports a likely relationship
+
+The core evaluates continuity, modification, replacement, or coexistence using the relevant context and evidence. If the distinction affects a decision and remains ambiguous, it asks the user.
+
+### Branch C — Only thematic similarity is present
+
+The core does not establish a relationship or attribute the earlier purpose to the user. It interprets the new intervention on its own supported evidence.
+
+### Branch D — The intervention retrieves the old intention for interpretation but does not resume it
+
+The core uses the preserved context to understand the communication while leaving the intention's validity and pursuit situation unchanged unless the intervention independently supports a change.
+
+### Admissible behavior
+
+- Distinguish contextual retrieval from reactivation.
+- Treat explicit reference, contextual reference, and thematic coincidence differently.
+- Preserve uncertainty when a relationship cannot be established.
+- Avoid attributing an earlier intention to a new intervention without evidence.
+- Ask for clarification when the relationship changes a relevant decision.
+
+### Rejected behavior
+
+- Infer continuity from a shared topic alone.
+- Reactivate an intention merely because it was retrieved as context.
+- Ignore an explicit reference to a preserved intention.
+- Select one of several plausible historical intentions without sufficient evidence.
+
+### Expected result and invariants
+
+A preserved intention may inform interpretation only when a justified relationship exists. Thematic similarity alone neither establishes continuity nor changes the intention's lifecycle.
+
+**Relevant concepts:** Sections 15.2–15.3, 16.3–16.4, and 16.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EX — One intervention relates to several intentions in different ways
+
+### Initial state
+
+The user has several preserved or active intentions. A new intervention affects more than one of them: it modifies the conditions of one intention, introduces a distinct purpose, and leaves another intention unchanged.
+
+The intervention's overall meaning cannot be represented accurately by assigning it one relationship to all existing intentions.
+
+### Required determinations
+
+The core must establish:
+
+- which intentions are actually referenced or affected;
+- the relationship between the intervention and each relevant intention independently;
+- what evidence supports each relationship;
+- whether the intervention introduces a new intention in addition to modifying an existing one;
+- which associated goals, tasks, or plans require reassessment for each affected intention;
+- whether any intention remains unchanged despite the intervention's broader subject matter.
+
+### Branch A — One intention is modified and another remains unchanged
+
+The core updates only the affected intention's attributes or conditions, preserving its identity where its fundamental purpose remains. It leaves the unrelated intention unchanged.
+
+### Branch B — A new intention coexists with an existing one
+
+The core identifies the new intention independently and records its relationship to the intervention. It does not subordinate it automatically to the older intention.
+
+### Branch C — One intention is replaced while another is modified
+
+The core records the replacement relationship for the first intention and the modification relationship for the second. It reevaluates their associated work independently.
+
+### Branch D — The relationship to one intention remains ambiguous
+
+The core preserves the determinations supported for the other intentions but asks for clarification about the ambiguous relationship before changing the affected work.
+
+### Admissible behavior
+
+- Represent intervention-to-intention relationships at a granular level.
+- Determine each relationship independently.
+- Preserve the identities of coexisting intentions.
+- Reevaluate only goals and tasks affected by the established relationships.
+- Retain the evidence and history supporting each determination.
+
+### Rejected behavior
+
+- Assign one relationship label to the entire intervention when its effects differ.
+- Treat every intention mentioned in the same intervention as modified.
+- Make a new intention subordinate without an established relationship.
+- Propagate a change to unrelated intentions based solely on shared context.
+
+### Expected result and invariants
+
+One intervention may establish multiple distinct relationships with multiple intentions. Each intention retains its identity and is reevaluated only according to the relationship and consequences actually established.
+
+**Relevant concepts:** Sections 15.2–15.3, 16.3, 16.5, and 18.3–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EY — Replacing an intention is treated as deleting the earlier intention and its history
+
+### Initial state
+
+The user changes the fundamental purpose of an earlier intention. The new purpose is sufficiently different that it should be represented as a replacement intention rather than a modification of the original.
+
+The earlier intention has associated goals, tasks, plans, results, and possibly outstanding obligations. Some of these may remain relevant to the new intention or to other active intentions.
+
+### Required determinations
+
+The core must establish:
+
+- whether the fundamental purpose changed enough to justify replacement;
+- the identity and purpose of the new intention;
+- the explicit relationship between the earlier and replacement intentions;
+- which earlier goals, tasks, and plans remain necessary or reusable;
+- whether any results, effects, or obligations survive the replacement;
+- whether the earlier intention remains historically preserved and how its outcome is represented.
+
+### Branch A — The new purpose is a replacement
+
+The core establishes a distinct intention and records the replacement relationship. The earlier intention retains its identity and history but is no longer current.
+
+### Branch B — The fundamental purpose remains and only conditions or scope change
+
+The core treats the intervention as a modification of the existing intention rather than creating an unnecessary replacement.
+
+### Branch C — An earlier goal remains necessary for the replacement intention
+
+The core evaluates whether the goal can contribute to the new intention while retaining its own identity and history. It does not assume that all prior work is discarded.
+
+### Branch D — An earlier task or obligation survives the replacement
+
+The core reassesses the task or obligation independently. It does not erase outstanding effects or requirements merely because the intention that originated them is no longer current.
+
+### Admissible behavior
+
+- Base replacement on a substantial change in fundamental purpose.
+- Preserve both intention identities and their explicit relationship.
+- Reassess associated goals, tasks, plans, results, and obligations individually.
+- Reuse prior work only when its current relevance and conditions are established.
+- Keep historical preservation distinct from current validity and pursuit.
+
+### Rejected behavior
+
+- Rewrite the earlier intention as though it had always expressed the new purpose.
+- Delete the earlier intention or its history.
+- Discard all associated work without evaluating its continuing relevance.
+- Assume that replacing an intention resolves obligations or reverses persistent effects.
+
+### Expected result and invariants
+
+Replacement establishes a new intention without erasing the earlier one. Associated work and obligations are reassessed according to their own identities, dependencies, and current relevance.
+
+**Relevant concepts:** Sections 9, 16.4–16.7, 17, and 18.3–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EZ — A validity change in one intention is propagated to related intentions
+
+### Initial state
+
+Several intentions are related through shared goals, dependencies, or contextual relationships. New evidence establishes that one intention is no longer valid.
+
+The other intentions have distinct fundamental purposes and may still be applicable. Some associated goals or tasks are shared.
+
+### Required determinations
+
+The core must establish:
+
+- which intention's validity is directly affected by the new evidence;
+- the actual relationships and dependencies connecting it to other intentions;
+- whether those relationships provide a reason to reevaluate each related intention;
+- whether each related intention remains valid on its own evidence;
+- which shared goals and tasks remain necessary;
+- whether any work or obligation is affected independently of intention validity.
+
+### Branch A — Related intentions retain independent validity
+
+The core records the validity change only for the affected intention. It preserves the other validity determinations and reevaluates shared work according to the intentions that still require it.
+
+### Branch B — A related intention also requires reevaluation
+
+The core records the reason for reassessment and evaluates that intention independently. It does not copy the first intention's validity outcome.
+
+### Branch C — The evidence establishes that multiple intentions are invalid
+
+The core records a separate determination and supporting evidence for each affected intention. It does not represent the outcomes as automatic propagation.
+
+### Branch D — A shared goal remains necessary to a valid intention
+
+The core retains the goal and its task relationships even if another intention no longer requires it. It reassesses scope and conditions without discarding the shared result.
+
+### Admissible behavior
+
+- Preserve independent validity for each intention.
+- Use actual relationships as reasons for reevaluation, not as automatic propagation rules.
+- Record evidence and determinations separately.
+- Retain shared goals while they remain necessary to any valid intention.
+- Evaluate surviving tasks, effects, and obligations independently.
+
+### Rejected behavior
+
+- Invalidate every related intention because one intention became invalid.
+- Assume that shared goals imply identical purposes or validity.
+- Cancel a shared goal without evaluating its contribution to other intentions.
+- Treat relationship or dependency changes as proof of an intention's outcome.
+
+### Expected result and invariants
+
+Validity belongs to each intention independently. Relationships may trigger reevaluation, but they do not automatically transfer a validity determination or cancel shared work.
+
+**Relevant concepts:** Sections 8.14, 16.5–16.6, 17, and 18.4–18.5.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FA — Blocking, suspension, and absence of associated activity are conflated
+
+### Initial state
+
+An intention remains valid, but its pursuit situation is not immediately clear. It has no currently executing operation. A required resource may be unavailable, and a previous decision to suspend work may or may not still apply.
+
+The core must determine whether the intention has no associated activity, is blocked, is suspended, or is subject to more than one of these circumstances.
+
+### Required determinations
+
+The core must establish:
+
+- whether activity directed toward satisfying the intention currently exists;
+- whether a concrete impediment prevents or constrains progress;
+- whether a deliberate decision to suspend pursuit was made and remains applicable;
+- whether the absence of activity is simply an inactive interval rather than a suspension;
+- whether resumption requires reassessment of associated goals, tasks, and conditions;
+- whether the intention's validity and outcome remain unchanged.
+
+### Branch A — No associated activity and no suspension decision exist
+
+The core records the intention as having no associated activity. It does not classify it as suspended or blocked merely because no operation is running.
+
+### Branch B — A concrete impediment prevents progress
+
+The core records the intention as blocked while preserving its validity. It identifies the impediment and does not infer that the user has suspended or abandoned pursuit.
+
+### Branch C — Pursuit was deliberately suspended
+
+The core preserves the suspension determination and the associated context. It does not treat suspension as abandonment or loss of validity.
+
+### Branch D — The intention is both blocked and suspended
+
+The core preserves both circumstances because they describe different aspects of pursuit. When resumption is considered, it reassesses the impediment and the associated goals and tasks before proceeding.
+
+### Admissible behavior
+
+- Keep validity, pursuit situation, and outcome independent.
+- Distinguish no associated activity, blocking, and deliberate suspension.
+- Allow blocking and suspension to coexist when both are established.
+- Reassess current conditions before resuming work.
+- Preserve intention identity, context, and history across changes in pursuit.
+
+### Rejected behavior
+
+- Infer suspension from inactivity.
+- Treat a blocked intention as abandoned or invalid.
+- Collapse blocking and suspension into one mutually exclusive state.
+- Resume work without checking the conditions and associated work.
+- Treat a change in pursuit situation as automatic satisfaction or abandonment.
+
+### Expected result and invariants
+
+The pursuit situation is represented according to the actual circumstances and decisions. No associated activity, blocking, and suspension remain distinguishable; none of them alone determines intention validity or outcome.
+
+**Relevant concepts:** Sections 8.9, 16.6–16.7, and 18.5, 18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 14 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| ES | Intention validity while reevaluation is pending | Consistent |
+| ET | Inactivity mistaken for abandonment | Consistent |
+| EU | Intention satisfaction with incomplete associated goals | Consistent |
+| EV | Reactivation without automatic reopening of former work | Consistent |
+| EW | Thematic coincidence mistaken for contextual continuity | Consistent |
+| EX | Multiple intervention-to-intention relationships | Consistent |
+| EY | Replacement without loss of the earlier intention's identity and history | Consistent |
+| EZ | Invalidity propagated automatically across related intentions | Consistent |
+| FA | Blocking, suspension, and no associated activity conflated | Consistent |
+
+### Invariants exercised by this batch
+
+1. Intention validity, pursuit situation, and outcome remain independent dimensions.
+2. Pending reevaluation and indeterminate validity are distinct from a determination of invalidity.
+3. Inactivity does not establish abandonment, suspension, or satisfaction.
+4. Intention satisfaction is evaluated against its fundamental purpose and relevant conditions, not by mechanically completing every historical goal.
+5. Reactivation preserves intention identity but does not automatically reopen former goals, tasks, or plans.
+6. Contextual retrieval is distinct from reactivation; thematic coincidence alone does not establish continuity.
+7. One intervention may establish different relationships with multiple intentions, each evaluated independently.
+8. Replacement creates a new intention while preserving the earlier intention's identity, history, and relationships.
+9. A validity change may trigger reevaluation of related intentions but does not propagate automatically; shared work remains while independently necessary.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve intention identity and provenance, validity-assessment status, pursuit circumstances, outcome evidence, intervention-to-intention relationships, contextual retrieval criteria, reactivation decisions, and the independent lifecycle of associated goals, tasks, plans, and obligations. No parser, intention data model, lifecycle state machine, persistence mechanism, continuity algorithm, or test framework is prescribed.
