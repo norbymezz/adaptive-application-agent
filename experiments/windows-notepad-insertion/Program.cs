@@ -290,7 +290,12 @@ internal static class Program
         }
 
         foreach (string error in observed.ObservationErrors)
-            Add("ObservationError", ConditionStatus.Unknown, "ningún error de observación", error);
+        {
+            // Initial focus is deliberately not a readiness condition: the console owns focus during preparation.
+            if (!requireFocus && error.StartsWith("Focus:", StringComparison.Ordinal))
+                continue;
+            Add("ObservationError", ConditionStatus.Unknown, "ningún error en un dato requerido", error);
+        }
 
         return conditions;
 
