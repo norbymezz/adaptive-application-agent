@@ -9674,39 +9674,6 @@ A completion report received after expiration changes the available evidence but
 
 ---
 
-## Batch 17 summary
-
-| Case | Validation focus | Outcome |
-|---|---|---|
-| FT | Progress update confused with a lifecycle transition | Consistent |
-| FU | Progress percentage treated as a time estimate | Consistent |
-| FV | Partial result treated as request completion | Consistent |
-| FW | Progress notification received after a terminal state | Consistent |
-| FX | Request lifecycle notifications arrive out of order | Consistent |
-| FY | Component reorders requests with an established dependency | Consistent |
-| FZ | Communication recovery without reconciliation of lost events | Consistent |
-| GA | Completion reported after request expiration | Consistent |
-| GB | A reused request identifier causes response miscorrelation | Consistent |
-
-### Invariants exercised by this batch
-
-1. Request lifecycle state, progress information, partial results, and final results are distinct forms of information.
-2. Progress measures support only the interpretation established by their definitions and evidence; they do not imply remaining time or guaranteed completion.
-3. Partial results may support provisional downstream work but do not establish request completion or fulfillment of unresolved requirements.
-4. Terminal request states do not regress through ordinary progress notifications; late evidence may revise current assessments without rewriting lifecycle history.
-5. Request events are interpreted according to supported occurrence chronology and correlation, not merely delivery order.
-6. Component scheduling must preserve request dependencies and required ordering established by the core.
-7. Restoring communication does not restore missing knowledge automatically; lost events and possible effects require reconciliation.
-8. Request expiration, operation completion time, response delivery time, and independent obligation fulfillment remain distinct determinations.
-9. Request and attempt correlation must distinguish separate logical requests even when a component reuses local identifiers or communication sessions.
-
-### Implementation independence
-
-These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, expiration versus actual operation completion, and unambiguous correlation across request and session lifecycles. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
-
-
----
-
 ## Case GB — A reused request identifier causes response miscorrelation
 
 ### Initial state
@@ -9763,3 +9730,37 @@ Messages are correlated to logical requests and attempts using identity evidence
 **Relevant concepts:** Sections 9 and 14.5.
 
 **Validation outcome:** Consistent.
+
+
+---
+
+## Batch 17 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| FT | Progress update confused with a lifecycle transition | Consistent |
+| FU | Progress percentage treated as a time estimate | Consistent |
+| FV | Partial result treated as request completion | Consistent |
+| FW | Progress notification received after a terminal state | Consistent |
+| FX | Request lifecycle notifications arrive out of order | Consistent |
+| FY | Component reorders requests with an established dependency | Consistent |
+| FZ | Communication recovery without reconciliation of lost events | Consistent |
+| GA | Completion reported after request expiration | Consistent |
+| GB | A reused request identifier causes response miscorrelation | Consistent |
+
+### Invariants exercised by this batch
+
+1. Request lifecycle state, progress information, partial results, and final results are distinct forms of information.
+2. Progress measures support only the interpretation established by their definitions and evidence; they do not imply remaining time or guaranteed completion.
+3. Partial results may support provisional downstream work but do not establish request completion or fulfillment of unresolved requirements.
+4. Terminal request states do not regress through ordinary progress notifications; late evidence may revise current assessments without rewriting lifecycle history.
+5. Request events are interpreted according to supported occurrence chronology and correlation, not merely delivery order.
+6. Component scheduling must preserve request dependencies and required ordering established by the core.
+7. Restoring communication does not restore missing knowledge automatically; lost events and possible effects require reconciliation.
+8. Request expiration, operation completion time, response delivery time, and independent obligation fulfillment remain distinct determinations.
+9. Request and attempt correlation must distinguish separate logical requests even when a component reuses local identifiers or communication sessions.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve the distinction between lifecycle transitions and progress, progress-measure semantics, partial and final results, terminal-state chronology, event correlation and ordering, dependency-aware request coordination, communication-loss reconciliation, expiration versus actual operation completion, and unambiguous correlation across request and session lifecycles. No progress-reporting protocol, event-stream transport, queue scheduler, ordering algorithm, reconciliation service, timeout mechanism, or execution architecture is prescribed.
+
