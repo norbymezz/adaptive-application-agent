@@ -202,13 +202,13 @@ The first experiment should prefer modest document sizes for practical validatio
 The experiment distinguishes two explicit policies:
 
 - **Exact:** compare the observed text representation without line-ending conversion.
-- **UIA-observed:** use the representation returned by the UI Automation provider as the comparison representation, while retaining the fixture's original bytes and recording the observed representation.
+- **UiAObserved:** use the representation returned by the UI Automation provider as the comparison representation, while retaining the fixture's original bytes and recording the observed representation.
 
 No implicit conversion between CR, LF, and CRLF is permitted. The tested Notepad provider exposed isolated CR characters for a document whose status bar identified the file format as Windows (CRLF). This is an observed provider representation difference, not a general rule about Notepad storage or the semantic contract of `text.insert`.
 
 The experiment must record fixture bytes, decoded text, provider-observed text, and the selected policy. Any discrepancy from the declared policy is reported, not silently corrected.
 
-### 4.3 Logical caret position
+### 4.4 Logical caret position
 
 The core needs a stable logical insertion position relative to the observed document text, not a screen coordinate.
 
