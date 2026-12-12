@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal; not yet approved and not implemented.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The proposal remains unimplemented; other technical choices remain subject to validation and approval.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
@@ -103,7 +103,7 @@ Relevant UIA facilities:
 - top-level window and process properties to identify the candidate application window;
 - the focused-element query to establish the current keyboard target;
 - `TextPattern` to obtain the document range, current selection, and text;
-- `TextPattern2.GetCaretRange` to obtain a zero-length range at the caret and its active status;
+- `TextPattern.GetSelection` to obtain the current selection range;
 - the text range's `GetText` operation to read document content;
 - the `IsReadOnly` text attribute, together with enabled/control properties, to assess editability.
 
@@ -141,6 +141,13 @@ These exclusions do not prohibit considering another mechanism in a later design
 
 ## 4. Target identity and observation model
 
+### 4.1 Document identity rule adopted for the experiment
+
+The target must be identified through the Notepad process, top-level window, and UIA editor element. A window title alone is insufficient.
+
+When the Notepad variant exposes multiple tabs within one window, the active tab/document relationship must also be established. If the active document cannot be distinguished unambiguously, the experiment is blocked. A separate document identifier is not required when the tested variant has one document per identified window and the process/window/editor combination uniquely identifies it.
+
+
 The adapter should identify the target using a combination of:
 - process identity (including executable identity and process ID);
 - top-level window handle;
@@ -161,7 +168,7 @@ An observation snapshot must provide, at minimum:
 - target identity and evidence;
 - observation timestamp and freshness;
 - document text, complete rather than silently truncated;
-- caret position in a documented logical text-index convention;
+- insertion position derived from the valid, degenerate `TextPattern.GetSelection` range, in a documented logical text-index convention;
 - selection state: `empty`, `non-empty`, or `unknown`;
 - editability: `editable`, `not editable`, or `unknown`;
 - focus/foreground state;
@@ -169,19 +176,20 @@ An observation snapshot must provide, at minimum:
 
 The core must not treat missing values as empty text, an empty selection, or an editable document.
 
-### 4.1 Selection and caret determination
+### 4.2 Selection and insertion-position determination
 
 The candidate UIA procedure is:
 1. Obtain the editor's `TextPattern`.
 2. Read `GetSelection`.
 3. Require exactly one valid range representing the current insertion point.
 4. Determine whether that range is degenerate (zero length). A non-degenerate range means a non-empty selection and blocks the operation.
-5. Obtain `TextPattern2.GetCaretRange` where available and require an active caret.
-6. Cross-check that the selection range and caret range identify the same logical position.
+5. Determine the insertion offset from the selection range's document-relative start/end position and validate that it is within the observed document text.
 
-If selection or caret support is absent, ambiguous, inconsistent, or stale, the result is unknown and execution is blocked. A null range is not evidence of no selection.
+`TextPattern2.GetCaretRange` may be queried for diagnostics when available, but neither its `IsActive` value nor its returned range is a precondition or a required cross-check. The tested Notepad provider returned a range while `IsActive` remained `False`, including when a selection was visibly present; that result was not reliable evidence of caret activity.
 
-### 4.2 Document content and editability
+If `GetSelection` is unavailable, does not return exactly one valid range, or its endpoints cannot be resolved reliably, the relevant state is unknown and execution is blocked. A null range is not evidence of an empty selection.
+
+### 4.3 Document content and editability
 
 Read the full document through the UIA document text range. The adapter must detect truncation, provider failure, or incomplete retrieval. A partial visible-text range is not a substitute for the full document baseline required by the functional contract.
 
@@ -189,7 +197,18 @@ Read the text range's `IsReadOnly` attribute and relevant control enabled state.
 
 The first experiment should prefer modest document sizes for practical validation, but must not silently truncate or redefine the functional contract. If a technical/resource limit is reached, return an explicit unsupported/blocked result.
 
-### 4.3 Logical caret position
+### 4.4 Line-ending representation
+
+The experiment distinguishes two explicit policies:
+
+- **Exact:** compare the observed text representation without line-ending conversion.
+- **UiAObserved:** use the representation returned by the UI Automation provider as the comparison representation, while retaining the fixture's original bytes and recording the observed representation.
+
+No implicit conversion between CR, LF, and CRLF is permitted. The tested Notepad provider exposed isolated CR characters for a document whose status bar identified the file format as Windows (CRLF). This is an observed provider representation difference, not a general rule about Notepad storage or the semantic contract of `text.insert`.
+
+The experiment must record fixture bytes, decoded text, provider-observed text, and the selected policy. Any discrepancy from the declared policy is reported, not silently corrected.
+
+### 4.5 Logical insertion position
 
 The core needs a stable logical insertion position relative to the observed document text, not a screen coordinate.
 
@@ -203,8 +222,8 @@ The coordinator follows this sequence:
 
 1. **Resolve target.** Identify exactly one supported Notepad document/editor. Do not activate another window or tab.
 2. **Observe baseline.** Capture target identity, full text, caret, selection, editability, focus, and timestamps.
-3. **Evaluate readiness.** Require all essential facts to be known and compatible; require empty selection, active caret, editable document, current authorization, and a validated implementation profile.
-4. **Re-observe immediately before actuation.** Confirm the same target identity, same full document text, same caret position, empty selection, editability, foreground window, and focused editor. Any material difference invalidates readiness.
+3. **Evaluate readiness.** Require all essential facts to be known and compatible; require exactly one valid degenerate selection range, a valid insertion offset, an editable document, current authorization, and a validated implementation profile.
+4. **Re-observe immediately before actuation.** Confirm the same target identity, same full document text, same insertion offset derived from `GetSelection`, exactly one valid degenerate selection range, editability, foreground window, and focused editor. Any material difference invalidates readiness.
 5. **Build input sequence.** Encode the requested payload using the validated character and line-break mapping. Do not modify the clipboard or document state as preparation.
 6. **Submit once.** Call `SendInput` once for the complete sequence. Do not retry on timeout, missing acknowledgment, zero count, or partial count.
 7. **Observe after actuation.** Re-identify the target and read the full document, caret, selection, and focus again.
@@ -238,7 +257,7 @@ A successful API return is execution evidence only. A visible fragment or partia
 | No unique Notepad target/editor | Do not execute; report target unresolved. |
 | UIA pattern unavailable or provider error | Treat affected facts as unknown; do not execute. |
 | Selection non-empty or unknown | Do not execute. |
-| Caret absent, inactive, or inconsistent | Do not execute. |
+| `GetSelection` unavailable, invalid, ambiguous, non-degenerate, or inconsistent with the observed document | Do not execute. |
 | Editability unknown or read-only | Do not execute. |
 | Foreground/focused target mismatch | Do not activate or focus it; do not execute. |
 | Modifier key already down | Do not inject; wait for a fresh observation. |
@@ -262,7 +281,7 @@ These distinctions map to, but do not replace, the functional outcome categories
 
 ### 8.1 UI Automation provider variability
 
-UIA patterns and properties are provider capabilities, not universal guarantees. Notepad variants and versions may expose different control trees or text patterns. A version that cannot provide complete text, selection, caret, and editability evidence is unsupported for this operation until another observation mechanism is designed and validated.
+UIA patterns and properties are provider capabilities, not universal guarantees. Notepad variants and versions may expose different control trees or text patterns. A version that cannot provide complete text, a valid selection range/insertion position, and editability evidence is unsupported for this operation until another observation mechanism is designed and validated.
 
 ### 8.2 Focus and concurrent user activity
 
@@ -305,10 +324,16 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 
 ## 10. Decisions and questions still open
 
-### Technical proposals in this document (not yet adopted)
+### Adopted technical rules for this experiment
 
-- UI Automation as the observation mechanism.
-- `TextPattern`/`TextPattern2` for content, selection, and caret evidence.
+- Use `TextPattern.GetSelection` as the authoritative source for selection state and insertion position in the tested Notepad environment.
+- Treat `TextPattern2.GetCaretRange` as optional diagnostic evidence only; `IsActive=True` and cross-checking against its range are not required.
+- Identify the target through process, window, and UIA editor; additionally establish the active tab/document relationship when multiple tabs share a window.
+- Use the explicit `Exact` or `UiAObserved` line-ending policy; do not convert line endings implicitly.
+
+### Remaining technical proposals (not yet adopted)
+
+- UI Automation as the primary observation mechanism beyond the specific tested Notepad behavior recorded above.
 - Win32 `SendInput` with Unicode keyboard events for actuation.
 - One complete input submission per attempt, followed by independent observation.
 - No clipboard, whole-document assignment, automatic focus activation, or automatic retry.
@@ -318,7 +343,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 - Implementation language and runtime, selected in the context of the repository's actual implementation state.
 - Exact supported Windows build and Notepad variant/version.
 - Whether the selected Notepad provider exposes the required UIA patterns and properties reliably.
-- Exact UIA-to-logical-text offset mapping and line-ending normalization.
+- Exact UIA-to-logical-text offset mapping, including the relationship between UTF-16 offsets and provider-exposed line-ending representation.
 - Exact mapping for tabs, control characters, and supplementary Unicode characters.
 - Maximum practical payload/document size and API batching limits.
 - Whether UIA events or low-level input observation are necessary beyond immediate re-observation.
@@ -333,9 +358,9 @@ This proposal does not redefine the semantic meaning of `text.insert`, the core'
 
 The proposed Windows mechanisms remain external application-interaction implementations. The core consumes normalized observations and execution reports; it does not depend on UIA, Win32, Notepad controls, or keyboard events.
 
-The fail-closed behavior preserves the functional requirements when UIA cannot establish selection, caret, editability, target identity, or complete content. It does not weaken the operation contract to accommodate a deficient provider.
+The fail-closed behavior preserves the functional requirements when UIA cannot establish selection, insertion position, editability, target identity, or complete content. It does not weaken the operation contract to accommodate a deficient provider.
 
-**No direct contradiction with the current conceptual or functional documents was identified during preparation.** The principal technical limitation is the non-atomic relationship between desktop observation and generic input injection. This is a limitation to validate and report, not a reason to claim stronger guarantees than the mechanism provides.
+**The observation procedure has been reconciled with the experiment's measured behavior and the adopted caret-evidence decision.** `TextPattern.GetSelection` is the required source for selection state and insertion position; `TextPattern2.GetCaretRange.IsActive` is diagnostic only. The principal technical limitation remains the non-atomic relationship between desktop observation and generic input injection. This is a limitation to validate and report, not a reason to claim stronger guarantees than the mechanism provides.
 
 ## References
 
