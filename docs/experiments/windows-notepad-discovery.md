@@ -160,9 +160,36 @@ The experiment establishes the following behaviors in the tested Notepad environ
 
 These findings validate document and selection inspection in the tested environment. They do not establish insertion capability.
 
-## 7. Limitations and open questions
+## 7. Document text retrieval — implementation awaiting validation
+
+The experiment now includes a separate document-text inspection path.
+
+For each discovered Notepad window, it:
+- locates descendant elements with the Document control type;
+- requires the TextPattern to be available;
+- requests the complete provider-exposed document range with DocumentRange.GetText(-1);
+- records the returned text length as .NET UTF-16 code units;
+- writes the returned text, without application-level normalization, to a UTF-8 file under the run's documents directory;
+- records the document element's IsEnabled and IsKeyboardFocusable properties;
+- checks whether ValuePattern is available and, only when available, records ValuePattern.Current.IsReadOnly.
+
+A missing ValuePattern is reported as unknown editability. IsEnabled and IsKeyboardFocusable are observations about the UIA element; neither alone establishes that the document can be edited.
+
+**Implementation status:** code added; execution against the user's Windows/Notepad environment is pending. No retrieval behavior is claimed as verified by this change.
+
+### Important limitation: truncation
+
+Using GetText(-1) requests all text exposed by the provider, but this call alone does not independently prove that the provider returned the entire underlying document. The current experiment does not yet implement an independent truncation/completeness check.
+
+The saved text must therefore be compared with known document content during validation. Large-document tests are specifically intended to reveal provider limits or unexpected truncation. A successful API call is not sufficient evidence of completeness.
+
+## 8. Limitations and open questions
 
 The experiment has not yet established:
+- whether DocumentRange.GetText(-1) returns the complete content for empty, short, multiline, and large documents;
+- whether provider output preserves the exact line-ending representation and all whitespace;
+- whether the provider truncates large documents and how such truncation can be detected independently;
+- whether ValuePattern.IsReadOnly is exposed by the tested Notepad document element;
 
 - the indexing convention for all Unicode characters, including supplementary characters;
 - behavior with different line-ending representations;
@@ -176,7 +203,7 @@ The experiment has not yet established:
 
 These points require separate validation.
 
-## 8. Relationship to text.insert
+## 9. Relationship to text.insert
 
 The results provide experimental evidence for part of the observation requirements defined in:
 
