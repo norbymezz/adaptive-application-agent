@@ -391,16 +391,28 @@ The harness is an implementation of the experiment protocol, not evidence that t
 The first owner-side action is to build the runner and validate fixture loading without authorizing an insertion. Subsequent Windows tests must be performed individually under the authorization and fail-closed rules in the experiment README.
 
 
-### 12.1 Isolated input-event diagnostics added after B6
+### 12.1 C1-C3 results: isolated input-event controls
 
-The runner now provides an independent `--input-diagnostics` mode with three separately authorized tests:
+The owner executed the three diagnostics on the tested Windows/Notepad environment:
 
-- **C1:** Unicode text only, with no Enter event.
-- **C2:** one isolated CR mapped to a single `VK_RETURN` key-down/key-up pair.
-- **C3:** the same `VK_RETURN` pair followed by Unicode text, in one `SendInput` call.
+- **C1 — Unicode only:** Passed. All 26 events were accepted; exact UIA-observed document comparison succeeded (41/41 UTF-16 units).
+- **C2 — isolated Enter:** Passed. Both VK_RETURN events were accepted; exact comparison succeeded (29/29 UTF-16 units).
+- **C3 — Enter followed by Unicode in one call:** Failed. All 28 events were accepted, but the 13 requested letters in INSERTED-LINE appeared as 13 repeated E characters. The line break, prefix, suffix, and total UTF-16 length were otherwise preserved.
 
-All three use the same initial multiline document and caret offset as B6. Each invocation runs only one selected test, validates the target/document/caret/selection/editability before and after the countdown, submits once, and compares the complete UIA-observed document with the exact expected representation. No automatic continuation or restoration occurs.
+The C3 report confirmed that target identity, document, caret, empty selection, editability, foreground, and editor focus were valid immediately before submission. It does not identify why the substitution occurs.
 
-For these diagnostics, the runner can record each constructed native event before submission: event index, `INPUT.Type`, `KEYBDINPUT.wVk`, `wScan`, and `dwFlags`. The trace is included in the diagnostic JSON report together with the accepted event count and post-action observation. Ordinary B1-B7 reports do not capture this additional trace.
+These observations establish that each event type works in isolation in the tested conditions, while the mixed sequence in one call reproduces the failure. They do not establish a general Windows input rule or a production-compatible mechanism.
 
-These tests are designed to distinguish a Unicode-only control, Enter in isolation, and the mixed sequence that failed in B6. They are not yet executed or verified on the owner's Windows environment. Their outcomes will determine the next technical investigation; they do not settle the production input mechanism.
+### 12.2 Follow-up sequence diagnostics D1-D3
+
+The runner extends --input-diagnostics with three independently authorized tests using the same initial document and caret:
+
+- **D1:** submit isolated CR as VK_RETURN in one SendInput call, then submit INSERTED-LINE as Unicode in a second consecutive call.
+- **D2:** same two calls as D1, with a 150 ms pause between them.
+- **D3:** submit INSERTED-LINE followed by isolated CR in one call, reversing the event order from C3.
+
+D1 tests whether separating the two input types into different API calls changes the result. D2 tests whether a short delay between those calls changes it. D3 tests whether the failure depends on event order within a single call. The pause is diagnostic only and does not imply a production timing requirement.
+
+Each test uses a fresh initial document and caret, separate authorization, the existing countdown and final precondition checks, and exact post-action UIA comparison. Reports preserve each API call and its event trace separately. If a call is not started, later calls are not attempted. If a call has partial acceptance, later calls are not attempted and the document is still observed. No retry or automatic document restoration occurs.
+
+The D1-D3 implementation is an experiment extension only. Its build and execution on the owner's Windows environment remain pending. The results will help isolate the observed input interaction; they do not settle the production input mechanism.
