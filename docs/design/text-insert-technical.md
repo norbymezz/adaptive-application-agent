@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The proposal remains unimplemented; other technical choices remain subject to validation and approval.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. An isolated experimental runner now exercises a candidate UIA/`SendInput` path; it has not yet been built and executed on the project owner's Windows environment. The semantic `text.insert` operation and a production implementation remain unimplemented.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
@@ -340,7 +340,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 
 ### Deferred decisions
 
-- Implementation language and runtime, selected in the context of the repository's actual implementation state.
+- Production implementation language and runtime. The isolated experiment runner currently uses C#/.NET 9 with a Windows target; this does not settle the production runtime.
 - Exact supported Windows build and Notepad variant/version.
 - Whether the selected Notepad provider exposes the required UIA patterns and properties reliably.
 - Exact UIA-to-logical-text offset mapping, including the relationship between UTF-16 offsets and provider-exposed line-ending representation.
@@ -370,3 +370,19 @@ The fail-closed behavior preserves the functional requirements when UIA cannot e
 - Microsoft Learn — [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput)
 - Microsoft Learn — [KEYBDINPUT and KEYEVENTF_UNICODE](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput)
 - Microsoft Learn — [UI Automation text and text range patterns](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-about-text-and-textrange-patterns)
+
+
+## 12. Experimental insertion runner status
+
+The isolated harness is implemented under [`experiments/windows-notepad-insertion/`](../../experiments/windows-notepad-insertion/README.md).
+
+It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad process/window/editor inspection, selection and caret validation, a five-second authorization-to-actuation countdown, one Unicode `SendInput` submission, post-action document retrieval, exact comparison, outcome classification, and JSON/CSV reports.
+
+The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. In particular:
+
+- C#/.NET 9 is the runner's implementation choice only; production runtime remains open.
+- UIA observations and `SendInput` have not yet been executed together on the project owner's Windows environment.
+- Unicode, supplementary characters, tabs, line breaks, focus continuity, and failure classification remain unverified until the owner runs the tests.
+- The runner does not implement the general agent core, application-independent adapter contracts, capability registration, or production `text.insert`.
+
+The first owner-side action is to build the runner and validate fixture loading without authorizing an insertion. Subsequent Windows tests must be performed individually under the authorization and fail-closed rules in the experiment README.
