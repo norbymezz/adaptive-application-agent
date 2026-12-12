@@ -25,6 +25,10 @@ internal static class Program
 
         try
         {
+            // Run focused input diagnostics without loading or depending on fixtures B1-B7.
+            if (args.Contains("--input-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return InputDiagnostics.Run();
+
             string fixtures = Directory.Exists(FixturesRoot) ? FixturesRoot : Path.Combine(Environment.CurrentDirectory, "fixtures");
             var loaded = FixtureLoader.Discover(fixtures).Select(FixtureLoader.Load).ToArray();
             if (loaded.Length != 7)
@@ -34,10 +38,6 @@ internal static class Program
             Console.WriteLine($"Fixtures: {fixtures}");
             foreach (var fixture in loaded)
                 Console.WriteLine($"{fixture.Definition.TestId}: {fixture.Definition.Description}");
-
-            // The isolated input diagnostics run independently from fixtures B1-B7.
-            if (args.Contains("--input-diagnostics", StringComparer.OrdinalIgnoreCase))
-                return InputDiagnostics.Run();
 
             if (args.Contains("--validate-fixtures", StringComparer.OrdinalIgnoreCase))
             {
