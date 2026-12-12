@@ -8663,3 +8663,548 @@ Reversibility is determined by the capability's actual effects and the contract'
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve capability relationship types, dependency semantics, contract guarantees, parameter domains and provenance, effect scope and persistence, reversibility conditions, and the evidence supporting capability suitability. No capability registry, parameter representation, dependency evaluator, policy engine, provider protocol, or execution mechanism is prescribed.
+
+
+---
+
+## Case FK — A component claims contract-version support but does not satisfy a required extension
+
+### Initial state
+
+The core sends a request under a contract version that includes a required extension defining a material part of the requested behavior. The receiving component declares support for that contract version, but its response indicates that it does not recognize or process the extension.
+
+The component may still process the base request and return an otherwise plausible result.
+
+### Required determinations
+
+The core must establish:
+
+- the exact contract version and required extension included in the request;
+- whether the component's declared support covers the extension's semantics;
+- which request requirements were understood, processed, ignored, or left unresolved;
+- whether the omitted extension changes the meaning or required behavior of the request;
+- whether the returned result can satisfy the original task requirements.
+
+### Branch A — The extension is required and materially affects the requested behavior
+
+The core treats the exchange as not fully compatible. It does not rely on the result as satisfying the complete request, even if the component reports successful processing of the base request.
+
+### Branch B — The extension is not applicable to this request
+
+The core may evaluate compatibility without requiring behavior that the request did not invoke. It records the actual scope of the exchange rather than assuming that every defined extension was relevant.
+
+### Branch C — The component's handling of the extension is unclear
+
+The core preserves uncertainty and seeks clarification or additional evidence. It does not infer correct processing from the component's general version-support declaration.
+
+### Admissible behavior
+
+- Evaluate support for the semantics actually required by the request.
+- Distinguish declared version support from demonstrated understanding of material extensions.
+- Preserve which request parts were processed, ignored, or unresolved.
+- Reject a claim of full compatibility when a required behavior was not understood.
+
+### Rejected behavior
+
+- Treat a matching version identifier as proof that every required extension was processed.
+- Accept a base-request result as fulfillment of a request whose required extension was ignored.
+- Treat an unrecognized material extension as harmless merely because it is labeled optional in another context.
+- Hide partial comprehension behind a general success response.
+
+### Expected result and invariants
+
+Contract compatibility is evaluated semantically for the actual request. Declared version support does not establish that a component understood or satisfied every required extension.
+
+**Relevant concepts:** Sections 14.2, 14.4, and 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FL — A component ignores an unrecognized optional extension that materially affects the result
+
+### Initial state
+
+The core sends a request containing a recognized base contract and an extension designated as optional for general compatibility. In the current task, however, the extension carries a preference or constraint that materially affects the requested result.
+
+The receiving component does not recognize the extension and proceeds with the base request.
+
+### Required determinations
+
+The core must establish:
+
+- whether the extension is optional to the contract generally or optional for the current task;
+- whether ignoring it changes the meaning, suitability, or expected result of this particular request;
+- whether the component disclosed that it did not understand or process the extension;
+- whether the result can still satisfy the task's mandatory requirements;
+- whether the user must be informed or asked to choose a different alternative.
+
+### Branch A — Ignoring the extension does not change required behavior
+
+The core may treat the base exchange as compatible for this task, while preserving the limitation where relevant.
+
+### Branch B — The extension materially affects a task requirement
+
+The core does not treat the response as fully compatible. It seeks a component that understands the extension or asks the user whether the affected requirement may be relaxed.
+
+### Branch C — The material effect cannot be determined
+
+The core preserves uncertainty and does not assume that ignoring the extension is safe or semantically neutral.
+
+### Admissible behavior
+
+- Evaluate optionality in relation to both the contract and the current request.
+- Distinguish an extension's formal status from its task-specific importance.
+- Require disclosure of unrecognized or ignored extensions when they may affect behavior.
+- Preserve the original task requirement unless the user changes it.
+
+### Rejected behavior
+
+- Assume that every optional extension can be ignored without consequence.
+- Equate successful processing of the base request with satisfaction of the complete task.
+- Silently downgrade a material task constraint to a preference.
+- Claim full compatibility while a relevant extension remains unprocessed.
+
+### Expected result and invariants
+
+An extension may be optional at the contract level yet material to a particular task. Compatibility depends on the semantics required by the request, not only on the extension's general classification.
+
+**Relevant concepts:** Sections 7.2, 14.2, and 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FM — A component reports success after processing only part of a request
+
+### Initial state
+
+A request contains several independently identifiable requirements. The receiving component processes some of them but cannot process another part because it is unsupported, misunderstood, or outside its declared capabilities.
+
+Its response reports an overall successful outcome without distinguishing the processed and unprocessed parts.
+
+### Required determinations
+
+The core must establish:
+
+- which requirements were included in the request;
+- which parts the component actually processed;
+- which parts were ignored, rejected, or left unresolved;
+- whether the response's success status refers to the entire request or only a subset;
+- whether the unprocessed parts are essential to the user's goal;
+- what evidence is available for each claimed result.
+
+### Branch A — All mandatory requirements were processed and established
+
+The core may accept the result to the extent supported by the response and independent verification.
+
+### Branch B — A mandatory requirement was not processed
+
+The core does not treat the overall response as fulfillment. It identifies the incomplete portion and determines whether another compatible component or procedure can complete it.
+
+### Branch C — Only optional requirements were omitted
+
+The core evaluates whether the remaining result satisfies the task and communicates material limitations. It does not describe omitted work as completed.
+
+### Branch D — The component does not provide enough detail to determine what it processed
+
+The core treats the outcome as indeterminate for the unresolved requirements and seeks further evidence.
+
+### Admissible behavior
+
+- Evaluate results against the complete request, not an aggregate status alone.
+- Preserve per-requirement processing and outcome information.
+- Distinguish partial completion from full fulfillment.
+- Verify essential results independently where appropriate.
+
+### Rejected behavior
+
+- Interpret a generic success status as proof that every request part was processed.
+- Infer completion of an omitted requirement from completion of related work.
+- Conceal partial processing in an aggregate result.
+- Mark the goal complete while mandatory requirements remain unresolved.
+
+### Expected result and invariants
+
+The core determines fulfillment at the level of the requirements actually established. A component's overall status cannot replace evidence about the individual parts of a request.
+
+**Relevant concepts:** Sections 8.6, 13, 14.2, and 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FN — A semantically compatible contract is rejected solely because its version identifier differs
+
+### Initial state
+
+The core needs an external component to handle a request under a known contract version. Another component declares support for a different version. The version identifiers differ, but the available contract descriptions indicate that the second version may preserve the required semantics.
+
+No incompatibility affecting the current request has yet been established.
+
+### Required determinations
+
+The core must establish:
+
+- the semantic requirements of the request under the original contract;
+- the relevant changes between the two contract versions;
+- whether required fields, constraints, and behavior retain equivalent meaning;
+- whether any new or changed extension affects the current request;
+- whether the component can process the request without losing required semantics;
+- whether the evidence is sufficient to establish compatibility.
+
+### Branch A — The versions differ but the relevant semantics are compatible
+
+The core may use the alternative version when the component's support and the required behavior are established. It preserves the version mapping and evidence supporting the compatibility determination.
+
+### Branch B — A version change alters a requirement used by the request
+
+The core treats the affected behavior as incompatible unless an explicit and valid mapping preserves the required semantics.
+
+### Branch C — The available descriptions do not establish semantic compatibility
+
+The core preserves uncertainty and seeks additional contract information. It does not assume compatibility from version proximity or naming conventions.
+
+### Admissible behavior
+
+- Evaluate semantic compatibility in addition to version identifiers.
+- Reuse a different contract version only when the relevant meaning and requirements are preserved.
+- Record the compatibility basis and any transformations or limitations.
+- Keep unsupported mappings distinct from established compatibility.
+
+### Rejected behavior
+
+- Reject every different version without evaluating its semantics.
+- Assume that adjacent or higher version numbers are automatically compatible.
+- Treat a successful technical exchange as proof of semantic equivalence.
+- Silently reinterpret fields or requirements to make versions appear compatible.
+
+### Expected result and invariants
+
+Version identity is relevant but does not replace semantic compatibility analysis. A different version may be usable when the requirements of the actual exchange remain understood and satisfied.
+
+**Relevant concepts:** Sections 14.2 and 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FO — A material contract change is published without creating a new version
+
+### Initial state
+
+A component has an established contract version that is used by existing declarations, validation evidence, and historical execution records. The component changes the meaning of a required field or the effects guaranteed by that contract but continues to identify it with the same version.
+
+The core receives the revised declaration or observes behavior that reflects the changed meaning.
+
+### Required determinations
+
+The core must establish:
+
+- the previously established meaning of the contract version;
+- what semantic requirements, fields, or guarantees have changed;
+- whether the change is compatible with the prior contract;
+- which declarations, validations, integrations, and pending requests rely on the earlier meaning;
+- whether the component's new behavior can be used under the existing compatibility assessment.
+
+### Branch A — The change is incompatible with the previous contract
+
+The core does not accept the revised meaning as though it were the same contract version. It requires a distinct version and reassesses compatibility and validation for affected uses.
+
+### Branch B — The change is demonstrably compatible
+
+The core evaluates whether the existing version can retain its meaning without ambiguity. It records the compatibility evidence and does not infer compatibility solely from the component's assertion.
+
+### Branch C — The semantic impact is uncertain
+
+The core preserves the earlier contract meaning and treats the revised declaration or behavior as unresolved. It avoids relying on the changed behavior until its compatibility is established.
+
+### Admissible behavior
+
+- Preserve the meaning associated with each established contract version.
+- Require a new version for incompatible semantic changes.
+- Trace affected declarations, validations, and pending work.
+- Preserve historical records under the contract meaning applicable at the time.
+
+### Rejected behavior
+
+- Allow a version identifier to acquire incompatible meanings over time.
+- Retroactively reinterpret earlier requests and results under the changed contract.
+- Treat unchanged component identity as proof that the contract is unchanged.
+- Continue using affected validation without reassessing its applicability.
+
+### Expected result and invariants
+
+A contract version retains a stable semantic identity. Incompatible changes create a new version and do not silently rewrite the meaning or evidence associated with earlier versions.
+
+**Relevant concepts:** Sections 6.5, 14.4, and 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FP — A withdrawn capability declaration remains eligible for new requests
+
+### Initial state
+
+A provider previously declared a capability and the core recorded its identity, contract, validation evidence, and historical uses. The provider later withdraws that declaration.
+
+A new task is then resolved against the capability knowledge retained by the core. Historical records remain available, and an earlier plan still refers to the withdrawn declaration.
+
+### Required determinations
+
+The core must establish:
+
+- which declaration and version were withdrawn;
+- when the withdrawal became applicable and how it was communicated;
+- whether the withdrawal concerns future availability, the provider's ability to offer the capability, or the validity of prior claims;
+- which pending plans or requests still refer to the declaration;
+- whether another provider offers a separately established implementation;
+- what historical knowledge and execution evidence remain valid.
+
+### Branch A — The declaration is withdrawn for new requests
+
+The core excludes that declaration from new capability selection while retaining its historical identity and evidence. It reassesses pending plans that depend on it.
+
+### Branch B — The withdrawal is limited to a particular scope or condition
+
+The core applies the withdrawal only within that established scope and does not unnecessarily invalidate unaffected declarations or implementations.
+
+### Branch C — The withdrawal's scope is unclear
+
+The core does not assume that the declaration remains eligible. It seeks clarification or treats its current applicability as unresolved.
+
+### Branch D — A prior execution used the withdrawn declaration
+
+The core preserves the historical execution and evaluates its result on the evidence available. Withdrawal alone does not prove that the earlier execution was invalid or unsuccessful.
+
+### Admissible behavior
+
+- Distinguish withdrawal from deletion of historical knowledge.
+- Apply withdrawal to the scope and time established by the provider's notice.
+- Reassess pending work that relies on the withdrawn declaration.
+- Evaluate alternative providers independently.
+
+### Rejected behavior
+
+- Continue selecting a withdrawn declaration as though it were active.
+- Erase prior validation and execution records.
+- Treat withdrawal as automatic proof that prior results were invalid.
+- Transfer the withdrawn provider's validation to another provider.
+
+### Expected result and invariants
+
+A withdrawn declaration is no longer used beyond its established validity, while its historical identity, evidence, and prior executions remain traceable. Withdrawal does not automatically transfer or invalidate knowledge about other implementations.
+
+**Relevant concepts:** Sections 6.5–6.7, 7.4, and 14.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FQ — An in-flight request is evaluated against a contract version introduced after dispatch
+
+### Initial state
+
+The core dispatches a request under a specific contract version to a component. Before the component completes the request, a new contract version is introduced and becomes the version used for subsequent requests.
+
+The component's response arrives after the update. The response does not clearly identify which contract version governed its processing.
+
+### Required determinations
+
+The core must establish:
+
+- which contract version governed the request when it was dispatched;
+- whether the request or component explicitly supports migration to a newer version during execution;
+- which version the component actually used to interpret and process the request;
+- whether the response conforms to the request's governing contract;
+- whether any changed semantics affect the result or its verification;
+- whether the new version changes the handling of other pending requests.
+
+### Branch A — The request remains governed by the version fixed at dispatch
+
+The core evaluates the response against that version and preserves the newer version for requests to which it applies. It does not retroactively reinterpret the in-flight exchange.
+
+### Branch B — An explicit and compatible transition applies to the in-flight request
+
+The core verifies the transition's scope and semantic compatibility, then evaluates the response under the established transition rules.
+
+### Branch C — The version used by the component cannot be established
+
+The core treats conformance as unresolved. It does not accept the response as fully compatible merely because it arrived successfully.
+
+### Branch D — The version change makes the existing request incompatible
+
+The core evaluates the request's current execution state and possible effects before deciding whether to continue, suspend, or recover. It does not blindly resend the request under the new version.
+
+### Admissible behavior
+
+- Preserve the contract version and identity associated with each request.
+- Apply version transitions only when their scope and compatibility are established.
+- Evaluate responses against the semantics that governed the exchange.
+- Reassess affected pending work without rewriting completed history.
+
+### Rejected behavior
+
+- Assume that the latest contract version automatically governs every in-flight request.
+- Interpret a response using a version the component may not have used.
+- Treat successful delivery as proof of contract conformance.
+- Repeat a consequential request merely because its contract version changed.
+
+### Expected result and invariants
+
+Contract version changes are applied according to explicit scope and compatibility. Each request remains traceable to the semantics governing its processing, including when updates occur during execution.
+
+**Relevant concepts:** Sections 14.5, 14.8, and 14.10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FR — A capability validation is treated as current after its supporting evidence loses currency
+
+### Initial state
+
+A concrete capability implementation was validated under a set of conditions. The evidence was reliable when collected, but its relevance is time-dependent because the provider, application, or operating environment changes frequently.
+
+No explicit update or contradictory observation has been received. The core now considers using the implementation for a task whose consequences depend on the validated behavior.
+
+### Required determinations
+
+The core must establish:
+
+- the time, source, and conditions of the original validation;
+- which conditions are expected to remain stable and which may change over time;
+- whether the evidence remains sufficiently current for the contemplated use;
+- whether a fresh observation or validation is necessary given the operation's risk and consequences;
+- whether loss of currency affects validation, availability, or both;
+- what conclusions remain supported by the historical evidence.
+
+### Branch A — The evidence remains current for the relevant conditions and risk
+
+The core may continue to rely on the validation within its established scope, subject to current availability and authorization.
+
+### Branch B — The evidence is no longer sufficiently current
+
+The core treats present applicability as unestablished and seeks an appropriate reassessment before relying on the capability. It retains the earlier validation as historical evidence.
+
+### Branch C — The evidence's currency cannot be determined
+
+The core preserves uncertainty. It does not convert the absence of a known change into proof that the implementation remains unchanged.
+
+### Branch D — A fresh assessment confirms the earlier behavior
+
+The core records the new evidence and its conditions, extending or renewing the supported scope only as justified.
+
+### Admissible behavior
+
+- Evaluate validation currency according to the variability of relevant conditions and the consequences of use.
+- Distinguish historical validation from current applicability.
+- Request reassessment when evidence is no longer sufficient for the contemplated use.
+- Preserve earlier evidence and the history of subsequent assessments.
+
+### Rejected behavior
+
+- Treat a successful validation as permanently current.
+- Require arbitrary periodic revalidation without regard to variability or risk.
+- Infer that a capability is unavailable merely because its validation evidence is stale.
+- Treat the absence of a reported update as proof that no relevant change occurred.
+
+### Expected result and invariants
+
+Validation remains tied to its evidence, conditions, and useful currency. When that evidence is no longer sufficient, current applicability becomes uncertain rather than automatically valid or unavailable.
+
+**Relevant concepts:** Sections 6.5–6.7, 7.2, and 14.4, 14.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case FS — New capability evidence contradicts an existing validation result
+
+### Initial state
+
+A concrete capability implementation has a validation record supporting that it satisfies a defined semantic contract under specified conditions. A later observation or controlled assessment produces evidence that appears to contradict one or more previously confirmed requirements.
+
+The new evidence may differ in reliability, scope, parameters, or environmental conditions from the original assessment.
+
+### Required determinations
+
+The core must establish:
+
+- which implementation, contract version, and requirements were covered by the earlier validation;
+- what the new evidence directly establishes and under which conditions;
+- whether the evidence is comparable with the earlier assessment;
+- whether the discrepancy is caused by changed conditions, implementation behavior, measurement error, or an unresolved factor;
+- which current plans and decisions rely on the disputed validation;
+- whether further assessment is necessary before the capability is used again.
+
+### Branch A — The new evidence reliably refutes a requirement within the previously validated scope
+
+The core revises the current validation assessment for the affected scope, identifies dependent pending work, and prevents unsupported reliance. It preserves the original validation and its evidence as historical records.
+
+### Branch B — The evidence concerns conditions outside the previous validation scope
+
+The core retains the earlier result within its established conditions and records the new evidence as a separate assessment. It does not generalize the contradiction beyond its demonstrated scope.
+
+### Branch C — The evidence is insufficient or conflicts with other reliable evidence
+
+The core preserves the disagreement and marks the affected conclusion as unresolved. It seeks further assessment proportionate to the consequences of relying on the capability.
+
+### Branch D — The discrepancy is explained by a relevant implementation or environment change
+
+The core identifies the affected version or conditions and reassesses only the capability scope that depends on them.
+
+### Admissible behavior
+
+- Compare evidence by implementation, contract, conditions, and scope.
+- Revise current conclusions when reliable contradictory evidence warrants it.
+- Preserve both earlier and later assessments with their provenance.
+- Trace affected plans and pending uses without rewriting completed history.
+
+### Rejected behavior
+
+- Ignore contradictory evidence because the capability was previously validated.
+- Treat every differing observation as proof that the earlier validation was false.
+- Erase the earlier validation or its evidence.
+- Invalidate unrelated implementations or conditions without supporting evidence.
+
+### Expected result and invariants
+
+Capability validation remains evidence-based and revisable. Contradictory evidence changes current confidence and applicability only to the extent justified by its reliability and scope; the historical record remains intact.
+
+**Relevant concepts:** Sections 6.5–6.7, 9–10, 13, and 14.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 16 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| FK | Declared contract-version support without required extension semantics | Consistent |
+| FL | Optional extension ignored despite task-specific materiality | Consistent |
+| FM | Partial request processing reported as overall success | Consistent |
+| FN | Semantic compatibility rejected solely due to version difference | Consistent |
+| FO | Incompatible contract change published under an existing version | Consistent |
+| FP | Withdrawn capability declaration remains eligible for new requests | Consistent |
+| FQ | In-flight request affected by a later contract-version change | Consistent |
+| FR | Capability validation relied on after its evidence loses currency | Consistent |
+| FS | New evidence contradicts an existing capability validation | Consistent |
+
+### Invariants exercised by this batch
+
+1. Contract compatibility is semantic and request-specific; declared version support does not establish that required extensions are understood.
+2. Optional contract extensions may still be material to a particular task and cannot be silently ignored when they affect required behavior.
+3. A component's aggregate success status does not establish that every part of a request was processed or fulfilled.
+4. Different contract versions may be compatible when the relevant semantics are preserved; version identifiers alone do not determine compatibility.
+5. Contract versions retain stable meanings; incompatible semantic changes require a distinct version and do not rewrite historical records.
+6. Withdrawal removes a declaration from future use within its established scope without erasing historical evidence or transferring validation to another provider.
+7. In-flight requests remain traceable to the contract semantics governing their processing; later versions apply only through established transitions.
+8. Validation evidence has a useful currency determined by relevant variability and risk; stale evidence creates uncertainty, not automatic unavailability.
+9. Contradictory evidence requires a scope- and reliability-sensitive reassessment while preserving the history of prior validation.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve contract identity and semantic versioning, extension handling, per-requirement processing outcomes, declaration withdrawal, request-to-contract-version traceability, validation currency, and evidence-based reassessment. No protocol negotiation algorithm, version-mapping mechanism, declaration registry, validation scheduler, compatibility engine, or execution architecture is prescribed.
