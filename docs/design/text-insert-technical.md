@@ -81,6 +81,18 @@ A compatibility profile records which Notepad variants and versions have been te
 
 A profile is evidence about a tested provider/version/environment combination. It is not a general claim that every Notepad installation behaves identically.
 
+## 3. Implementation sequencing constraint
+
+The repository README states that initial implementation work should establish reliable elementary perception and actions before composing higher-level operations. This design preserves that sequence.
+
+The eventual implementation should therefore validate, in isolation:
+1. elementary window/process discovery and UIA property retrieval;
+2. elementary document-text, selection, caret, and editability observations;
+3. elementary Unicode keyboard-event submission and its reported result;
+4. independent post-action observation and content comparison.
+
+Only after those primitives have been characterized and validated should they be composed into the end-to-end `text.insert` operation. This is an implementation-order constraint, not a requirement to create separate packages, services, or processes.
+
 ## 3. Candidate Windows mechanisms
 
 ### 3.1 Observation: Microsoft UI Automation (UIA)
