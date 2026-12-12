@@ -28,6 +28,14 @@ public static class InputExecutor
             };
         }
 
+        int inputSize = Marshal.SizeOf<Native.INPUT>();
+        int expectedInputSize = IntPtr.Size == 8 ? 40 : 28;
+        if (inputSize != expectedInputSize)
+        {
+            diagnostics.Add($"Tamaño inesperado de INPUT: {inputSize}; esperado para esta arquitectura: {expectedInputSize}. Envío bloqueado.");
+            return new InputExecutionResult { RequestedEventCount = eventCount, Diagnostics = diagnostics };
+        }
+
         var inputs = new Native.INPUT[eventCount];
         int index = 0;
 
@@ -109,7 +117,28 @@ public static class InputExecutor
         [StructLayout(LayoutKind.Explicit)]
         internal struct InputUnion
         {
+            [FieldOffset(0)] public MOUSEINPUT Mouse;
             [FieldOffset(0)] public KEYBDINPUT Keyboard;
+            [FieldOffset(0)] public HARDWAREINPUT Hardware;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct MOUSEINPUT
+        {
+            public int Dx;
+            public int Dy;
+            public uint MouseData;
+            public uint Flags;
+            public uint Time;
+            public nuint ExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct HARDWAREINPUT
+        {
+            public uint Message;
+            public ushort ParameterLow;
+            public ushort ParameterHigh;
         }
 
         [StructLayout(LayoutKind.Sequential)]
