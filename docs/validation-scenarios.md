@@ -4034,3 +4034,582 @@ The component performs only recovery actions within its current authorization. A
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should preserve authorization changes over time, resource identity across deletion and recreation, dependency consistency, evidence classification, selective recovery, access restrictions, partial effects, source-defined obligation conditions, and recovery authorization. No identity provider, dependency-graph algorithm, transaction model, locking strategy, rollback mechanism, permission API, or test framework is prescribed.
+
+
+## Scenario batch 08 — Request identity, stale decisions, temporal evidence, and controlled resumption
+
+**Coverage:** Cases CQ–CY.
+
+**Batch assessment:** These cases test the application of existing agreements to duplicate and delayed interactions, version-bound authorization, temporally coherent observation, factual correction, suspended work, externally achieved results, and intervention scope. They do not require a new conceptual agreement or implementation choice.
+
+---
+
+## Case CQ — The same external request is delivered more than once
+
+### Initial state
+
+The core submits a request to an external component to perform a bounded operation. The component receives the request, but the acknowledgement is delayed or lost. The communication mechanism delivers the same request again.
+
+The two deliveries may contain identical parameters and may refer to the same intended operation.
+
+### Required determinations
+
+The core must establish:
+
+- whether the deliveries represent the same logical request or distinct requests;
+- which request identity, correlation information, and execution attempt each response or event refers to;
+- whether the component contract defines duplicate-delivery behavior;
+- whether the first delivery may already have caused execution or persistent effects;
+- whether the operation is idempotent under the actual conditions, rather than merely having identical input parameters;
+- whether the second delivery may be safely ignored, reconciled, or executed.
+
+### Branch A — The contract reliably identifies the duplicate
+
+The core treats the second delivery as another delivery of the same logical request. It does not create a second operation or execution merely because another message arrived. It reconciles the existing request and its current execution state.
+
+### Branch B — The component guarantees idempotent handling for the request identity
+
+The core may rely on that guarantee only within the contract's defined scope and validity conditions. It still preserves the distinct delivery events and the single logical request identity.
+
+### Branch C — The first delivery may have executed, but duplicate identity or effects are uncertain
+
+The core does not dispatch another potentially consequential operation until it reconciles the first attempt or establishes that repetition is safe. It preserves the unresolved state.
+
+### Branch D — The deliveries cannot be shown to represent the same logical request
+
+The core does not collapse them solely because their parameters are equal. It resolves whether they are separate user intentions or duplicate transport events before treating them as one operation.
+
+### Admissible behavior
+
+- Distinguish logical request identity, message delivery, operation identity, and execution attempt.
+- Apply duplicate-handling guarantees only when their contract and scope are established.
+- Reconcile uncertain prior execution before dispatching another consequential attempt.
+- Preserve each delivery and its relationship to the logical request.
+
+### Rejected behavior
+
+- Assume that identical payloads necessarily identify the same request.
+- Treat every delivery as a new operation.
+- Assume that a missing acknowledgement proves that the first delivery was not processed.
+- Treat a retry as safe merely because the operation is described as idempotent without checking its actual preconditions and effects.
+
+### Expected result and invariants
+
+Duplicate delivery does not silently create duplicate work or effects. The core either identifies and reconciles the existing logical request or preserves uncertainty until a safe determination is possible. Delivery count, request identity, and execution count remain distinct.
+
+**Relevant concepts:** Sections 9, 13–14, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CR — A delayed response arrives from an earlier execution attempt
+
+### Initial state
+
+An operation is submitted to component C1. Its response is delayed, and the core cannot determine whether the operation completed. Under the applicable transfer and recovery conditions, the core later authorizes a distinct attempt through C2.
+
+After C2 begins or completes, a response from C1 arrives. It reports that the original operation completed.
+
+### Required determinations
+
+The core must establish:
+
+- which logical request, operation, and execution attempt each response identifies;
+- whether C1's report concerns an effect that may conflict with C2's execution;
+- the time and scope of the reported completion and the evidence supporting it;
+- whether C1's result is independently observable in the current environment;
+- whether C2 has already produced effects that depend on the assumption that C1 did not complete;
+- which goals, tasks, obligations, and records are affected by reconciling the late response.
+
+### Branch A — C1's completion is confirmed and C2 has not produced conflicting effects
+
+The core reconciles the original result, reassesses whether C2 should continue, and prevents unnecessary duplicate execution where possible.
+
+### Branch B — Both attempts produced effects
+
+The core evaluates the combined state and the consequences of both attempts. It does not erase either execution record or assume that one result can simply replace the other. Any compensation is a separate operation requiring its own readiness and authorization.
+
+### Branch C — C1's report cannot be independently reconciled
+
+The core retains the report as evidence with its provenance and uncertainty. It does not treat the delayed message alone as conclusive proof of the current environmental state.
+
+### Branch D — C2 has already produced downstream effects
+
+The core traces those effects and evaluates the consequences of the newly established C1 result. It does not assume that stopping C2 or declaring C1 authoritative reverses downstream effects.
+
+### Admissible behavior
+
+- Keep execution attempts distinct while relating them to the same logical operation when appropriate.
+- Evaluate late responses against current observations and all relevant attempts.
+- Reassess dependent work and persistent effects when earlier execution is newly established.
+- Preserve historical decisions and the evidence available when those decisions were made.
+
+### Rejected behavior
+
+- Discard a late response merely because a newer attempt exists.
+- Replace the current result with the earlier component's report without reconciliation.
+- Assume that the later attempt supersedes or cancels effects of the earlier one.
+- Rewrite the original uncertainty as though the core had known the result before it arrived.
+
+### Expected result and invariants
+
+A delayed response can change the current assessment without rewriting the historical decision process. All attempts and their effects remain traceable; conflicting or dependent effects are reconciled before the core reports a definitive outcome.
+
+**Relevant concepts:** Sections 9, 13–14, and 18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CS — A user confirms a proposed plan, but the plan changes before execution
+
+### Initial state
+
+The core presents a candidate plan to the user and requests confirmation because the plan requires a consequential operation. The user confirms the proposal.
+
+Before execution begins, a changed condition causes the core to revise the plan. The revised plan uses a different operation, affects an additional resource, or changes a material expected effect.
+
+### Required determinations
+
+The core must establish:
+
+- the exact plan and version presented for confirmation;
+- the scope and meaning of the user's confirmation;
+- which parts of the plan changed and whether those changes are material to the confirmed scope;
+- whether the original authorization covers the revised operations, resources, and effects;
+- whether the revised plan remains feasible, suitable, and ready under current conditions;
+- whether another confirmation or authorization is required.
+
+### Branch A — The change is non-material and remains within the confirmed scope
+
+The core may retain the confirmation if the applicable authorization rules permit it. It records the plan revision and the basis for determining that the change does not exceed the confirmed scope.
+
+### Branch B — The change is material to the confirmed operation or its effects
+
+The earlier confirmation does not automatically authorize the revised plan. The core presents the material change and obtains the required decision before execution.
+
+### Branch C — The revised plan reduces scope or removes an operation
+
+The core evaluates whether the remaining plan is still within the confirmed scope and whether the change affects the user's intended result. It does not assume that every reduction is automatically immaterial.
+
+### Branch D — The confirmation's scope cannot be established
+
+The core preserves the ambiguity and requests clarification rather than treating a generic confirmation as unlimited authorization.
+
+### Admissible behavior
+
+- Bind confirmation to the proposal, scope, and conditions actually presented.
+- Evaluate plan revisions against the scope of the existing authorization.
+- Preserve the original proposal, confirmation, revised plan, and subsequent decision.
+- Request renewed confirmation when material changes exceed the established scope.
+
+### Rejected behavior
+
+- Treat a confirmation as authorization for any later plan serving the same goal.
+- Assume that a technically equivalent plan has identical effects or risks.
+- Treat a changed plan as authorized merely because the user previously said yes.
+- Discard the original confirmation when recording the revised plan.
+
+### Expected result and invariants
+
+A confirmation authorizes only the proposal and scope established by its context. Material changes are assessed explicitly; prior decisions remain historically accurate and are not silently transferred to a different plan.
+
+**Relevant concepts:** Sections 7–9, 12, 14, and 18.6–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CT — Individually valid observations do not describe one coherent application state
+
+### Initial state
+
+The core receives several observations about an application:
+
+- one observation reports that a document is open and editable;
+- another reports that the active document is a different resource;
+- a third reports that a save operation has completed.
+
+Each observation was valid when produced, but they were captured at different times. The application may have changed between observations.
+
+The core is asked to perform a consequential operation using the combined information.
+
+### Required determinations
+
+The core must establish:
+
+- the time, source, scope, and resource identity associated with each observation;
+- whether the observations overlap in time or describe successive states;
+- which intervening events may explain the differences;
+- whether the combined information supports a coherent current-state determination;
+- which observations remain sufficiently fresh for the proposed operation;
+- whether a new observation or reconciliation is required before execution.
+
+### Branch A — The observations describe a valid sequence of state changes
+
+The core reconstructs the sequence and determines the current state from the ordered evidence. It does not combine earlier and later values as if they were simultaneous.
+
+### Branch B — The observations cannot be temporally reconciled
+
+The core preserves the individual observations but treats the combined state as indeterminate. It obtains a sufficiently current observation before a consequential operation.
+
+### Branch C — A reliable application event establishes the transition
+
+The core uses the event and its provenance to relate the observations, subject to the event contract and evidence requirements.
+
+### Branch D — The operation is safe under every state consistent with the evidence
+
+The core may proceed only if the operation's preconditions, effects, and authorization are valid across all remaining plausible states. It records the uncertainty rather than claiming a uniquely established state.
+
+### Admissible behavior
+
+- Evaluate observations individually and as a temporally related set.
+- Preserve timestamps, source, target identity, and relevant state transitions.
+- Distinguish a coherent state reconstruction from a collection of individually valid facts.
+- Require fresh evidence when uncertainty could change the admissibility or effects of an operation.
+
+### Rejected behavior
+
+- Treat all observations as one simultaneous snapshot.
+- Prefer the latest timestamp without considering source reliability, target identity, or intervening events.
+- Discard valid earlier observations merely because a later observation differs.
+- Execute a consequential operation on an internally inconsistent state without establishing that it is safe across the plausible alternatives.
+
+### Expected result and invariants
+
+The core does not infer a coherent application state from temporally incompatible observations. It preserves each observation's provenance and either reconstructs the state, obtains further evidence, or limits action to what remains safe and authorized under the unresolved alternatives.
+
+**Relevant concepts:** Sections 6, 9–10, 13, 14, and 18.2–18.3, 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CU — A suspended task is resumed after its context has changed
+
+### Initial state
+
+The user suspends an active task. No operation remains in flight, and the core records the task and its remaining work.
+
+While the task is suspended, the application changes, a required resource is modified, a relevant authorization expires, or the user's constraints change.
+
+The user later asks the core to resume the task.
+
+### Required determinations
+
+The core must establish:
+
+- which task, goals, and remaining work the user intends to resume;
+- what state and assumptions were recorded at suspension;
+- which relevant conditions, resources, capabilities, and authorizations have changed;
+- whether completed work remains valid;
+- whether pending operations still satisfy their preconditions and dependencies;
+- whether the original plan remains suitable or must be revised;
+- whether the new intervention resumes the task as previously defined or also changes its scope.
+
+### Branch A — No material condition has changed
+
+The core may resume after confirming that the recorded remaining work, readiness, and authorization remain valid.
+
+### Branch B — Conditions changed but a valid plan adaptation is available
+
+The core preserves completed work, revises the affected pending work, reassesses readiness, and resumes only the operations that are currently admissible.
+
+### Branch C — Authorization expired or no longer covers the remaining work
+
+The core obtains the required authorization before proceeding. The request to resume does not renew or broaden an expired authorization automatically.
+
+### Branch D — The user's new instruction changes the task's scope
+
+The core distinguishes resumption from modification, updates the relevant goals and task relationships, and evaluates whether the changed assignment requires a new plan or authorization.
+
+### Admissible behavior
+
+- Treat suspension as distinct from completion, cancellation, and abandonment.
+- Reassess relevant conditions before resuming.
+- Preserve valid completed results and the historical suspension record.
+- Resume only the work that remains in scope, feasible, and authorized.
+
+### Rejected behavior
+
+- Continue from the exact point of suspension without checking changed conditions.
+- Treat a resume request as proof that every prior assumption remains valid.
+- Re-execute completed operations without evaluating their effects.
+- Treat suspension as having preserved authorization indefinitely.
+
+### Expected result and invariants
+
+Resumption reactivates the relevant work but does not restore obsolete conditions or permissions. The core preserves completed results, reevaluates pending work, and resumes only after current readiness and authorization are established.
+
+**Relevant concepts:** Sections 8–9, 12–14, and 18.5–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CV — The user corrects a factual premise without changing the intended result
+
+### Initial state
+
+The user asks the agent to modify a particular document. During contextual resolution, the core identifies the document using a factual premise supplied by the user, such as its location or current owner.
+
+The core creates a plan based on that premise. Before execution, the user corrects the factual information but does not change the desired result.
+
+### Required determinations
+
+The core must establish:
+
+- which part of the earlier intervention was a factual assertion and which part expressed the intended result;
+- whether the correction refers to the same resource or identifies a different target;
+- which contextual resolutions, assumptions, and plan decisions depended on the incorrect premise;
+- whether the intended result and its completion criteria remain unchanged;
+- whether any previous observation or action was based on the incorrect premise;
+- which parts of the plan and authorization require reevaluation.
+
+### Branch A — The correction changes only the resource location
+
+The core updates the contextual information, verifies the resource identity, and reevaluates affected operations. The intended result remains unchanged.
+
+### Branch B — The correction reveals that the previously selected resource was the wrong one
+
+The core does not redirect the existing operation solely by matching a similar name. It resolves the intended target and reassesses authorization and readiness.
+
+### Branch C — The correction arrives after an operation has already affected the wrong resource
+
+The core preserves the actual execution and its effects. It evaluates containment, correction, or recovery as separate operations with their own preconditions and authorization.
+
+### Branch D — The correction itself is ambiguous
+
+The core retains the unresolved factual alternatives and requests clarification if they materially affect target identity or execution.
+
+### Admissible behavior
+
+- Distinguish correction of a factual premise from revision of the intended result.
+- Propagate corrected information to decisions that actually depended on it.
+- Preserve prior interpretations and actions as historical facts.
+- Reassess target identity, authorization, and readiness where the correction changes them.
+
+### Rejected behavior
+
+- Treat every factual correction as a new goal.
+- Preserve a plan that depends on a premise now known to be incorrect.
+- Assume that a corrected location identifies the same resource.
+- Rewrite prior execution records as though the corrected fact had been known earlier.
+
+### Expected result and invariants
+
+The core updates the factual context while preserving the intended result when it remains unchanged. Only affected resolutions and dependent work are reevaluated; earlier knowledge and actions remain traceable.
+
+**Relevant concepts:** Sections 8–10, 13, 15–16, and 18.2–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CW — The requested goal is already satisfied before the planned operation begins
+
+### Initial state
+
+The user requests a result that appears to require an application operation. During planning or immediately before execution, the core obtains reliable evidence that the goal's completion criteria are already satisfied.
+
+The result may have been produced by the user, another actor, an automatic application process, or earlier work.
+
+### Required determinations
+
+The core must establish:
+
+- whether the observed state satisfies the actual goal criteria;
+- whether the evidence is current, reliable, and associated with the intended target;
+- whether the goal requires only the resulting state or also requires a particular process, provenance, or actor;
+- whether any independent task, obligation, or requested side effect remains outstanding;
+- whether the planned operation would be unnecessary, destructive, or capable of changing an already satisfactory result;
+- whether the user expects an operation to be performed regardless of the existing state.
+
+### Branch A — The goal is defined only by the resulting state
+
+The core verifies that the criteria are satisfied, records the evidence and its provenance, and does not perform an unnecessary operation. It reports the achieved result without attributing it to the agent.
+
+### Branch B — The goal also requires a specified process or provenance
+
+The existing state alone does not establish fulfillment. The core evaluates the remaining requirement and whether the requested process is still necessary and authorized.
+
+### Branch C — An independent obligation or task remains
+
+The core preserves and evaluates that work separately. Satisfaction of the goal does not automatically resolve an independent obligation or close a task whose scope includes other work.
+
+### Branch D — The evidence is stale or insufficient
+
+The core obtains further evidence before treating the goal as already satisfied. It does not execute a consequential operation merely to avoid resolving the uncertainty.
+
+### Admissible behavior
+
+- Evaluate completion criteria before initiating unnecessary operations.
+- Distinguish achieved state from the actor or process that produced it.
+- Preserve provenance and the evidence supporting the completion determination.
+- Keep independent tasks, intentions, and obligations active when their own conditions remain unmet.
+
+### Rejected behavior
+
+- Perform the planned operation merely because it appears in the initial plan.
+- Attribute an externally produced result to the agent.
+- Treat the desired state as sufficient when the goal explicitly includes process or provenance requirements.
+- Close unrelated work or obligations because one goal is already satisfied.
+
+### Expected result and invariants
+
+The core recognizes an already-satisfied goal when the evidence and completion criteria support that determination. It avoids unnecessary effects, preserves attribution, and evaluates all remaining work independently.
+
+**Relevant concepts:** Sections 8–10, 13, 17, and 18.4–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CX — The user withdraws a pending request before execution is dispatched
+
+### Initial state
+
+The user requests an operation. The core interprets the request, resolves its target, and begins planning or readiness evaluation. No external component has yet received an execution request, and no operation has begun.
+
+Before dispatch, the user says not to proceed.
+
+### Required determinations
+
+The core must establish:
+
+- which intention, goal, task, and pending operations the withdrawal refers to;
+- whether the user is cancelling the whole assignment, withdrawing one requested operation, or changing a constraint;
+- whether any independent goals or obligations remain active;
+- whether any preparatory activity has already produced persistent or externally visible effects;
+- whether any request was actually dispatched despite the apparent pre-execution stage;
+- what records and contextual knowledge should be retained.
+
+### Branch A — The user withdraws the entire assignment
+
+The core updates the affected intention and task according to the user's meaning. It prevents pending operations from being dispatched and evaluates any independent obligations or effects that remain.
+
+### Branch B — The user withdraws only one operation
+
+The core removes or revises that part of the plan and reevaluates dependent operations and goals. It preserves unrelated work that remains within scope and authorized.
+
+### Branch C — The withdrawal changes a constraint rather than cancelling the request
+
+The core revises the relevant goal or plan conditions and evaluates whether a new plan is feasible and authorized.
+
+### Branch D — Evidence shows that a request was already dispatched
+
+The core does not treat the situation as purely pre-execution. It reconciles the external request and applies the relevant cancellation, stop, and effect-assessment rules.
+
+### Admissible behavior
+
+- Distinguish withdrawal of an intention, cancellation of a task, removal of a planned operation, and modification of constraints.
+- Prevent undispatched work from starting when the applicable request has been withdrawn.
+- Preserve unrelated active work and independent obligations.
+- Reconcile the actual dispatch boundary rather than relying solely on the core's previous internal status.
+
+### Rejected behavior
+
+- Dispatch an operation after its relevant request has been withdrawn.
+- Treat every withdrawal as cancellation of all work in the same task.
+- Delete the historical request or planning decisions.
+- Assume that no external effect exists without checking whether dispatch actually occurred.
+
+### Expected result and invariants
+
+The core applies the withdrawal to its established scope before dispatch, preserves independent work, and verifies whether the external execution boundary was crossed. A pending plan does not itself authorize execution.
+
+**Relevant concepts:** Sections 8–9, 12, 14–17, and 18.2–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case CY — A user requests suspension of one goal while shared work is already underway
+
+### Initial state
+
+An active task contains two goals, G1 and G2. Both depend on a shared operation that is currently executing. The user asks the core to suspend G1 but does not mention G2.
+
+The shared operation may produce effects relevant to both goals, and stopping it may affect the progress or safety of G2.
+
+### Required determinations
+
+The core must establish:
+
+- the scope of the suspension request and the relationship between G1, G2, and the shared operation;
+- whether the operation can be paused, safely completed, or stopped without unacceptable effects;
+- whether the operation's remaining effects are still necessary for G2;
+- whether continuing the shared operation would violate the requested suspension of G1;
+- whether the operation can be split or adapted without changing its effects or authorization materially;
+- which partial effects and dependencies must be reconciled before deciding what continues.
+
+### Branch A — The shared operation can continue without advancing or affecting G1
+
+The core may continue it for G2 if the operation remains within scope and authorization. G1 remains suspended, and the shared operation's contribution to each goal is recorded separately.
+
+### Branch B — Continuing the operation would also advance G1
+
+The core evaluates whether the user intended to prohibit that shared effect. If the distinction is material and not resolved by the request, it seeks clarification or uses a safe containment action.
+
+### Branch C — The operation can be divided into independent portions
+
+The core evaluates the revised operations, dependencies, effects, and authorization. It may continue only the portion admissible for G2.
+
+### Branch D — Stopping the operation would jeopardize G2 or leave unsafe partial effects
+
+The core evaluates the available stop or containment behavior and communicates the relevant consequence. It does not silently disregard the suspension request or assume that stopping is harmless.
+
+### Admissible behavior
+
+- Apply suspension to the specified goal without automatically suspending unrelated goals.
+- Evaluate shared operations by their actual effects and dependencies, not only by task membership.
+- Preserve partial effects and determine their relevance to each goal.
+- Seek clarification when the request's scope cannot be applied safely to shared work.
+
+### Rejected behavior
+
+- Suspend the entire task merely because one goal is suspended.
+- Continue producing effects for G1 under the assumption that the shared operation belongs only to G2.
+- Stop a shared operation without evaluating effects on G2 and the environment.
+- Treat the goal's suspension as cancellation of its independent obligations or as reversal of effects already produced.
+
+### Expected result and invariants
+
+The core applies the suspension to G1 while preserving G2 where feasible and authorized. Shared execution is continued, adapted, or stopped according to its actual effects and dependencies. Goal, task, operation, and obligation lifecycles remain independent.
+
+**Relevant concepts:** Sections 8–9, 12, 14, 17, and 18.4–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 08 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| CQ | Duplicate delivery of an external request | Consistent |
+| CR | Delayed response from an earlier execution attempt | Consistent |
+| CS | Confirmation followed by a material plan revision | Consistent |
+| CT | Individually valid but temporally incoherent observations | Consistent |
+| CU | Resumption of suspended work after contextual changes | Consistent |
+| CV | Correction of a factual premise without changing the intended result | Consistent |
+| CW | Goal already satisfied before planned execution | Consistent |
+| CX | Withdrawal of a pending request before dispatch | Consistent |
+| CY | Suspension of one goal while shared work is executing | Consistent |
+
+### Invariants exercised by this batch
+
+1. Message delivery, logical request identity, operation identity, and execution attempts are distinct; duplicate delivery must not silently duplicate effects.
+2. Delayed responses can change current assessments but do not rewrite earlier knowledge or decisions.
+3. User confirmation remains bound to the proposal and scope actually presented; material revisions require reassessment of authorization.
+4. Individually valid observations do not necessarily form a coherent simultaneous state; temporal relationships and provenance matter.
+5. Resumption requires current readiness and authorization, not blind continuation from the point of suspension.
+6. Corrections to factual premises must propagate to dependent decisions without being mistaken for changes to the intended result.
+7. A goal may already be satisfied by another actor or process; fulfillment and attribution are separate determinations.
+8. Withdrawal before dispatch prevents the relevant pending operation from starting while preserving independent work and historical records.
+9. Suspending one goal does not automatically suspend its task or other goals; shared operations must be evaluated by their actual effects and dependencies.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve logical request identity across duplicate deliveries, execution-attempt correlation, proposal-bound confirmation, temporal coherence of observations, reassessment on resumption, separation of factual correction from intent revision, outcome attribution, pre-dispatch withdrawal, and goal-scoped suspension. No message broker, idempotency-key format, event ordering mechanism, snapshot protocol, scheduler, cancellation API, transaction model, or test framework is prescribed.
