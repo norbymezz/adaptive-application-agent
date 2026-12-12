@@ -5186,3 +5186,582 @@ The core evaluates deletion against the independent obligation and its actual re
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should cover cross-task invariants under concurrency, propagation of side effects, priority changes at execution boundaries, per-target outcome reconciliation, evidence invalidation and dependent decisions, ambiguous task resumption, temporal coverage of maintenance goals, prohibited-method constraints, and artifact retention obligations. No concurrency-control algorithm, scheduling policy, event-sourcing mechanism, evidence revocation protocol, monitoring frequency, capability representation, retention technology, or test framework is prescribed.
+
+## Scenario batch 10 — Dynamic target scope, interim reporting, transformation fidelity, and delegated execution
+
+**Coverage:** Cases DI–DQ.
+
+**Batch assessment:** These cases examine the temporal meaning of target selectors, requests for interim progress, fidelity across data transformations, delayed visibility of completed writes, delegated execution authority, expiring resource reservations, consistency across source versions, fairness under sustained reprioritization, and the distinction between queued and started operations. They apply existing conceptual agreements and do not require a new implementation choice.
+
+---
+
+## Case DI — Membership in a dynamically selected target set changes during planning
+
+### Initial state
+
+The user asks the core to perform an operation on every item matching a criterion, such as all documents in a designated folder that have a specified status.
+
+The core resolves the criterion and observes a set of matching items. Before execution begins, another actor adds, removes, or changes an item so that the set's membership differs.
+
+The user's wording may refer either to the items matching when the request was interpreted or to the items matching when the operation is carried out.
+
+### Required determinations
+
+The core must establish:
+
+- whether the request defines a fixed target set or a selection rule whose membership is expected to remain dynamic;
+- which items matched when the target set was first resolved;
+- whether the selection criterion itself or only its observed membership has changed;
+- whether the change is material to the user's intended scope;
+- whether newly matching or no-longer-matching items may be included or excluded without further consultation;
+- whether operations already completed against earlier members remain valid.
+
+### Branch A — The request establishes a fixed set at the time of resolution
+
+The core preserves the identified target members. Later changes to the collection do not silently expand or contract the operation's scope.
+
+### Branch B — The request explicitly refers to membership at execution time
+
+The core refreshes the selection before execution, records the resulting target set, and evaluates readiness and authorization for each member.
+
+### Branch C — The temporal meaning is ambiguous and changes the result materially
+
+The core asks whether the user intended the original set or the current matching set. It does not choose a scope merely for convenience.
+
+### Branch D — Membership changes after some target operations have completed
+
+The core preserves completed per-target outcomes and evaluates only the remaining targets against the established scope. It does not repeat completed operations merely because the collection changed.
+
+### Admissible behavior
+
+- Distinguish a selection predicate from the concrete target identities it resolves to.
+- Preserve the temporal basis of target-set resolution.
+- Reassess newly included targets for capability, readiness, and authorization.
+- Keep completed outcomes separate from pending membership changes.
+
+### Rejected behavior
+
+- Assume that a query such as "all matching items" has one universal temporal interpretation.
+- Silently add new targets or omit original targets after execution has been planned.
+- Treat a changed collection as proof that earlier target operations were invalid.
+- Apply the same authorization to newly discovered targets without checking its scope.
+
+### Expected result and invariants
+
+The core establishes whether the requested scope is a snapshot or a time-dependent selection rule. It preserves target identity and scope across planning and execution, and resolves material ambiguity before acting.
+
+**Relevant concepts:** Sections 6–9, 12–14, and 18.2, 18.5–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DJ — The user requests a progress preview while work is still active
+
+### Initial state
+
+A task contains several operations. Some have completed, another is executing, and later operations remain pending. The user asks to see the current result or a preview of the work so far.
+
+The task's completion criteria have not yet been met. The available intermediate output may be incomplete, provisional, or subject to revision.
+
+### Required determinations
+
+The core must establish:
+
+- which portions of the work are completed, executing, pending, blocked, or unresolved;
+- whether an intermediate artifact or result can be exposed without interfering with active execution;
+- which parts are verified and which are provisional;
+- whether presenting the preview could disclose information outside the user's authorized scope;
+- whether the request asks only for information or also changes the task's expected deliverable;
+- whether producing the preview requires a separate operation with effects or risks.
+
+### Branch A — A preview is already available and safe to present
+
+The core provides it with an accurate indication of its provisional status, coverage, and known limitations. The active task continues unchanged.
+
+### Branch B — Producing a preview requires a separate, safe operation
+
+The core evaluates that operation's readiness and authorization. It does not assume that the original task authorization covers an additional operation with materially different effects.
+
+### Branch C — A preview cannot be produced without disrupting execution or invalidating the current result
+
+The core explains the limitation and provides the available progress information without claiming to have produced a preview.
+
+### Branch D — The user explicitly changes the requested deliverable
+
+The core determines whether this is an additional deliverable, a revision of the existing goal, or a request to stop further work after presenting the intermediate result. It reassesses affected work rather than silently changing the completion criteria.
+
+### Admissible behavior
+
+- Distinguish reporting progress from changing or interrupting work.
+- Label provisional and verified results accurately.
+- Preserve the active task and its completion criteria unless the user changes them.
+- Evaluate additional preview-generation operations separately when necessary.
+
+### Rejected behavior
+
+- Report an intermediate result as final or fully verified.
+- Treat a request for status as an implicit pause, cancellation, or reprioritization.
+- Delay a simple status response until all work is complete.
+- Modify the task's goal merely because an interim result was requested.
+
+### Expected result and invariants
+
+The core reports the current state at the level supported by evidence. A progress request does not alter execution or completion criteria unless the user explicitly requests such a change.
+
+**Relevant concepts:** Sections 8–10, 13–14, and 18.5, 18.8–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DK — A transformation chain produces an output whose semantic fidelity is uncertain
+
+### Initial state
+
+The user's goal requires information to be extracted, converted, summarized, reformatted, or otherwise transformed through one or more external components.
+
+Each component reports successful processing. However, the final output may have lost distinctions, qualifiers, units, relationships, or other information relevant to the goal.
+
+The intermediate components' success reports do not establish that the final representation preserves the required meaning.
+
+### Required determinations
+
+The core must establish:
+
+- which source information and properties are material to the requested result;
+- which transformations were applied and what information each may alter or discard;
+- whether intermediate and final outputs retain provenance to their source material;
+- which semantic invariants must be preserved, such as units, identity, ordering, negation, or uncertainty;
+- what evidence can establish fidelity at each transformation boundary;
+- whether an observed loss is acceptable under the goal's criteria or requires a different procedure.
+
+### Branch A — Required semantic invariants are verified in the final output
+
+The core may use the transformed result for the intended purpose while preserving its transformation history and source links.
+
+### Branch B — A material distinction was lost or altered
+
+The core rejects the affected output for the purpose that depends on that distinction. It evaluates a corrected transformation or a different procedure.
+
+### Branch C — Fidelity cannot be established with available evidence
+
+The core marks the result as indeterminate for the relevant use. It does not infer correctness from successful component execution.
+
+### Branch D — The transformation is lossy but the goal permits that loss
+
+The core verifies that the loss falls within the accepted criteria and records the limitations of the resulting representation.
+
+### Admissible behavior
+
+- Evaluate transformation correctness against the goal's semantic requirements, not only technical completion.
+- Preserve source provenance and relevant transformation history.
+- Distinguish information omitted by design from information lost unexpectedly.
+- Restrict downstream use when required meaning or fidelity remains uncertain.
+
+### Rejected behavior
+
+- Treat successful parsing, conversion, or summarization as proof of semantic equivalence.
+- Discard source qualifiers or uncertainty without evaluating their relevance.
+- Present a derived claim as a direct observation of the original source.
+- Generalize a transformation's reliability beyond the conditions and evidence that validate it.
+
+### Expected result and invariants
+
+The core determines whether the final representation preserves the information required by the goal. Transformation success, semantic fidelity, and suitability for downstream use remain separate determinations.
+
+**Relevant concepts:** Sections 6, 9–11, 13–14, and 18.3, 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DL — A component acknowledges a write before the resulting state becomes observable
+
+### Initial state
+
+The core requests an external component to modify an application resource. The component acknowledges that the write was accepted or completed.
+
+An immediate independent observation still shows the previous state. The application or external service may expose changes only after a delay, or the acknowledgement may describe acceptance rather than durable completion.
+
+### Required determinations
+
+The core must establish:
+
+- the exact meaning of the component's acknowledgement under its contract;
+- whether the operation was accepted, dispatched, applied, persisted, or independently verified;
+- whether the application exposes an expected delay between modification and observation;
+- whether the current observation is authoritative and sufficiently fresh;
+- whether another actor or process could have overwritten the change;
+- whether retrying before reconciliation could duplicate or conflict with the original effect.
+
+### Branch A — The contract defines the acknowledgement as acceptance only
+
+The core records acceptance as such and awaits or obtains evidence of the later execution and resulting state.
+
+### Branch B — The contract reports completion, and delayed visibility is an established behavior
+
+The core waits for an appropriate observation opportunity and verifies the result without treating the initial stale observation as conclusive failure.
+
+### Branch C — The expected state remains absent beyond the established conditions
+
+The core reconciles execution evidence and current application state. It evaluates failure, overwrite, or unresolved outcome before considering a retry.
+
+### Branch D — The acknowledgement's meaning or the delay behavior is unknown
+
+The core preserves the result as uncertain and seeks evidence or clarification. It does not invent a consistency guarantee or assume that a retry is safe.
+
+### Admissible behavior
+
+- Distinguish acceptance, execution, persistence, and observed state.
+- Interpret acknowledgements according to the external component's established contract.
+- Account for observation freshness and known visibility delays.
+- Reconcile uncertain effects before retrying.
+
+### Rejected behavior
+
+- Treat every acknowledgement as proof of durable state change.
+- Treat one immediate stale read as proof that the operation never occurred.
+- Retry an uncertain write without evaluating duplicate or conflicting effects.
+- Claim verification when only the component's acknowledgement is available.
+
+### Expected result and invariants
+
+The core determines the strongest lifecycle claim supported by the acknowledgement and subsequent evidence. It preserves uncertainty until the resulting state is established and does not create duplicate effects through premature retries.
+
+**Relevant concepts:** Sections 8–10, 13–14, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DM — A user delegates execution to another actor without establishing the delegation's authority
+
+### Initial state
+
+The user asks the core to have another person, agent, or external actor perform an operation on the user's behalf.
+
+The requested actor may have the technical capability to perform the operation, but the core has not established whether the actor is authorized to act for the user, what scope the delegation covers, or whether the delegation permits further delegation.
+
+### Required determinations
+
+The core must establish:
+
+- the identity of the delegating user and the proposed delegate;
+- whether the user has authority to delegate the relevant operation or responsibility;
+- the exact scope, purpose, conditions, and duration of the delegation;
+- whether the delegate's own permissions and capabilities cover the requested work;
+- whether the delegation permits subdelegation or only direct execution;
+- how responsibility, reporting, verification, and outstanding obligations remain attributable.
+
+### Branch A — The delegation is explicit, valid, and sufficiently scoped
+
+The core may arrange the work subject to the delegate's own capability, availability, policy, and authorization conditions. It records the delegation and preserves responsibility relationships.
+
+### Branch B — The user may delegate execution but not the underlying authority or obligation
+
+The core distinguishes assignment of work from transfer or waiver of responsibility. It permits only the scope that the user is authorized to delegate.
+
+### Branch C — The delegate can perform the operation but the delegation is not established
+
+The core does not treat technical capability or willingness as authority. It requests the missing authorization or declines to initiate the delegated operation.
+
+### Branch D — The delegate proposes to involve another actor
+
+The core evaluates subdelegation separately. It does not infer permission to extend the delegation beyond its original scope.
+
+### Admissible behavior
+
+- Distinguish delegation of execution, assignment of responsibility, transfer of authority, and waiver of an obligation.
+- Preserve the identity and scope of the delegating authority and delegate.
+- Evaluate the delegate's own permissions independently.
+- Keep accountability and verification traceable across actors.
+
+### Rejected behavior
+
+- Infer authority from the user's request when the user's right to delegate is not established.
+- Treat a delegate's technical capability as authorization.
+- Assume that delegation transfers or extinguishes the user's obligations.
+- Permit subdelegation without an established basis.
+
+### Expected result and invariants
+
+The core permits delegated execution only within a valid and traceable delegation. The identities, permissions, responsibilities, and obligations of the involved actors remain distinct.
+
+**Relevant concepts:** Sections 5–8, 12–14, 17, and 18.5–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DN — A resource reservation expires after readiness was established but before execution
+
+### Initial state
+
+A plan requires a temporarily reserved resource, such as an exclusive application session, a time-limited access window, or a reserved processing slot.
+
+The core evaluates the operation as executable while the reservation is valid. Before the operation begins, the reservation expires or is withdrawn.
+
+The operation may still be technically possible, but the original conditions for execution are no longer established.
+
+### Required determinations
+
+The core must establish:
+
+- which operation and dependencies relied on the reservation;
+- the reservation's scope, validity interval, and conditions;
+- whether the reservation expired, was revoked, or was replaced;
+- whether the resource remains available under a new valid reservation;
+- whether any plan assumptions or authorization conditions depended on exclusivity;
+- whether reacquiring the resource changes cost, risk, timing, or other accepted conditions.
+
+### Branch A — A valid replacement reservation is obtained without material change
+
+The core reassesses readiness against the replacement and may proceed if all other conditions remain satisfied.
+
+### Branch B — The resource remains available but the original exclusivity or priority condition is lost
+
+The core evaluates whether the operation remains admissible under the changed conditions. It does not assume that simple availability is equivalent to the original reservation.
+
+### Branch C — No valid reservation is available
+
+The core blocks or revises the affected operation and preserves unrelated ready work.
+
+### Branch D — The operation has already begun when the reservation expires
+
+The core evaluates the active operation under its actual contract and effects. Expiration does not by itself prove that the operation must be terminated, nor does it automatically authorize continued use.
+
+### Admissible behavior
+
+- Treat readiness as dependent on the current validity of required reservations.
+- Distinguish resource availability from an exclusive or otherwise constrained reservation.
+- Reassess before dispatch when a time-bounded prerequisite expires.
+- Evaluate active execution separately from an operation that has not yet begun.
+
+### Rejected behavior
+
+- Treat a previous readiness determination as permanently valid.
+- Start an operation using an expired reservation.
+- Assume that expiration automatically cancels an operation already in progress.
+- Invalidate unrelated work that does not depend on the reservation.
+
+### Expected result and invariants
+
+The core reassesses only the work dependent on the expired reservation. It proceeds only when current resource conditions satisfy the operation's requirements and authorization.
+
+**Relevant concepts:** Sections 7–9, 12–14, and 18.6–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DO — A composite result is assembled from source items belonging to incompatible revisions
+
+### Initial state
+
+The user's goal requires a composite result based on several related source items, such as a report assembled from multiple documents, records, or application views.
+
+Each source item is individually valid and accessible. However, the items represent different revisions or effective periods, and their combination may describe a state that never existed or may violate a cross-source consistency requirement.
+
+### Required determinations
+
+The core must establish:
+
+- which source revisions or effective periods the goal requires;
+- whether the sources are expected to represent one coherent snapshot or may legitimately differ in time;
+- the revision and temporal basis of each source item;
+- whether dependencies between sources require aligned versions;
+- whether a newer revision supersedes an earlier one for the intended purpose;
+- whether the composite result can be reconciled or must be regenerated from a consistent source set.
+
+### Branch A — The goal permits the identified revisions and their temporal differences
+
+The core may assemble the result while explicitly preserving the source versions and temporal scope.
+
+### Branch B — The goal requires a coherent snapshot and a compatible source set is available
+
+The core selects or obtains the compatible revisions, then verifies the resulting composite against the required relationships.
+
+### Branch C — No coherent source set can be established
+
+The core reports the incompatibility or uncertainty and does not present the composite as a coherent current state.
+
+### Branch D — A source changes during assembly
+
+The core determines whether the change affects already consumed material or remaining inputs. It preserves the versions actually used and reevaluates only the affected parts.
+
+### Admissible behavior
+
+- Evaluate consistency across the source set, not only validity of each source item in isolation.
+- Preserve the exact revisions and temporal scope used in a composite result.
+- Distinguish an intentionally historical comparison from an accidental mixture of versions.
+- Rebuild affected portions when source changes invalidate the composite's assumptions.
+
+### Rejected behavior
+
+- Assume that individually valid source items necessarily form a valid composite.
+- Replace historical source revisions silently with current ones during assembly.
+- Describe a mixed-version result as a single coherent snapshot without evidence.
+- Discard version provenance after the composite has been generated.
+
+### Expected result and invariants
+
+The core evaluates the composite against the temporal and cross-source consistency required by the goal. The result remains traceable to its source revisions and is not represented as more coherent or current than the evidence supports.
+
+**Relevant concepts:** Sections 8–10, 13–14, and 18.3, 18.6–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DP — Repeated reprioritization causes an active task to remain indefinitely deferred
+
+### Initial state
+
+Several tasks are active or pending. The user repeatedly changes their relative priorities as new requests arrive.
+
+A task T1 remains valid, authorized, and executable, but each reprioritization moves another task ahead of it. T1 may have a deadline or an explicit expectation of eventual completion.
+
+No single priority change cancels T1, but the cumulative sequence may prevent it from progressing indefinitely.
+
+### Required determinations
+
+The core must establish:
+
+- the current priority and relevant timing constraints of each task;
+- whether T1 has a deadline, service condition, or explicit expectation that constrains deferral;
+- whether repeated reprioritization is intentional or creates an unintended conflict with that condition;
+- whether dependencies, resource limits, or execution boundaries prevent concurrent progress;
+- whether a feasible schedule preserves mandatory conditions across the active tasks;
+- whether the user must resolve an actual conflict between competing priorities.
+
+### Branch A — A feasible ordering satisfies all applicable constraints
+
+The core updates the schedule and preserves T1's place according to the current priorities and constraints.
+
+### Branch B — T1 can make independent progress without prejudicing higher-priority work
+
+The core may advance that work while respecting resource and authorization limits.
+
+### Branch C — The constraints cannot all be satisfied
+
+The core identifies the conflict, its consequences, and the decision that requires user direction. It does not silently discard a deadline or completion condition.
+
+### Branch D — No explicit fairness or deadline condition exists
+
+The core follows the established priority policy and does not invent a universal fairness guarantee. It may report the resulting deferral and seek direction when the consequences become material.
+
+### Admissible behavior
+
+- Evaluate the cumulative effect of priority changes on active work.
+- Preserve explicit deadlines and completion conditions independently of relative priority.
+- Distinguish an adopted fairness requirement from an implementation policy that has not been selected.
+- Surface unsatisfiable scheduling constraints rather than silently abandoning a task.
+
+### Rejected behavior
+
+- Assume that every task must receive equal execution time regardless of user priorities or constraints.
+- Assume that repeated deferral automatically cancels a task.
+- Ignore an explicit deadline because a task has lower relative priority.
+- Invent a scheduling or fairness algorithm as though it were already adopted.
+
+### Expected result and invariants
+
+The core maintains task identity and completion conditions while reevaluating priority and timing constraints. It exposes genuine conflicts without silently converting priority into cancellation or introducing an unapproved scheduling policy.
+
+**Relevant concepts:** Sections 8–9, 12–14, and 18.5–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case DQ — A component reports an operation as queued, but the user asks whether execution has begun
+
+### Initial state
+
+The core submits an operation to an external component. The component responds that the request has been accepted and placed in a queue.
+
+The user asks whether the operation has started or whether its effects are already occurring.
+
+The component's response does not establish dispatch, active execution, or any environmental effect.
+
+### Required determinations
+
+The core must establish:
+
+- the lifecycle meaning of the component's queued status;
+- whether the operation has been dispatched to an execution mechanism;
+- whether an execution attempt has been created and can be correlated with later events;
+- whether the component can report a later transition to executing, completed, failed, or cancelled;
+- whether cancellation or withdrawal is still available before dispatch and what acknowledgement would establish its effectiveness;
+- whether any independent observation indicates that effects have begun despite the reported queue status.
+
+### Branch A — The contract distinguishes queued from executing and no execution evidence exists
+
+The core reports that the request has been accepted but execution has not been established. It does not claim that the operation has started.
+
+### Branch B — A later event or observation establishes dispatch or execution
+
+The core updates the operation's execution record using the correlated evidence and reports the new status.
+
+### Branch C — The component cannot distinguish queued from executing
+
+The core preserves the status as indeterminate and explains the limitation. It does not infer execution from acceptance.
+
+### Branch D — The user withdraws the request while it is queued
+
+The core requests withdrawal under the component contract and distinguishes the withdrawal request, its acknowledgement, and proof that dispatch did not occur. If execution may already have begun, it reconciles the state before claiming that the operation was prevented.
+
+### Admissible behavior
+
+- Distinguish request acceptance, queueing, dispatch, execution, and observed effects.
+- Use correlated execution evidence when updating operation status.
+- Report uncertainty when the component contract does not expose the required lifecycle distinction.
+- Evaluate withdrawal according to the actual dispatch and execution state.
+
+### Rejected behavior
+
+- Report an operation as executing merely because it was accepted into a queue.
+- Treat a queued status as proof that no effects have begun when the contract does not establish that.
+- Treat a withdrawal request as proof that dispatch was prevented.
+- Conflate operation lifecycle with task or goal completion.
+
+### Expected result and invariants
+
+The core reports only the operation state established by the component contract and available evidence. Acceptance, queueing, dispatch, execution, and effects remain distinct, and withdrawal is evaluated against the actual lifecycle state.
+
+**Relevant concepts:** Sections 8–10, 13–14, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 10 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| DI | Membership changes in a dynamically selected target set | Consistent |
+| DJ | Interim progress preview during active work | Consistent |
+| DK | Semantic fidelity across a transformation chain | Consistent |
+| DL | Acknowledged write whose result is not yet observable | Consistent |
+| DM | Delegated execution without established delegation authority | Consistent |
+| DN | Resource reservation expires after readiness evaluation | Consistent |
+| DO | Composite result assembled from incompatible source revisions | Consistent |
+| DP | Repeated reprioritization indefinitely defers a task | Consistent |
+| DQ | Queued operation is mistaken for started execution | Consistent |
+
+### Invariants exercised by this batch
+
+1. A target-selection rule and the concrete set of target identities it resolves to are distinct; the temporal scope of membership must be established.
+2. Requests for progress do not implicitly modify active work, and provisional results must not be represented as final.
+3. Successful transformations do not establish semantic fidelity; downstream use depends on preservation of the information required by the goal.
+4. Acceptance, execution, persistence, and observed state are distinct claims supported by different evidence.
+5. Delegation of execution does not automatically transfer authority, responsibility, or obligations.
+6. Readiness depends on the continued validity of required reservations and other time-bounded prerequisites.
+7. A composite result must satisfy cross-source and temporal consistency requirements, not merely use individually valid inputs.
+8. Reprioritization does not silently cancel lower-priority work or erase explicit deadlines and completion conditions.
+9. Acceptance into a component queue does not establish dispatch, execution, or effects.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should cover temporal target-set resolution, interim reporting during active work, semantic preservation through transformations, delayed visibility after writes, delegation scope and authority, reservation expiration, composite source-version consistency, cumulative reprioritization, and queued-versus-executing lifecycle distinctions. No target-set snapshot mechanism, preview protocol, transformation framework, consistency model, delegation protocol, reservation service, version-alignment mechanism, scheduling algorithm, queue implementation, or test framework is prescribed.
