@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 namespace WindowsNotepadInsertion;
@@ -40,7 +39,26 @@ public static class InputExecutor
         }
 
         uint accepted = Native.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Native.INPUT>());
-        int error = Marshal.GetLastWin32Error();
+        int submissionError = Marshal.GetLastWin32Error();
+
+        bool cleanupAttempted = false;
+        int cleanupAccepted = 0;
+        int cleanupError = 0;
+
+        // If the accepted prefix ends after a key-down event, release only that key.
+        // This is cleanup, not completion or retry of the text payload.
+        if ((accepted % 2) == 1)
+        {
+            cleanupAttempted = true;
+            char lastAcceptedCodeUnit = inputs[(int)accepted - 1].Data.Keyboard.ScanCode;
+            var keyUp = CreateInput(lastAcceptedCodeUnit, KeyEventUnicode | KeyEventKeyUp);
+            uint cleanupResult = Native.SendInput(1, [keyUp], Marshal.SizeOf<Native.INPUT>());
+            cleanupAccepted = (int)cleanupResult;
+            cleanupError = Marshal.GetLastWin32Error();
+
+            if (cleanupResult != 1)
+                diagnostics.Add("No se pudo confirmar la liberación del último modificador Unicode sintético.");
+        }
 
         return new InputExecutionResult
         {
@@ -48,8 +66,11 @@ public static class InputExecutor
             AcceptedEventCount = (int)accepted,
             SubmissionStarted = true,
             SubmissionCompleted = accepted == inputs.Length,
-            NativeErrorCode = error,
+            NativeErrorCode = submissionError,
             SubmittedAt = DateTimeOffset.UtcNow,
+            CleanupAttempted = cleanupAttempted,
+            CleanupAccepted = cleanupAccepted,
+            CleanupErrorCode = cleanupError,
             Diagnostics = diagnostics
         };
     }

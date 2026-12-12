@@ -66,6 +66,9 @@ public sealed class InputExecutionResult
     public bool SubmissionStarted { get; init; }
     public bool SubmissionCompleted { get; init; }
     public int NativeErrorCode { get; init; }
+    public bool CleanupAttempted { get; init; }
+    public int CleanupAccepted { get; init; }
+    public int CleanupErrorCode { get; init; }
     public DateTimeOffset? SubmittedAt { get; init; }
     public List<string> Diagnostics { get; init; } = [];
 }

@@ -69,7 +69,7 @@ The initial document is restricted to ASCII in this first battery so the UTF-16 
 - A held Shift, Ctrl, Alt, or Windows key blocks submission.
 - The runner makes one `SendInput` call for the complete payload.
 - It records requested and accepted event counts and the native error code.
-- It never retries, completes a partial submission, changes focus, moves the caret, or uses the clipboard.
+- It never retries or completes a partial submission, changes focus, moves the caret, or uses the clipboard. If an odd partial event count leaves a synthetic Unicode key-down unmatched, it sends only that key's key-up as cleanup and records the cleanup result.
 - Full event acceptance is not treated as proof of insertion.
 
 ## Outcome classification
