@@ -100,7 +100,7 @@ artifacts/notepad-insertion/
   batch-summary.csv
   runs/
     <run-id>/
-      B1-ascii.json
+      B1.json
 ```
 
 Each JSON report retains the initial snapshot, precondition evaluations, authorization, final pre-submission snapshot, native input result, post-action snapshot, exact verification, differences, and final outcome. The cumulative CSV is reconstructible from individual reports.

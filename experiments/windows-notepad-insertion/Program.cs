@@ -8,6 +8,9 @@ internal static class Program
     private static readonly string FixturesRoot = Path.Combine(AppContext.BaseDirectory, "fixtures");
     private static readonly string ReportsRoot = Path.Combine(Environment.CurrentDirectory, "artifacts", "notepad-insertion");
 
+    // ------------------------------------------------------------
+    // 1. Entry point and fixture-only validation
+    // ------------------------------------------------------------
     [STAThread]
     private static int Main(string[] args)
     {
@@ -67,6 +70,9 @@ internal static class Program
         }
     }
 
+    // ------------------------------------------------------------
+    // 2. Target window selection
+    // ------------------------------------------------------------
     private static NotepadWindow? SelectWindow(IReadOnlyList<NotepadWindow> windows)
     {
         Console.WriteLine();
@@ -83,6 +89,9 @@ internal static class Program
         return null;
     }
 
+    // ------------------------------------------------------------
+    // 3. Individual test lifecycle
+    // ------------------------------------------------------------
     private static int RunSingle(LoadedFixture[] fixtures, NotepadWindow target)
     {
         Console.Write("ID de prueba (B1-B7): ");
@@ -125,6 +134,9 @@ internal static class Program
         return report.Outcome == Outcome.Passed ? 0 : 1;
     }
 
+    // ------------------------------------------------------------
+    // 4. Authorized batch lifecycle
+    // ------------------------------------------------------------
     private static int RunBatch(LoadedFixture[] fixtures, NotepadWindow target)
     {
         Console.WriteLine();
@@ -180,6 +192,9 @@ internal static class Program
         return 0;
     }
 
+    // ------------------------------------------------------------
+    // 5. Shared countdown, final validation, submission and verification
+    // ------------------------------------------------------------
     private static void ExecuteAfterAuthorization(LoadedFixture fixture, NotepadWindow target, TestExecutionReport report, DocumentSnapshot initial)
     {
         Console.WriteLine("Countdown: cambiá a Notepad y no toques teclado ni mouse.");
@@ -226,6 +241,9 @@ internal static class Program
         report.Diagnostics.AddRange(report.InputExecution.Diagnostics);
     }
 
+    // ------------------------------------------------------------
+    // 6. Explicit precondition evaluation
+    // ------------------------------------------------------------
     private static List<PreconditionCondition> Validate(LoadedFixture fixture, DocumentSnapshot observed, DocumentSnapshot? reference, bool requireFocus)
     {
         var conditions = new List<PreconditionCondition>();
@@ -285,6 +303,9 @@ internal static class Program
         }
     }
 
+    // ------------------------------------------------------------
+    // 7. Report construction and console presentation
+    // ------------------------------------------------------------
     private static bool Ready(IEnumerable<PreconditionCondition> conditions) =>
         conditions.All(condition => condition.Status == ConditionStatus.Passed);
 
