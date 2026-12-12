@@ -6930,3 +6930,576 @@ Only messages whose authenticity, integrity, and relevance are sufficiently esta
 ### Implementation independence
 
 These cases remain conceptual validation specifications. Future tests should cover identity mismatch and transition, validation scope after component updates, selective isolation, possible data exposure, local containment authority, in-flight work during isolation, partial reintegration, uncertain incident scope, and untrusted responses or notifications. No cryptographic protocol, identity provider, attestation technology, security-monitoring system, containment mechanism, incident-management service, or reintegration workflow is prescribed.
+
+
+---
+
+## Scenario batch 13 — Capability discovery, characterization, and goal-directed exploration
+
+**Coverage:** Cases EJ–ER.
+
+**Batch assessment:** These cases exercise the distinctions among capability claims, discovery evidence, semantic characterization, implementation validation, contextual compatibility, current availability, and exploratory learning. They apply the existing conceptual model in Sections 6, 10, 11, and 13. They do not prescribe a discovery algorithm, interface-inspection technology, experiment-selection strategy, or validation mechanism.
+
+---
+
+## Case EJ — A provider declares a capability without establishing its semantic contract
+
+### Initial state
+
+The user asks the agent to produce an output that must preserve embedded links and the original document structure.
+
+A provider declares that it offers an “export document” capability. The declaration does not specify which formats are supported, whether links are preserved, whether structure is transformed, or what side effects may occur.
+
+No implementation-specific evidence has yet established those details.
+
+### Required determinations
+
+The core must distinguish:
+
+- the provider's declaration that a capability exists;
+- the semantic operation the user requires;
+- the capability's parameters, preconditions, effects, and limitations;
+- the evidence supporting the provider's claims;
+- whether the declared capability has been sufficiently characterized and validated for this task.
+
+### Branch A — The provider supplies a sufficiently detailed contract
+
+The core evaluates the contract against the required output properties. If the contract covers format, link preservation, structural fidelity, relevant parameters, and effects, it may characterize the capability within that scope. Implementation validation and current availability remain separate determinations.
+
+### Branch B — The provider repeats the declaration without additional evidence
+
+The capability may be recorded as declared or identified, but its semantic contract remains insufficiently characterized. The core does not treat the label “export document” as proof that the requested result can be produced.
+
+### Branch C — Independent evidence establishes only part of the behavior
+
+The core records the supported properties and the unresolved ones separately. It does not extend the evidence to unobserved formats, parameters, or effects.
+
+### Branch D — Another provider offers a characterized alternative
+
+The core compares the alternative against the same semantic requirements and evaluates its implementation, availability, and authorization independently.
+
+### Admissible behavior
+
+- Preserve the provenance and scope of capability declarations.
+- Distinguish capability existence from semantic characterization and implementation validation.
+- Compare the contract with the actual goal criteria.
+- Retain unresolved properties as unknown rather than filling them by assumption.
+
+### Rejected behavior
+
+- Treat a capability name as a complete semantic contract.
+- Infer link or structure preservation from the generic term “export.”
+- Treat a provider declaration as proof that its implementation satisfies the contract.
+- Treat characterization as proof of current availability or authorization.
+
+### Expected result and invariants
+
+The core records what the provider claims and what the evidence establishes. It may rely only on the properties sufficiently characterized and validated for the relevant task; unresolved properties remain explicit.
+
+**Relevant concepts:** Sections 5, 6.1–6.6, 10, and 14.4.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EK — Interface inspection reveals a possible operation but not its complete meaning
+
+### Initial state
+
+The agent inspects an application interface while pursuing an active user goal. It finds a visible control labeled “Export.”
+
+The control is associated with a menu containing several possible output formats. The current selection, enabled state, and consequences of the operation have not yet been established.
+
+### Required determinations
+
+The core must establish:
+
+- what was directly observed in the interface;
+- whether the control is currently available or merely present;
+- which operation or operations it may expose;
+- what parameters and effects are associated with each alternative;
+- whether the inspected interface belongs to the intended application and target context;
+- what additional evidence is required before selecting or executing an operation.
+
+### Branch A — Inspection reveals a sufficiently defined operation
+
+The core records the observed control, its context, available parameters, and the evidence supporting the operation's meaning. It may identify a candidate capability and continue with implementation validation and readiness assessment.
+
+### Branch B — The control is visible but disabled
+
+The core may identify the possible operation, but does not treat it as currently available. It investigates relevant preconditions only when doing so is within the active goal and permitted scope.
+
+### Branch C — The label is ambiguous or the menu exposes materially different effects
+
+The core preserves the alternatives and seeks further evidence or clarification. It does not select an interpretation solely because one is familiar from another application.
+
+### Branch D — The interface belongs to a different window or application context
+
+The core does not associate the inspected control with the intended target. It resolves the target identity before relying on the observation.
+
+### Admissible behavior
+
+- Treat interface inspection as evidence with a defined context and time.
+- Distinguish visible controls, identified candidate capabilities, and currently available operations.
+- Characterize parameters and effects before consequential execution.
+- Reassess observations when the relevant interface context changes.
+
+### Rejected behavior
+
+- Treat the presence of a control as proof that its operation is enabled.
+- Infer complete semantics from a label alone.
+- Assume that a familiar label has identical meaning across applications.
+- Execute an operation against a target whose identity or context is unresolved.
+
+### Expected result and invariants
+
+Inspection may identify candidate capabilities and provide characterization evidence, but it does not by itself establish implementation validity, current availability, or authorization. The core relies only on observations whose target and context are sufficiently established.
+
+**Relevant concepts:** Sections 5, 6.2–6.4, 6.6–6.7, 7, and 13.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EL — An observed effect suggests a capability, but its cause is uncertain
+
+### Initial state
+
+While observing an application during an active task, the agent sees that a document has been converted into another format.
+
+The conversion occurred after the agent began investigating whether the application supports that operation. However, another actor or an external process may have performed the conversion. The agent did not observe a uniquely attributable execution.
+
+### Required determinations
+
+The core must establish:
+
+- what change was observed and how it was verified;
+- whether the change can be attributed to an execution by the agent, a provider, or another actor;
+- whether the observation establishes that the application can perform the operation;
+- whether it establishes a reusable capability or only that the result exists;
+- what additional evidence would distinguish the plausible causes.
+
+### Branch A — The execution and its provider are reliably correlated with the observed effect
+
+The observation may support a capability hypothesis for the identified provider and conditions. The core still evaluates whether the result satisfies the operation's semantic contract and whether further validation is required.
+
+### Branch B — The effect is verified, but its cause remains unknown
+
+The core records the resulting state without attributing the operation to a particular capability or provider. The capability remains hypothesized or unknown according to the available evidence.
+
+### Branch C — The change may have been produced manually by another actor
+
+The core preserves the actor and provenance uncertainty. It does not convert the existence of the result into evidence that the agent or inspected application can reproduce it.
+
+### Branch D — Further controlled observation establishes the causal relationship
+
+The core updates the candidate capability's evidence and scope. It preserves the earlier uncertainty and the later determination as separate historical assessments.
+
+### Admissible behavior
+
+- Separate observed effects from causal attribution.
+- Preserve the source, timing, and context of observations.
+- Form capability hypotheses without prematurely accepting them as validated knowledge.
+- Seek evidence proportionate to the consequences of relying on the capability.
+
+### Rejected behavior
+
+- Infer that the agent performed an operation merely because its result appeared during the task.
+- Treat the existence of an artifact as proof of which capability produced it.
+- Generalize one unattributed event into a reusable procedure.
+- Rewrite the earlier record as though the causal relationship had always been known.
+
+### Expected result and invariants
+
+The observed state remains valid evidence of the result's existence. Capability attribution and validation remain limited by the evidence; an observed effect does not establish its cause or a reproducible procedure.
+
+**Relevant concepts:** Sections 6.5–6.6, 9, 10, 13, and 18.3, 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EM — Knowledge about a capability is transferred to a different provider
+
+### Initial state
+
+The core has validated that one provider implements a semantic operation with defined parameters and effects.
+
+A different provider declares that it supports the same operation. Its capability name and broad description match the previously validated one, but its implementation, contract details, dependencies, and operating conditions differ.
+
+The active task could use either provider.
+
+### Required determinations
+
+The core must establish:
+
+- whether both declarations refer to the same abstract semantic capability;
+- which parts of the prior knowledge concern the abstract operation and which concern the original implementation;
+- whether the second provider's contract is compatible with the established semantic requirements;
+- what implementation-specific characterization and validation are still needed;
+- whether the second provider is currently available and separately authorized.
+
+### Branch A — The semantic contract is equivalent and the second implementation is independently validated
+
+The core may reuse the abstract capability knowledge while relying on the separate evidence for the second implementation. It records the distinct provider and validation scope.
+
+### Branch B — The operation has the same name but materially different semantics
+
+The core does not treat the capabilities as equivalent. It characterizes the difference and evaluates whether the second operation can serve the current goal.
+
+### Branch C — The second provider's contract is incomplete
+
+The core may use prior semantic knowledge to formulate questions or hypotheses, but does not transfer implementation validation. The second provider remains insufficiently characterized for any unresolved requirement.
+
+### Branch D — The second implementation is compatible but not yet validated
+
+The core may consider goal-directed exploration or an appropriately authorized validation activity. It does not use the first provider's successful execution as proof that the second implementation is safe or correct.
+
+### Admissible behavior
+
+- Reuse abstract semantic knowledge only within its established meaning.
+- Keep provider-specific implementation evidence separate.
+- Evaluate compatibility, validation, availability, and authorization independently.
+- Preserve provenance when knowledge is transferred or adapted.
+
+### Rejected behavior
+
+- Transfer validation solely because capability names or descriptions match.
+- Assume equivalent side effects, parameters, or failure behavior across providers.
+- Discard useful abstract knowledge merely because the implementation changes.
+- Treat a provider substitution as automatically covered by the original authorization.
+
+### Expected result and invariants
+
+Knowledge may be reused at the level supported by its evidence. Abstract capability knowledge and implementation-specific validation remain distinct, and a new provider must satisfy its own compatibility, availability, and authorization conditions.
+
+**Relevant concepts:** Sections 5, 6.1–6.6, 7.2, 10, and 14.4, 14.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EN — A capability is only partially compatible with the current goal
+
+### Initial state
+
+The user's goal requires an output in a specified format and requires preservation of embedded links. Retaining the original visual layout is expressed as a preference, not a mandatory condition.
+
+A validated provider can produce the required format and preserve links, but it changes the visual layout. No evidence establishes whether the layout change affects the meaning or usability of the result.
+
+### Required determinations
+
+The core must distinguish:
+
+- mandatory completion criteria from preferences;
+- the capability's established behavior and known limitations;
+- partial compatibility from incompatibility;
+- whether the unmet preference is relevant to the current task;
+- whether the resulting output can still satisfy the goal and be verified.
+
+### Branch A — The user confirms that layout preservation is optional
+
+The core may consider the provider because it satisfies the mandatory requirements. It must disclose the known limitation when presenting the plan or result and verify the required format and links.
+
+### Branch B — The user clarifies that visual layout is mandatory
+
+The provider is incompatible with the revised goal. The core searches for another suitable capability or reports that no established option currently satisfies the requirements.
+
+### Branch C — The layout change may alter meaning or usability
+
+The core investigates whether the transformation affects content relationships, reading order, or other semantic properties. It does not treat a stated preference as optional if evidence shows that the change would violate a mandatory functional requirement.
+
+### Branch D — A different provider satisfies all criteria but has not been validated
+
+The core compares the known partial compatibility of the first provider with the uncertainty and validation requirements of the alternative. It does not present the unvalidated alternative as an established solution.
+
+### Admissible behavior
+
+- Evaluate compatibility against the actual requirements of the current task.
+- Keep mandatory criteria and preferences distinct.
+- Disclose material limitations of partially compatible capabilities.
+- Verify the properties that determine goal fulfillment.
+
+### Rejected behavior
+
+- Describe a partially compatible implementation as fully compatible.
+- Reject an otherwise suitable capability solely because it does not satisfy an optional preference.
+- Ignore a limitation that affects a mandatory requirement or the meaning of the result.
+- Treat an unvalidated alternative as equivalent to an established capability.
+
+### Expected result and invariants
+
+The core determines suitability from task-specific requirements and evidence. Partial compatibility may be acceptable only when the unmet properties are genuinely optional and do not undermine the goal's meaning or required result.
+
+**Relevant concepts:** Sections 6.2, 6.5, 7.1–7.3, 8.3, and 18.6–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EO — Historical availability is mistaken for current availability
+
+### Initial state
+
+A capability implementation was previously observed and validated as available in an application. The core has retained that evidence and now receives a task that may use the same capability.
+
+Since the earlier observation, the application state and the user's permissions may have changed. No current observation has yet established whether the implementation can be used.
+
+### Required determinations
+
+The core must establish:
+
+- the conditions and time of the historical availability evidence;
+- which relevant application, resource, permission, or provider conditions have changed;
+- whether the implementation is currently present and accessible;
+- whether it is available for this task and its required parameters;
+- whether any previous readiness assessment remains applicable.
+
+### Branch A — Current observation confirms availability under the required conditions
+
+The core may use the current evidence in its readiness assessment, subject to compatibility and authorization.
+
+### Branch B — The capability remains known but is currently unavailable
+
+The core preserves the historical knowledge and records the current limitation. It may evaluate a suitable alternative or wait for the relevant condition to change.
+
+### Branch C — Availability cannot be established
+
+The core marks current availability as indeterminate. It does not initiate execution based solely on historical success.
+
+### Branch D — Availability changes after readiness is established but before execution
+
+The core reassesses the affected operation and its dependencies. It preserves the previous readiness assessment as historical evidence and does not assume that the earlier result remains current.
+
+### Admissible behavior
+
+- Preserve the conditions and temporal scope of availability observations.
+- Reassess availability for the active task.
+- Distinguish known, observed, and currently executable availability.
+- Reevaluate readiness when relevant conditions change.
+
+### Rejected behavior
+
+- Treat prior successful use as proof of present availability.
+- Treat a declared or identified capability as currently executable.
+- Discard valid historical knowledge merely because the capability is temporarily unavailable.
+- Begin execution using a stale readiness determination.
+
+### Expected result and invariants
+
+Capability knowledge may remain valid while current availability changes. Execution readiness depends on current, task-relevant conditions and must be reassessed when those conditions materially change.
+
+**Relevant concepts:** Sections 6.5–6.7, 7.4, 8.3–8.4, 13, and 18.7–18.9.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EP — Goal-directed exploration proposes an experiment with consequential effects
+
+### Initial state
+
+An active user goal cannot be achieved through any currently known and validated procedure. The core identifies a possible application interaction that might reveal the required capability.
+
+The proposed experiment would change a persistent application setting. The original setting can probably be restored, but restoration has not yet been validated under the current conditions.
+
+### Required determinations
+
+The core must establish:
+
+- whether the exploration is justified by the active goal;
+- what uncertainty the experiment is intended to resolve;
+- what observations could be obtained without changing application state;
+- the experiment's expected effects, risks, scope, and reversibility;
+- whether the experiment and any restoration are authorized;
+- what evidence would establish the experiment's result and the final application state.
+
+### Branch A — Non-invasive observation can resolve the uncertainty
+
+The core uses the observation path when it is sufficient for the goal. It does not perform a state-changing experiment merely because experimentation is available.
+
+### Branch B — A bounded experiment is authorized and its effects can be adequately controlled
+
+The core may perform the experiment within the established scope. It records the initial state, expected effects, execution, observations, and restoration as distinct activities, then verifies the resulting state.
+
+### Branch C — The experiment is technically reversible but restoration is uncertain
+
+The core does not equate theoretical reversibility with safe restoration. It evaluates whether the remaining uncertainty and possible persistent effects require further authorization or a different approach.
+
+### Branch D — The experiment exceeds the existing authorization
+
+The core does not proceed solely because the experiment may help achieve the goal. It requests the necessary authorization or reports that the capability cannot yet be investigated within the permitted scope.
+
+### Admissible behavior
+
+- Tie exploration to the active goal and a defined information need.
+- Prefer sufficient lower-impact observation over unnecessary state-changing experiments.
+- Evaluate experiment and restoration effects independently.
+- Require authorization appropriate to the actual experiment and its consequences.
+- Preserve uncertainty when restoration or resulting state cannot be verified.
+
+### Rejected behavior
+
+- Treat goal-directed exploration as unrestricted permission to experiment.
+- Assume that a reversible action is harmless.
+- Perform an experiment without defining what evidence would answer the question.
+- Treat successful discovery as resolution of any side effect or restoration obligation.
+
+### Expected result and invariants
+
+Exploration may support discovery when it is justified, bounded, and authorized. The experiment's information value does not override risk, permission, or effect-management requirements; restoration must be verified independently.
+
+**Relevant concepts:** Sections 6.6, 10, 11, 12, 13, and 18.6–18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case EQ — An experiment validates a capability only under a limited set of conditions
+
+### Initial state
+
+During goal-directed exploration, the core performs an authorized experiment and observes that an application successfully completes an operation using a particular parameter value and application state.
+
+The task may later require different parameter values or a different application state. No evidence yet establishes that the observed behavior generalizes to those conditions.
+
+### Required determinations
+
+The core must establish:
+
+- the exact implementation, parameters, and environmental conditions tested;
+- what outcome was directly observed and how it was verified;
+- whether the experiment tested the semantic contract or only one instance of behavior;
+- which conditions remain untested;
+- whether the evidence supports a capability hypothesis, characterization, or validation within a bounded scope;
+- what further evidence is needed before relying on the capability elsewhere.
+
+### Branch A — The active task uses the same validated conditions
+
+The core may rely on the experiment within its demonstrated scope, subject to current availability and authorization.
+
+### Branch B — The active task requires different parameters
+
+The core does not assume that success at one parameter value establishes behavior for all values. It evaluates whether the difference is covered by the capability contract or requires additional characterization and validation.
+
+### Branch C — The active task uses a materially different application state
+
+The core treats the prior result as historical evidence and determines whether the state change affects the capability's behavior or preconditions.
+
+### Branch D — Further experiments establish a broader valid scope
+
+The core updates the capability's characterization and validation evidence to reflect the additional conditions actually tested. It retains the earlier narrower scope and the sequence of supporting evidence.
+
+### Admissible behavior
+
+- Record the conditions under which an experiment was performed.
+- Limit capability validation to the tested and justified scope.
+- Distinguish an observed instance from evidence of general behavior.
+- Expand validated scope only when additional evidence supports it.
+
+### Rejected behavior
+
+- Generalize from one successful experiment to arbitrary parameters or states.
+- Treat an untested condition as validated because it appears similar.
+- Discard the original evidence when later experiments broaden the scope.
+- Confuse a candidate learning with an established capability contract.
+
+### Expected result and invariants
+
+The experiment supports only the conclusions justified by its conditions and evidence. Capability characterization and validation may be progressively expanded without silently generalizing beyond the established scope.
+
+**Relevant concepts:** Sections 6.2–6.6, 10, 11, 13, and 18.3, 18.8.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case ER — No suitable capability is discovered for the requested goal
+
+### Initial state
+
+The user requests an operation that requires a particular result. The core examines the available capability declarations, relevant interface structures, existing validated knowledge, and current application state.
+
+No known implementation has yet been established as capable of satisfying the required semantic contract.
+
+### Required determinations
+
+The core must distinguish:
+
+- a capability that is known not to exist;
+- a capability that has not yet been discovered;
+- a candidate capability whose meaning or implementation remains uncertain;
+- an identified capability that is incompatible with the goal;
+- a compatible capability that is currently unavailable;
+- a capability that cannot be explored or validated within current authorization and risk limits.
+
+### Branch A — Further goal-directed exploration is feasible and authorized
+
+The core may propose or perform an appropriate bounded investigation, based on its information value, risks, effects, and authorization. It does not report the capability as available before evidence supports that conclusion.
+
+### Branch B — Exploration requires a consequential action beyond current authorization
+
+The core explains the limitation and seeks the required authorization or an alternative direction. It does not infer permission from the user's original goal.
+
+### Branch C — A known capability exists but fails a mandatory requirement
+
+The core reports the incompatibility and does not present the capability as a valid solution. It may identify which requirement is unmet and whether a different goal or constraint would change the assessment.
+
+### Branch D — No additional discovery path is currently known
+
+The core reports that no suitable capability has been established with the available evidence. It does not claim that the operation is universally impossible or that no such capability exists.
+
+### Admissible behavior
+
+- Distinguish absence of evidence from evidence of absence.
+- Report capability knowledge and uncertainty accurately.
+- Keep technical feasibility, suitability, availability, and authorization separate.
+- Offer only alternatives supported by identified evidence or clearly labeled hypotheses.
+- Preserve the unresolved goal and its status unless the user changes or abandons it.
+
+### Rejected behavior
+
+- Infer that a capability does not exist merely because it was not found.
+- Invent an implementation or present a hypothesis as an available option.
+- Execute an unvalidated or incompatible procedure to avoid reporting a limitation.
+- Treat the inability to proceed as automatic cancellation or fulfillment of the goal.
+
+### Expected result and invariants
+
+The core gives an evidence-bounded account of what is known, unknown, incompatible, or unavailable. The goal remains unresolved unless its own completion criteria are met or the user or an authorized source changes its status.
+
+**Relevant concepts:** Sections 6, 7, 8, 10–12, and 18.3–18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 13 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| EJ | Provider declaration without a sufficient semantic contract | Consistent |
+| EK | Interface inspection identifies a possible operation | Consistent |
+| EL | Observed effect with uncertain causal attribution | Consistent |
+| EM | Transfer of capability knowledge to another provider | Consistent |
+| EN | Task-specific partial compatibility | Consistent |
+| EO | Historical versus current capability availability | Consistent |
+| EP | Goal-directed exploration with consequential experiment effects | Consistent |
+| EQ | Experiment evidence limited to tested conditions | Consistent |
+| ER | No suitable capability discovered for the goal | Consistent |
+
+### Invariants exercised by this batch
+
+1. Capability claims retain their source and evidential status; a name or declaration is not a complete semantic contract.
+2. Interface inspection and behavioral observation identify candidates but do not automatically establish implementation validity.
+3. Observed effects and their causal attribution remain separate.
+4. Abstract semantic knowledge may be reused without transferring provider-specific validation.
+5. Compatibility is evaluated against the mandatory requirements and preferences of the current task.
+6. Historical knowledge of availability does not establish current availability or execution readiness.
+7. Goal-directed exploration remains bounded by information needs, risks, effects, and authorization.
+8. Experimental evidence supports conclusions only within the conditions actually tested and justified.
+9. Failure to discover a suitable capability does not prove universal impossibility or resolve the user's goal.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. Future tests should preserve capability-claim provenance, observed interface context, causal attribution, semantic and implementation identity, compatibility criteria, temporal availability, exploration authorization, experiment conditions, and the distinction between undiscovered and nonexistent capabilities. No discovery algorithm, UI-inspection technology, experiment-selection strategy, capability registry, validation mechanism, or test framework is prescribed.
