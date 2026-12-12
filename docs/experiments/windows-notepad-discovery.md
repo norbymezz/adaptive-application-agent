@@ -160,9 +160,9 @@ The experiment establishes the following behaviors in the tested Notepad environ
 
 These findings validate document and selection inspection in the tested environment. They do not establish insertion capability.
 
-## 7. Document text retrieval — implementation awaiting validation
+## 7. Document text retrieval — validated in the tested environment
 
-The experiment now includes a separate document-text inspection path.
+The experiment includes a separate document-text inspection path.
 
 For each discovered Notepad window, it:
 - locates descendant elements with the Document control type;
@@ -175,29 +175,41 @@ For each discovered Notepad window, it:
 
 A missing ValuePattern is reported as unknown editability. IsEnabled and IsKeyboardFocusable are observations about the UIA element; neither alone establishes that the document can be edited.
 
-**Implementation status:** code added; execution against the user's Windows/Notepad environment is pending. No retrieval behavior is claimed as verified by this change.
+### Validation results
 
-### Important limitation: truncation
+The following tests were executed by the project owner on Windows using the experiment. The results apply to the tested Windows/Notepad environment.
 
-Using GetText(-1) requests all text exposed by the provider, but this call alone does not independently prove that the provider returned the entire underlying document. The current experiment does not yet implement an independent truncation/completeness check.
+| Test | Observed result | Outcome |
+|---|---|---|
+| Empty document (run `20261212-171904-787`) | Text retrieval succeeded; UTF-16 length 0; exported file size 0 bytes; Notepad status bar reported 0 characters. | Passed |
+| Multiline document with accented and symbolic characters (run `20261212-171435-080`) | Text retrieval succeeded; UTF-16 length 106, matching Notepad's character count; content and line sequence were recognized. The exported UIA text contained four isolated CR characters and no LF characters, while Notepad displayed `Windows (CRLF)` in its status bar. | Passed, with line-ending representation difference |
+| Earlier document (run `20261212-170932-358`) | Text retrieval succeeded; UTF-16 length 3,186, matching Notepad's character count; recognizable beginning and ending content were present. | Passed |
+| Large document (run `20261212-172657-580`) | Text retrieval succeeded; UTF-16 length 1,219,423, matching Notepad's status-bar count. The exported file was 1,311,262 bytes. Unique markers were found at UTF-16 positions 0 (beginning), 609,729 (middle), and 1,219,330 (end), in the expected order. | Passed |
 
-The saved text must therefore be compared with known document content during validation. Large-document tests are specifically intended to reveal provider limits or unexpected truncation. A successful API call is not sufficient evidence of completeness.
+For the empty, multiline, and large-document reports, the document element reported `IsEnabled=True`, `IsKeyboardFocusable=True`, `ValuePattern` available, and `IsReadOnly=False`.
 
-## 8. Limitations and open questions
+The large-document test establishes successful retrieval at the tested size and confirms recognizable content at the beginning, middle, and end. The length also matches Notepad's displayed character count. The test did not compare every character against an independently retained original document, so it is not a character-by-character proof of identity.
+
+### Interpretation and limits
+
+- In the tested cases, `DocumentRange.GetText(-1)` successfully returned empty, multiline, and large document text.
+- The large-document result provides evidence against truncation at approximately 1.2 million UTF-16 code units in this environment. It does not establish a universal size limit or behavior for every provider/version.
+- The isolated CR characters returned for the multiline test differ from Notepad's `Windows (CRLF)` status-bar label. This establishes a difference in the representation exposed through UI Automation; it does not establish the document's internal storage representation.
+- `ValuePattern.IsReadOnly=False` is a provider-reported editability property. It is not proof that a text mutation will succeed; no mutation was performed in this stage.
+- `TextPattern2.GetCaretRange` returned a range in the tests, but `IsActive=False` persisted. That property is not treated as validated evidence of an active caret.
+
+### Remaining limitations and open questions
 
 The experiment has not yet established:
-- completeness and fidelity of provider text retrieval for empty, short, multiline, and large documents;
-- an independent method to detect provider-side truncation;
-- whether the provider preserves the underlying line-ending representation and all whitespace;
-- whether the tested Notepad document element exposes reliable editability information through ValuePattern;
 - the indexing convention for all Unicode characters, including supplementary characters;
 - behavior with multiple simultaneous selections;
 - reliability across Notepad versions and Windows builds;
+- reliability of the reported editability property under all document states;
 - stability under concurrent user interaction;
-- whether `TextPattern2.GetCaretRange` can provide a reliable active-caret determination;
-- whether the observed information remains valid between observation and a later action.
+- whether observed information remains valid between observation and a later action;
+- the cause of an earlier execution in which no Notepad windows were discovered, despite successful subsequent runs.
 
-These points require separate validation.
+These points require separate validation where relevant to a later operation. They do not invalidate the document-retrieval results above.
 
 ## 9. Relationship to text.insert
 
