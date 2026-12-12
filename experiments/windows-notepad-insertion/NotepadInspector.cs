@@ -32,7 +32,10 @@ public static class NotepadInspector
                 if (!string.Equals(className.ToString(), "Notepad", StringComparison.OrdinalIgnoreCase))
                     return true;
 
-                string executable = process.MainModule?.FileName ?? process.ProcessName;
+                string executable;
+                try { executable = process.MainModule?.FileName ?? process.ProcessName; }
+                catch (System.ComponentModel.Win32Exception) { executable = process.ProcessName; }
+
                 int length = Native.GetWindowTextLength(handle);
                 var title = new StringBuilder(Math.Max(length + 1, 256));
                 Native.GetWindowText(handle, title, title.Capacity);
@@ -121,7 +124,7 @@ public static class NotepadInspector
                 if (editor.TryGetCurrentPattern(ValuePattern.Pattern, out object valuePatternObject))
                 {
                     bool readOnly = ((ValuePattern)valuePatternObject).Current.IsReadOnly;
-                    editable = editor.Current.IsEnabled && !readOnly;
+                    editable = editor.Current.IsEnabled && editor.Current.IsKeyboardFocusable && !readOnly;
                 }
                 else
                 {
@@ -133,8 +136,16 @@ public static class NotepadInspector
                 errors.Add($"Editability: {ex.GetType().Name}: {ex.Message}");
             }
 
+            if (caretOffset.HasValue && (caretOffset.Value < 0 || caretOffset.Value > documentText.Length))
+            {
+                errors.Add($"CaretOffset UIA fuera del documento: {caretOffset.Value}.");
+                caretOffset = null;
+            }
+
             bool foreground = Native.GetForegroundWindow() == window.Handle;
-            bool editorFocused = IsEditorOrDescendantFocused(editor, window.ProcessId);
+            bool? editorFocused = null;
+            try { editorFocused = IsEditorOrDescendantFocused(editor, window.ProcessId); }
+            catch (Exception ex) { errors.Add($"Focus: {ex.GetType().Name}: {ex.Message}"); }
 
             return new DocumentSnapshot
             {
