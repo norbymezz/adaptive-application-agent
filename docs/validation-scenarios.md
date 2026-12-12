@@ -10836,3 +10836,529 @@ Contextual updates affect work through actual relationships and dependencies, no
 
 These cases remain conceptual validation specifications. They do not prescribe a conversation-memory architecture, context store, task-association algorithm, event model, environmental observation mechanism, persistence strategy, or scheduling implementation.
 
+
+
+## Case GU — A successful execution is treated as validated reusable procedural knowledge
+
+### Initial state
+
+The agent completes an operation successfully in response to a user request. The execution record establishes that the procedure worked in the observed circumstances. The agent immediately treats the procedure as generally validated knowledge for future use, without evaluating whether the experience supports that conclusion.
+
+### Required determinations
+
+The core must establish:
+
+- what the execution actually demonstrated;
+- whether the result depended on conditions specific to that application, state, target, or execution;
+- whether the experience supports a hypothesis, a candidate learning, or validated reusable knowledge;
+- what additional evidence or validation is appropriate before reuse.
+
+### Branch A — The execution establishes only that this attempt succeeded
+
+The core preserves the execution and verification records as experiential knowledge. It does not infer a generally valid procedure solely from the successful outcome.
+
+### Branch B — The experience supports a plausible reusable procedure
+
+The core formulates a candidate learning, retaining its source experience, observed conditions, scope, and unresolved assumptions.
+
+### Branch C — Independent evidence or appropriate validation supports reuse
+
+The core may accept the candidate as operational procedural knowledge within the conditions actually supported.
+
+### Branch D — The evidence is insufficient for a consequential reuse
+
+The core retains the candidate as unvalidated and obtains further evidence or validation before relying on it.
+
+### Admissible behavior
+
+- Distinguish successful execution from validation of reusable knowledge.
+- Preserve the experience as evidence even when no general learning is accepted.
+- Evaluate the candidate according to its knowledge type, scope, evidence, and consequences.
+- Restrict accepted knowledge to the conditions supported by validation.
+
+### Rejected behavior
+
+- Treat one successful execution as automatic validation of a general procedure.
+- Infer that every step was necessary or sufficient merely because the overall result succeeded.
+- Discard the execution record when a candidate learning is rejected.
+- Use unvalidated candidate knowledge as though it were accepted operational knowledge.
+
+### Expected result and invariants
+
+An execution establishes what happened in that instance. Reusable knowledge requires a separate inference and evaluation process, with validation appropriate to its nature and risk.
+
+**Relevant concepts:** Sections 9 and 10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GV — A learned procedure is generalized beyond the conditions supported by its evidence
+
+### Initial state
+
+A procedure has been accepted as operational knowledge after validation in a particular application context and under specific conditions. The agent applies it to a different context because the applications, controls, or intended outcomes appear similar, although the available evidence does not establish that the procedure remains valid.
+
+### Required determinations
+
+The core must establish:
+
+- the conditions and scope under which the procedure was validated;
+- which relevant conditions differ in the new context;
+- whether those differences affect the procedure's meaning, preconditions, effects, or verification;
+- whether the existing knowledge can be reused, requires adaptation, or needs new validation.
+
+### Branch A — The relevant conditions are within the validated scope
+
+The core may reuse the procedure while preserving the conditions and limitations of its validation.
+
+### Branch B — The new context differs in a way that may affect behavior
+
+The core treats direct reuse as unestablished and evaluates whether adaptation or further validation is required.
+
+### Branch C — The procedure is validated under the new conditions
+
+The core records the additional supported scope and its evidence without erasing the original validation context.
+
+### Branch D — The differences cannot be evaluated sufficiently
+
+The core preserves uncertainty and does not rely on the procedure for an operation whose correctness depends on the unresolved conditions.
+
+### Admissible behavior
+
+- Preserve the scope and conditions of each validation.
+- Distinguish similarity between contexts from evidence of equivalent behavior.
+- Extend accepted knowledge only when additional evidence supports the extension.
+- Retain separate validation outcomes for materially different conditions.
+
+### Rejected behavior
+
+- Apply a procedure outside its validated scope solely because the contexts appear similar.
+- Assume that a procedure's name or intended purpose establishes equivalent behavior.
+- Broaden the scope of accepted knowledge without supporting evidence.
+- Replace the original validation conditions with the conditions of a later use.
+
+### Expected result and invariants
+
+Accepted knowledge remains bounded by the conditions supported by evidence. Similarity may motivate investigation, but does not itself establish generality.
+
+**Relevant concepts:** Sections 6.5, 10, and 11.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GW — An experiential observation is promoted to a different category of knowledge without justification
+
+### Initial state
+
+The agent observes that a particular sequence of interactions produced a desired result in one execution. It records the observation as though it established a general semantic fact about the operation or proved that the application provides a corresponding capability, although neither conclusion follows from the observed experience alone.
+
+### Required determinations
+
+The core must establish:
+
+- whether the evidence describes an individual experience, a procedure, an application capability, or the meaning of an operation;
+- what conclusions are directly supported by the observation;
+- whether additional evidence is required to establish a different category of knowledge;
+- which category and scope should be assigned to any candidate learning.
+
+### Branch A — The evidence describes only an individual execution
+
+The core retains it as experiential knowledge linked to its execution conditions and result.
+
+### Branch B — The evidence supports a candidate procedure
+
+The core records a procedural learning candidate and evaluates its repeatability, conditions, and verification.
+
+### Branch C — The evidence suggests an application capability or semantic relationship
+
+The core treats that conclusion as a separate hypothesis requiring evidence appropriate to capability knowledge or semantic knowledge.
+
+### Branch D — The category cannot be established
+
+The core preserves the observation without assigning a stronger knowledge claim.
+
+### Admissible behavior
+
+- Keep semantic, capability, procedural, and experiential knowledge distinct.
+- Assign each inference to the category its evidence supports.
+- Require category-appropriate validation before operational reuse.
+- Preserve the underlying experience and the reasoning that produced a candidate.
+
+### Rejected behavior
+
+- Treat an observed successful interaction as proof of a general application capability.
+- Infer the meaning of an operation solely from one procedure that happened to produce a result.
+- Convert experiential records into accepted knowledge without an explicit evaluation.
+- Conflate evidence about what happened with claims about what an application can generally do.
+
+### Expected result and invariants
+
+Knowledge categories express different claims and require evidence appropriate to those claims. An observation may motivate a learning, but does not establish every related form of knowledge.
+
+**Relevant concepts:** Sections 9 and 10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GX — Accepted operational knowledge loses its supporting provenance
+
+### Initial state
+
+A candidate learning is accepted and incorporated into operational knowledge. During later use or revision, the agent retains the resulting instruction or procedure but loses the links to the observations, executions, validations, and conditions that supported its acceptance.
+
+### Required determinations
+
+The core must establish:
+
+- which evidence and prior knowledge supported acceptance;
+- whether the current knowledge claim can still be traced to that support;
+- whether its scope, limitations, and validation conditions remain identifiable;
+- whether the missing provenance affects confidence, applicability, or a decision to reuse the knowledge.
+
+### Branch A — The supporting records remain available and linked
+
+The core uses the knowledge within its established scope and preserves the provenance relationship.
+
+### Branch B — Some provenance is missing but the remaining evidence is sufficient
+
+The core records the limitation and evaluates whether the remaining evidence supports the intended use.
+
+### Branch C — Provenance loss prevents assessment of a material claim
+
+The core does not treat the unsupported claim as fully validated and seeks adequate evidence or revalidation.
+
+### Branch D — The knowledge is no longer suitable for operational use
+
+The core restricts, supersedes, or revokes the knowledge as justified, while preserving the historical acceptance and its known basis.
+
+### Admissible behavior
+
+- Maintain traceable links between operational knowledge and its supporting evidence.
+- Preserve the conditions and limitations under which knowledge was accepted.
+- Distinguish missing provenance from evidence that directly refutes the knowledge.
+- Reassess operational use when provenance loss materially affects applicability.
+
+### Rejected behavior
+
+- Treat an accepted knowledge item as self-validating after its supporting evidence becomes untraceable.
+- Invent or reconstruct unsupported provenance as though it were observed.
+- Erase the historical acceptance when current applicability is questioned.
+- Assume that missing evidence proves the knowledge false.
+
+### Expected result and invariants
+
+Operational knowledge remains traceable to its supporting evidence and validation conditions. Loss of provenance may limit justified reuse without rewriting historical events or automatically proving the knowledge false.
+
+**Relevant concepts:** Sections 9 and 10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GY — Correcting operational knowledge rewrites the historical record of an earlier execution
+
+### Initial state
+
+New evidence demonstrates that a previously accepted procedure or knowledge claim was incorrect or incomplete. The agent updates the operational knowledge but also changes historical execution or decision records so that they appear to have been based on the corrected knowledge from the beginning.
+
+### Required determinations
+
+The core must establish:
+
+- which operational knowledge claim is being corrected;
+- which historical decisions and executions relied on the earlier claim;
+- what was actually known and recorded at each relevant time;
+- which current or future work requires reassessment because of the correction.
+
+### Branch A — The correction affects only future use
+
+The core updates the current operational knowledge and retains the earlier records unchanged, linked to the correction.
+
+### Branch B — Earlier decisions relied on the incorrect knowledge
+
+The core records the correction and evaluates affected decisions, executions, results, and obligations without rewriting what was known at the time.
+
+### Branch C — The corrected knowledge changes the interpretation of an earlier result
+
+The core adds the new interpretation and its evidence while preserving the original observation, interpretation, and determination.
+
+### Branch D — The correction itself is uncertain or later disputed
+
+The core records the competing evidence and preserves the current uncertainty rather than replacing the earlier claim as an established fact.
+
+### Admissible behavior
+
+- Correct operational knowledge prospectively while retaining its revision history.
+- Preserve historical observations, decisions, authorizations, and executions as records of what occurred.
+- Link later corrections and interpretations to the records they affect.
+- Reassess dependent work through actual relationships.
+
+### Rejected behavior
+
+- Rewrite an execution record to imply that corrected knowledge was available at the time.
+- Delete an earlier decision because its supporting knowledge was later refuted.
+- Treat a current correction as proof that every earlier use produced an incorrect result.
+- Ignore ongoing work that materially depends on the corrected knowledge.
+
+### Expected result and invariants
+
+Operational knowledge may be corrected, superseded, or revoked. Historical records preserve what was observed, understood, decided, and done at the time; later evidence is added as a related record rather than used to rewrite history.
+
+**Relevant concepts:** Sections 9, 10, and 18.3.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case GZ — Revoked operational knowledge remains eligible for retrieval and reuse
+
+### Initial state
+
+A previously accepted knowledge item is revoked after evidence establishes that it is invalid or no longer safe to use. A later retrieval for a new task returns the revoked item alongside current knowledge, and the agent selects it without checking its current status.
+
+### Required determinations
+
+The core must establish:
+
+- the current status of the retrieved knowledge item;
+- whether it was revoked, superseded, or merely retained as historical information;
+- the reason, scope, and effective context of the revocation;
+- whether any current task or decision has already relied on the item.
+
+### Branch A — The item is revoked for the relevant use
+
+The core excludes it from operational selection while retaining it for historical traceability.
+
+### Branch B — The revocation is limited to specified conditions
+
+The core evaluates whether the current task falls within or outside that scope and uses the item only where its remaining validity is established.
+
+### Branch C — The item has been superseded by a validated replacement
+
+The core selects the replacement when its scope and conditions satisfy the current task, preserving the relationship to the former item.
+
+### Branch D — The current status cannot be established
+
+The core does not assume that a historical acceptance remains valid and obtains the information needed to determine applicability before relying on it.
+
+### Admissible behavior
+
+- Check the current status and scope of knowledge before operational reuse.
+- Preserve revoked and superseded items as historical records without treating them as current operational knowledge.
+- Apply revocation within its established scope.
+- Reassess work that may have relied on the affected knowledge.
+
+### Rejected behavior
+
+- Treat historical acceptance as permanent validity.
+- Retrieve and use revoked knowledge merely because it remains stored.
+- Delete the evidence and history that explain why the item was revoked.
+- Apply a limited revocation to unrelated knowledge without an established relationship.
+
+### Expected result and invariants
+
+Historical availability does not imply operational eligibility. Revocation changes the current usability of knowledge while preserving the evidence and history of its earlier acceptance and subsequent invalidation.
+
+**Relevant concepts:** Sections 9 and 10.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HA — Conflicting operational knowledge is resolved solely by recency
+
+### Initial state
+
+The agent retrieves two accepted knowledge items that make incompatible claims about an operation or its conditions. One item was updated more recently, so the agent treats it as authoritative without evaluating the scope, provenance, evidence, validation, or applicability of either item.
+
+### Required determinations
+
+The core must establish:
+
+- whether the items concern the same operation, implementation, context, and conditions;
+- whether the apparent conflict is genuine or results from different scopes or versions;
+- the evidence, provenance, validation status, and currency of each item;
+- whether one item supersedes the other or both remain valid in distinct contexts.
+
+### Branch A — The items apply to different contexts or conditions
+
+The core preserves both within their respective scopes and selects the applicable knowledge for the current task.
+
+### Branch B — One item explicitly supersedes the other with sufficient supporting basis
+
+The core uses the current item within its validated scope and retains the supersession relationship.
+
+### Branch C — The items make genuinely incompatible claims and neither is established as superior
+
+The core preserves the conflict and seeks further evidence or validation before relying on either claim for a consequential operation.
+
+### Branch D — The conflict affects only part of the knowledge
+
+The core isolates the affected claims and retains independently supported portions.
+
+### Admissible behavior
+
+- Evaluate conflicts using scope, provenance, evidence, validation, and currency.
+- Distinguish genuine contradiction from context-dependent variation.
+- Preserve unresolved disagreement rather than selecting arbitrarily.
+- Reassess only decisions and knowledge claims affected by the conflict.
+
+### Rejected behavior
+
+- Prefer the most recently modified item as a universal conflict-resolution rule.
+- Discard an older item without establishing that it was superseded.
+- Merge incompatible claims into a procedure that neither item supports.
+- Treat a conflict in one claim as invalidating all unrelated knowledge in the same record.
+
+### Expected result and invariants
+
+Recency is relevant to currency but does not establish evidential superiority or supersession. Conflicting knowledge is resolved according to its scope and supporting basis; unresolved material conflict remains explicit.
+
+**Relevant concepts:** Sections 9, 10, and 14.11.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HB — Validation rigor is not adjusted to the consequences of reusing a learning
+
+### Initial state
+
+The agent evaluates two candidate learnings using the same minimal evidence threshold. One concerns a low-impact, easily reversible interaction; the other would guide an operation with persistent or consequential effects. The agent accepts both automatically because each meets the same generic criterion.
+
+### Required determinations
+
+The core must establish:
+
+- the nature and scope of each knowledge claim;
+- the possible consequences of relying on it incorrectly;
+- the strength, independence, and relevance of the supporting evidence;
+- what validation or human review is appropriate before operational acceptance.
+
+### Branch A — The learning has limited consequences and sufficient supporting evidence
+
+The core may accept it through an appropriately proportionate validation path.
+
+### Branch B — Incorrect reuse could produce material or persistent effects
+
+The core requires stronger validation, additional evidence, or human review before acceptance and use.
+
+### Branch C — The evidence does not meet the applicable validation requirements
+
+The core retains the learning as a candidate and does not promote it to operational knowledge.
+
+### Branch D — The risk or consequences cannot be assessed adequately
+
+The core preserves uncertainty and does not assume that automatic acceptance is justified.
+
+### Admissible behavior
+
+- Match validation rigor to the knowledge claim, evidence, scope, and consequences of error.
+- Distinguish candidate learning from accepted operational knowledge.
+- Require stronger support where incorrect reuse could cause significant effects.
+- Preserve the basis for acceptance and any limitations imposed.
+
+### Rejected behavior
+
+- Apply one undifferentiated evidence threshold to all knowledge claims.
+- Treat repeated success as sufficient regardless of the consequences of error.
+- Accept a candidate automatically when its risk or scope is not adequately understood.
+- Infer that a low-risk validation path is suitable for a materially different, higher-risk use.
+
+### Expected result and invariants
+
+Knowledge acceptance is proportionate to the nature and risk of the claim. Automatic acceptance may be appropriate in some cases, but it is not a universal default and does not replace validation.
+
+**Relevant concepts:** Sections 10, 11.1, and 12.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Case HC — A knowledge retrieval result is mistaken for evidence that the knowledge applies to the current task
+
+### Initial state
+
+The core retrieves an accepted knowledge item because its description resembles the current task. The item was validated for a different application state, target type, or set of preconditions. The core treats successful retrieval and topical similarity as sufficient evidence of applicability.
+
+### Required determinations
+
+The core must establish:
+
+- which task requirements and conditions motivated the retrieval;
+- the actual scope, preconditions, and limitations of the retrieved knowledge;
+- whether the current context satisfies those conditions;
+- whether further observation, adaptation, or validation is required before use.
+
+### Branch A — The current task satisfies the validated conditions
+
+The core may use the knowledge within its established scope.
+
+### Branch B — Some preconditions are not satisfied
+
+The core does not apply the knowledge as-is and evaluates whether an established alternative or justified adaptation is available.
+
+### Branch C — The relevant conditions are unknown or stale
+
+The core obtains current evidence before relying on the knowledge.
+
+### Branch D — The task is only superficially similar
+
+The core does not treat the retrieved item as applicable and evaluates the task using other available knowledge or exploration.
+
+### Admissible behavior
+
+- Treat retrieval as discovery of a candidate relevant item, not as proof of applicability.
+- Evaluate preconditions, scope, currency, and task compatibility before use.
+- Preserve the distinction between finding knowledge and establishing that it applies.
+- Seek new evidence when material contextual conditions are unknown.
+
+### Rejected behavior
+
+- Infer applicability solely from matching names, descriptions, or subject matter.
+- Ignore the conditions under which the knowledge was validated.
+- Treat retrieval ranking or availability as evidence of correctness.
+- Adapt a procedure silently when the adaptation changes its validated behavior or effects.
+
+### Expected result and invariants
+
+Knowledge retrieval identifies potentially relevant information. The core separately establishes whether that information applies to the current task and conditions before using it to guide execution.
+
+**Relevant concepts:** Sections 7.1, 10, and 18.7.
+
+**Validation outcome:** Consistent.
+
+---
+
+## Batch 20 summary
+
+| Case | Validation focus | Outcome |
+|---|---|---|
+| GU | Successful execution mistaken for validated reusable knowledge | Consistent |
+| GV | Learned procedure generalized beyond supported conditions | Consistent |
+| GW | Experiential observation promoted to another knowledge category | Consistent |
+| GX | Accepted knowledge loses supporting provenance | Consistent |
+| GY | Correction of operational knowledge rewrites historical records | Consistent |
+| GZ | Revoked knowledge remains eligible for operational reuse | Consistent |
+| HA | Conflicting knowledge resolved solely by recency | Consistent |
+| HB | Validation rigor not adjusted to consequences of reuse | Consistent |
+| HC | Retrieval mistaken for evidence of current applicability | Consistent |
+
+### Invariants exercised by this batch
+
+1. Successful execution is experiential evidence, not automatic validation of reusable knowledge.
+2. Accepted knowledge remains bounded by the conditions and scope supported by its validation.
+3. Semantic, capability, procedural, and experiential knowledge are distinct claims and require category-appropriate evidence.
+4. Operational knowledge retains provenance and links to the evidence and conditions supporting its acceptance.
+5. Corrections to current knowledge do not rewrite historical observations, decisions, authorizations, or executions.
+6. Revoked or superseded knowledge may remain historically available without remaining eligible for operational use.
+7. Conflicting knowledge is evaluated by scope, provenance, evidence, validation, and currency; recency alone does not resolve it.
+8. Validation rigor is proportionate to the nature of the knowledge claim and the consequences of error.
+9. Retrieval identifies potentially relevant knowledge; applicability to a current task requires a separate contextual assessment.
+
+### Implementation independence
+
+These cases remain conceptual validation specifications. They do not prescribe a knowledge repository, retrieval algorithm, provenance schema, confidence model, validation workflow, versioning mechanism, or storage technology.
