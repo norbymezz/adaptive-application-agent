@@ -61,13 +61,25 @@ public static class AutomationInspector
                 retrievalError = $"{ex.GetType().Name}: {ex.Message}";
             }
 
-            bool hasValuePattern = document.TryGetCurrentPattern(
-                ValuePattern.Pattern,
-                out var valuePattern);
+            bool hasValuePattern = false;
+            bool? isReadOnly = null;
+            string? editabilityError = null;
 
-            bool? isReadOnly = hasValuePattern
-                ? ((ValuePattern)valuePattern).Current.IsReadOnly
-                : null;
+            try
+            {
+                hasValuePattern = document.TryGetCurrentPattern(
+                    ValuePattern.Pattern,
+                    out var valuePattern);
+
+                if (hasValuePattern)
+                {
+                    isReadOnly = ((ValuePattern)valuePattern).Current.IsReadOnly;
+                }
+            }
+            catch (Exception ex)
+            {
+                editabilityError = $"{ex.GetType().Name}: {ex.Message}";
+            }
 
             var current = document.Current;
 
@@ -80,7 +92,8 @@ public static class AutomationInspector
                 IsKeyboardFocusable = current.IsKeyboardFocusable,
                 HasValuePattern = hasValuePattern,
                 IsReadOnly = isReadOnly,
-                RetrievalError = retrievalError
+                RetrievalError = retrievalError,
+                EditabilityError = editabilityError
             });
         }
 
