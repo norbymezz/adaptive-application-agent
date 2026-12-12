@@ -279,6 +279,10 @@ try
                 Console.WriteLine($"IsKeyboardFocusable: {document.IsKeyboardFocusable}");
                 Console.WriteLine($"ValuePattern disponible: {document.HasValuePattern}");
                 Console.WriteLine($"IsReadOnly: {document.IsReadOnly?.ToString() ?? "Desconocido"}");
+                if (document.EditabilityError is not null)
+                {
+                    Console.WriteLine($"Error de editabilidad: {document.EditabilityError}");
+                }
 
                 if (document.RetrievalError is not null)
                 {
