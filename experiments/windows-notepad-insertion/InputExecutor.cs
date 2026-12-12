@@ -7,11 +7,25 @@ public static class InputExecutor
     private const uint InputKeyboard = 1;
     private const uint KeyEventUnicode = 0x0004;
     private const uint KeyEventKeyUp = 0x0002;
+    private const ushort VirtualKeyReturn = 0x0D;
     private static readonly int[] ModifierKeys = [0x10, 0x11, 0x12, 0x5B, 0x5C];
 
     public static InputExecutionResult SubmitUnicode(string text)
     {
         var diagnostics = new List<string>();
+
+        // The current experiment maps isolated CR to Enter. LF is rejected so CRLF
+        // cannot accidentally produce two Enter presses or an implicit conversion.
+        if (text.Contains('\n'))
+        {
+            diagnostics.Add("El payload contiene LF; esta versión experimental solo admite CR aislado como salto de línea. Envío bloqueado.");
+            return new InputExecutionResult
+            {
+                RequestedEventCount = checked(text.Length * 2),
+                Diagnostics = diagnostics
+            };
+        }
+
         foreach (int key in ModifierKeys)
         {
             if ((Native.GetAsyncKeyState(key) & 0x8000) != 0)
@@ -39,11 +53,20 @@ public static class InputExecutor
         var inputs = new Native.INPUT[eventCount];
         int index = 0;
 
-        // Send each UTF-16 code unit as a Unicode down/up pair. Surrogate pairs remain ordered.
+        // Preserve each UTF-16 code unit. CR is represented by a physical Enter
+        // key pair; printable characters and tabs retain Unicode keyboard events.
         foreach (char codeUnit in text)
         {
-            inputs[index++] = CreateInput(codeUnit, KeyEventUnicode);
-            inputs[index++] = CreateInput(codeUnit, KeyEventUnicode | KeyEventKeyUp);
+            if (codeUnit == '\r')
+            {
+                inputs[index++] = CreateVirtualKeyInput(VirtualKeyReturn, KeyEventNone);
+                inputs[index++] = CreateVirtualKeyInput(VirtualKeyReturn, KeyEventKeyUp);
+            }
+            else
+            {
+                inputs[index++] = CreateUnicodeInput(codeUnit, KeyEventUnicode);
+                inputs[index++] = CreateUnicodeInput(codeUnit, KeyEventUnicode | KeyEventKeyUp);
+            }
         }
 
         uint accepted = Native.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Native.INPUT>());
@@ -53,20 +76,27 @@ public static class InputExecutor
         int cleanupAccepted = 0;
         int cleanupError = 0;
 
-        // If the accepted prefix ends after a key-down event, release only that key.
-        // This is cleanup, not completion or retry of the text payload.
+        // If the accepted prefix ends after a key-down event, release that exact
+        // key using the same input mode (Unicode or virtual key); never resend text.
         if ((accepted % 2) == 1)
         {
             cleanupAttempted = true;
-            char lastAcceptedCodeUnit = (char)inputs[(int)accepted - 1].Data.Keyboard.ScanCode;
-            var keyUp = CreateInput(lastAcceptedCodeUnit, KeyEventUnicode | KeyEventKeyUp);
-            uint cleanupResult = Native.SendInput(1, new[] { keyUp }, Marshal.SizeOf<Native.INPUT>());
+            Native.INPUT cleanupInput = inputs[(int)accepted - 1];
+            Native.KEYBDINPUT keyboard = cleanupInput.Data.Keyboard;
+            keyboard.Flags |= KeyEventKeyUp;
+            cleanupInput.Data.Keyboard = keyboard;
+
+            uint cleanupResult = Native.SendInput(1, new[] { cleanupInput }, Marshal.SizeOf<Native.INPUT>());
             cleanupAccepted = (int)cleanupResult;
             cleanupError = Marshal.GetLastWin32Error();
 
             if (cleanupResult != 1)
-                diagnostics.Add("No se pudo confirmar la liberación del último modificador Unicode sintético.");
+                diagnostics.Add("No se pudo confirmar la liberación de la última tecla sintética aceptada.");
         }
+
+        if (text.Contains('\r'))
+            diagnostics.Add("Mapeo aplicado: CR aislado → VK_RETURN (key-down/key-up).");
+        diagnostics.Add("Los demás caracteres se enviaron mediante KEYEVENTF_UNICODE.");
 
         return new InputExecutionResult
         {
@@ -83,7 +113,9 @@ public static class InputExecutor
         };
     }
 
-    private static Native.INPUT CreateInput(char character, uint flags) => new()
+    private const uint KeyEventNone = 0;
+
+    private static Native.INPUT CreateUnicodeInput(char character, uint flags) => new()
     {
         Type = InputKeyboard,
         Data = new Native.InputUnion
@@ -92,6 +124,22 @@ public static class InputExecutor
             {
                 VirtualKey = 0,
                 ScanCode = character,
+                Flags = flags,
+                Time = 0,
+                ExtraInfo = 0
+            }
+        }
+    };
+
+    private static Native.INPUT CreateVirtualKeyInput(ushort virtualKey, uint flags) => new()
+    {
+        Type = InputKeyboard,
+        Data = new Native.InputUnion
+        {
+            Keyboard = new Native.KEYBDINPUT
+            {
+                VirtualKey = virtualKey,
+                ScanCode = 0,
                 Flags = flags,
                 Time = 0,
                 ExtraInfo = 0
