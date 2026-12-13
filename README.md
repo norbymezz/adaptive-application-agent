@@ -14,9 +14,14 @@ The agent should not depend on a single input modality or a single application. 
 
 ## Scope
 
-The initial experimental environment is **Windows**, with **Notepad** as a deliberately small first application.
+The initial experimental universe is **Windows desktop applications**. It includes two complementary directions:
 
-Notepad is a starting point for validating general mechanisms, not an architectural boundary. The design should allow additional applications, operating systems, and interaction modalities to be introduced without redesigning the core concepts.
+- **Notepad**, as a deliberately constrained environment for elementary perception, input, focus handling, and text insertion experiments.
+- **Microsoft Office desktop applications**—Word, Excel, and PowerPoint—as richer environments for studying application structure, document content, interface state, semantic operations, and verification. PowerPoint is the first application for which a detailed observation design has been established. Outlook may be considered later.
+
+These are experimental targets, not architectural boundaries. The design should allow additional applications, operating systems, and interaction modalities to be introduced without redesigning the core concepts.
+
+A subsequent experimental universe is **web applications and Google Workspace**. Its inclusion in the broader direction does not imply a decision to prefer browser automation over direct APIs, or vice versa.
 
 The project includes these concerns:
 
@@ -37,9 +42,11 @@ The project includes these concerns:
 - Preserve traceability, reversibility where possible, and explicit permission boundaries.
 - Avoid coupling the core to one application or one automation technology.
 
-## First experimental direction
+## Experimental direction
 
-The first implementation work is expected to establish reliable elementary perception and actions in a controlled application. Higher-level operations and procedures can then be composed from those primitives and validated incrementally.
+The work proceeds incrementally. Notepad experiments investigate elementary mechanisms in a constrained environment. Office experiments extend observation and control to richer document models and interfaces. The PowerPoint observation design is documented separately; it is an approved design, not an implemented or verified capability.
+
+Higher-level operations and procedures can then be composed from validated capabilities and tested incrementally. The web/Google Workspace universe follows as a separate expansion of the experimental scope.
 
 No particular programming language, automation framework, model provider, or internal data representation is mandated by this overview. Those are implementation decisions to be made when the relevant design is established.
 
@@ -48,6 +55,7 @@ No particular programming language, automation framework, model provider, or int
 - [Working rules](AGENTS.md)
 - [Concepts and terminology](docs/concepts.md)
 - [Functional validation scenarios](docs/validation-scenarios.md)
+- [PowerPoint observation design](docs/design/powerpoint-observation.md)
 - [First operation design: text.insert](docs/design/text-insert.md)
 - [Technical design proposal: Windows/Notepad text.insert](docs/design/text-insert-technical.md)
 - [Windows Notepad insertion experiment runner](experiments/windows-notepad-insertion/README.md)
@@ -55,3 +63,5 @@ No particular programming language, automation framework, model provider, or int
 ## Project status
 
 The repository combines foundational design with isolated Windows/Notepad experiments. The document-discovery experiment has been run and its observed results are documented. An insertion-test runner, seven fixtures, and C1-C3 input-event diagnostics have been executed on the project owner's Windows environment: Unicode-only input and isolated Enter passed, while their mixed sequence reproduced a text-substitution failure. D1 was also executed: separating Enter and Unicode into consecutive calls did not resolve the substitution. D2/D3 remain pending. A separate clipboard/paste diagnostic E1 passed on the owner's Windows/Notepad environment for plain ASCII insertion. E2, using Latin diacritics, symbols, and supplementary Unicode characters without line breaks, also passed on the owner's Windows/Notepad environment with exact document comparison and clipboard-format-list restoration. E3, which tests one CRLF line break in an ASCII clipboard payload, passed on the owner's Windows/Notepad environment with exact clipboard readback, exact full-document UIA comparison, and clipboard format-list restoration (run `20261212-220519-471`). A review finding led to an additional UIA revalidation after clipboard staging and immediately before Ctrl+V. The updated build succeeded and E3 passed again on the owner's Windows/Notepad environment (run `20261213-122447-954`), confirming the guard on that execution. E4-E6 have now been executed on the owner's Windows/Notepad environment. E4 inserted its tab payload exactly on run `20261213-181705-290`, but clipboard restoration failed with `CLIPBRD_E_CANT_OPEN`; an earlier E4 run on the same day had confirmed restoration, so the failure is intermittent. E5 did not execute the paste on run `20261213-182800-764`: its synthetic five-format baseline failed exact validation before clipboard staging, while restoration of the real clipboard format list was confirmed and the document remained unchanged. E6 detected focus loss and correctly blocked Ctrl+V on run `20261213-183148-518`, leaving the document unchanged, but clipboard restoration again failed with `CLIPBRD_E_CANT_OPEN`. Thus tab insertion and focus blocking were observed to work in their respective runs, while clipboard restoration is not yet reliable and E5's synthetic baseline validation remains unresolved. These diagnostics do not establish a verified `text.insert` capability or production implementation; clipboard-related defects are deferred rather than treated as blockers for the broader application-control project. The general validation-scenario catalog remains a conceptual specification, not an executable test suite.
+
+The PowerPoint observation design is approved and documented, but no PowerPoint inspector implementation or experimental validation has been performed yet.
