@@ -8,7 +8,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
 - Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
 - Separate E1/E2 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
-- E1 (ASCII) passed on the owner's Windows/Notepad environment; E2 (Unicode, no line breaks) is implemented and awaits owner-side execution.
+- E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -158,7 +158,7 @@ The exact payload is:
 
 There are no line breaks or tabs in this payload. It covers Latin characters with diacritics, euro and Greek/copyright symbols, and supplementary Unicode characters (including emoji and musical notation). E2 uses the same explicit authorization, five-second countdown, final UIA validation, one Ctrl+V submission, bounded observation, and clipboard restoration as E1. It compares the complete UIA-observed document ordinally against the exact expected text.
 
-The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E2.json`. A Passed result establishes only this payload on the tested Windows/Notepad configuration; it does not yet characterize line breaks, tabs, arbitrary Unicode, or a production insertion mechanism.
+The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E2.json`. E2 passed on the owner's Windows/Notepad environment on 2026-12-12: Ctrl+V accepted 4/4 events (native error 0), the complete UIA-observed document matched exactly, and clipboard format-list restoration was confirmed. The report is `artifacts/notepad-insertion/clipboard/runs/20261212-220004-305/E2.json`. This establishes only the tested payload/configuration; it does not characterize line breaks, tabs, arbitrary Unicode, or a production insertion mechanism.
 
 ## Fixture format
 
