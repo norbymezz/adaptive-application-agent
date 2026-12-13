@@ -6,7 +6,8 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 
 - Runtime: .NET 9, Windows.
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
-- Input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
+- Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
+- Separate E1 diagnostic candidate: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -15,7 +16,8 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - `fixtures/B1-ascii` through `fixtures/B7-tabs`: independent fixtures.
 - `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
 - `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
-- `InputExecutor`: one Unicode `SendInput` call; no retry.
+- `InputExecutor`: one Unicode `SendInput` call for ordinary B1-B7 tests; no retry.
+- `ClipboardDiagnostics`: isolated E1 clipboard/paste test; it does not change the ordinary runner path.
 - `Verification`: exact document comparison and outcome classification.
 - `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
 
@@ -48,7 +50,7 @@ For an individual test, the runner inspects the initial state before displaying 
 
 After authorization, a five-second countdown allows switching to Notepad. The runner then rechecks target identity, complete document content, caret, selection, editability, foreground window, and focused editor. If any condition is false or unknown, it does not call `SendInput`.
 
-The runner does not bring Notepad to the foreground or move the caret.
+The runner does not bring Notepad to the foreground or move the caret. The ordinary B1-B7 path does not use the clipboard.
 
 ## Isolated input-sequence diagnostics (D1-D3)
 
@@ -87,6 +89,45 @@ artifacts/notepad-insertion/diagnostics/runs/<run-id>/<D1-D3>.json
 ```
 
 Run D1, D2, and D3 separately, restoring the exact initial document and caret before each test. If any test is Failed, NotExecuted, or Indeterminate, stop and inspect its report before deciding whether another test should be run. No document restoration, retry, or automatic continuation occurs.
+
+## Isolated clipboard/paste diagnostic (E1)
+
+E1 tests a different actuation path without changing B1-B7, C1-C3, or D1-D3.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-diagnostics
+```
+
+Prepare the same initial document used by C1-C3 and D1-D3:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17: immediately after LINE-TWO and before the existing line break preceding LINE-THREE. Ensure there is no non-empty selection.
+
+E1 inserts only `INSERTED-LINE` (ASCII, no line break). After the usual explicit authorization, five-second countdown, and final UIA validation, it:
+
+1. Captures the current WPF clipboard data object and records its available formats.
+2. Places exactly `INSERTED-LINE` on the clipboard as Unicode text.
+3. Sends Ctrl+V once through a single `SendInput` call.
+4. Waits up to five seconds for the expected complete document to become observable; it never repeats the paste.
+5. Restores the captured clipboard data object in a `finally` path, including when paste or observation fails.
+6. Re-observes the document through UIA and compares the complete text ordinally with the expected result.
+
+The report records the clipboard formats before and after restoration. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
+
+E1 is deliberately limited to plain ASCII text without line breaks. If it passes, subsequent tests can add Unicode and line breaks separately. It does not select clipboard/paste as the production mechanism for `text.insert`.
+
+Reports are written under:
+
+```text
+artifacts/notepad-insertion/clipboard/runs/<run-id>/E1.json
+```
 
 ## Fixture format
 
