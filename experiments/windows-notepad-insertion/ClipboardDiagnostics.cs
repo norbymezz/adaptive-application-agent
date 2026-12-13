@@ -9,7 +9,8 @@ namespace WindowsNotepadInsertion;
 internal static class ClipboardDiagnostics
 {
     private const string InitialText = "LINE-ONE\rLINE-TWO\rLINE-THREE";
-    private const string InsertText = "INSERTED-LINE";
+    private const string InsertTextE1 = "INSERTED-LINE";
+    private const string InsertTextE2 = "áéíóú ñ Ñ ü Ü | € Ω © | 😀 𐐷 🧪 𝄞";
     private const int CaretOffset = 17;
     private const int PasteTimeoutMs = 5000;
 
@@ -21,7 +22,7 @@ internal static class ClipboardDiagnostics
         public DateTimeOffset StartedAt { get; init; }
         public string InitialExpectedText { get; init; } = InitialText;
         public int CaretOffsetUtf16 { get; init; } = CaretOffset;
-        public string RequestedText { get; init; } = InsertText;
+        public string RequestedText { get; init; } = InsertTextE1;
         public string ExpectedText { get; init; } = InitialText.Insert(CaretOffset, InsertText);
         public DocumentSnapshot? InitialObservation { get; set; }
         public List<PreconditionCondition> InitialValidations { get; } = [];
@@ -53,11 +54,13 @@ internal static class ClipboardDiagnostics
     // ------------------------------------------------------------
     // 1. Interactive E1 entry point and target selection
     // ------------------------------------------------------------
-    public static int Run()
+    public static int Run(string testId = "E1")
     {
+        if (testId is not ("E1" or "E2"))
+            throw new ArgumentOutOfRangeException(nameof(testId), testId, "Diagnóstico no reconocido.");
         Console.WriteLine();
-        Console.WriteLine("CLIPBOARD PASTE DIAGNOSTIC — E1");
-        Console.WriteLine("Método: guardar portapapeles, copiar INSERTED-LINE, Ctrl+V y restaurar.");
+        Console.WriteLine($"CLIPBOARD PASTE DIAGNOSTIC — {testId}");
+        Console.WriteLine(testId == "E1" ? "Método: guardar portapapeles, copiar INSERTED-LINE, Ctrl+V y restaurar." : "Método: guardar portapapeles, copiar payload Unicode, Ctrl+V y restaurar.");
         IReadOnlyList<NotepadWindow> windows = NotepadInspector.FindWindows();
         if (windows.Count == 0)
         {
@@ -67,7 +70,7 @@ internal static class ClipboardDiagnostics
 
         NotepadWindow? target = SelectWindow(windows);
         if (target is null) return 2;
-        return Execute(target);
+        return Execute(target, testId);
     }
 
     private static NotepadWindow? SelectWindow(IReadOnlyList<NotepadWindow> windows)
@@ -89,12 +92,17 @@ internal static class ClipboardDiagnostics
     // ------------------------------------------------------------
     // 2. Initial observation, preconditions, and explicit authorization
     // ------------------------------------------------------------
-    private static int Execute(NotepadWindow target)
+    private static int Execute(NotepadWindow target, string testId)
     {
+        string insertText = testId == "E2" ? InsertTextE2 : InsertTextE1;
         string runId = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
         var report = new DiagnosticReport
         {
             RunId = runId,
+            TestId = testId,
+            Description = testId == "E1" ? "Inserción ASCII mediante portapapeles y Ctrl+V" : "Inserción Unicode mediante portapapeles y Ctrl+V",
+            RequestedText = insertText,
+            ExpectedText = InitialText.Insert(CaretOffset, insertText),
             StartedAt = DateTimeOffset.Now
         };
 
@@ -103,7 +111,7 @@ internal static class ClipboardDiagnostics
         Console.WriteLine(Escape(InitialText));
         Console.WriteLine($"Caret UTF-16: {CaretOffset} (después de LINE-TWO y antes del CR siguiente).");
         Console.WriteLine("No debe haber selección.");
-        Console.WriteLine($"Texto que se pegará: {Escape(InsertText)}");
+        Console.WriteLine($"Texto que se pegará: {Escape(insertText)}");
         Console.WriteLine($"Documento esperado: {Escape(report.ExpectedText)}");
         Console.Write("Cuando esté preparado, presioná Enter para inspeccionar: ");
         Console.ReadLine();
@@ -121,7 +129,7 @@ internal static class ClipboardDiagnostics
         }
 
         Console.WriteLine();
-        Console.WriteLine("E1 modificará temporalmente el portapapeles y pegará el texto indicado.");
+        Console.WriteLine($"{testId} modificará temporalmente el portapapeles y pegará el texto indicado.");
         Console.WriteLine("El contenido anterior del portapapeles se conservará en memoria para intentar restaurarlo al terminar.");
         Console.Write("Autorizás esta prueba? Enter = autorizar; otra tecla + Enter = cancelar: ");
         report.AuthorizationGranted = Console.ReadLine() == "";
@@ -170,11 +178,11 @@ internal static class ClipboardDiagnostics
                 report.ClipboardFormatsBefore.AddRange(originalClipboard.GetFormats(autoConvert: false));
             report.ClipboardSnapshotCaptured = true;
 
-            Clipboard.SetText(InsertText, TextDataFormat.UnicodeText);
+            Clipboard.SetText(insertText, TextDataFormat.UnicodeText);
             clipboardWasReplaced = true;
             report.ClipboardReplacementCompleted =
                 Clipboard.ContainsText(TextDataFormat.UnicodeText) &&
-                string.Equals(Clipboard.GetText(TextDataFormat.UnicodeText), InsertText, StringComparison.Ordinal);
+                string.Equals(Clipboard.GetText(TextDataFormat.UnicodeText), insertText, StringComparison.Ordinal);
 
             if (!report.ClipboardReplacementCompleted)
             {
@@ -208,7 +216,7 @@ internal static class ClipboardDiagnostics
         }
         catch (Exception ex)
         {
-            report.Diagnostics.Add($"E1: {ex.GetType().Name}: {ex.Message}");
+            report.Diagnostics.Add($"{testId}: {ex.GetType().Name}: {ex.Message}");
         }
         finally
         {
@@ -362,7 +370,7 @@ internal static class ClipboardDiagnostics
     {
         string root = Path.Combine(Environment.CurrentDirectory, "artifacts", "notepad-insertion", "clipboard", "runs", report.RunId);
         Directory.CreateDirectory(root);
-        string path = Path.Combine(root, "E1.json");
+        string path = Path.Combine(root, report.TestId + ".json");
         File.WriteAllText(path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
         Console.WriteLine($"Informe: {path}");
     }
@@ -370,7 +378,7 @@ internal static class ClipboardDiagnostics
     private static void Print(DiagnosticReport report)
     {
         Console.WriteLine();
-        Console.WriteLine($"Resultado E1: {report.Outcome}");
+        Console.WriteLine($"Resultado {report.TestId}: {report.Outcome}");
         Console.WriteLine($"Ctrl+V: {report.AcceptedEventCount}/{report.RequestedEventCount} eventos aceptados; error nativo={report.NativeErrorCode}");
         Console.WriteLine($"Coincidencia exacta: {report.ExactMatch}");
         Console.WriteLine($"Restauración del portapapeles (formatos): {report.ClipboardRestorationSucceeded}");
