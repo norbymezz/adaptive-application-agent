@@ -29,6 +29,10 @@ internal static class Program
             if (args.Contains("--input-diagnostics", StringComparer.OrdinalIgnoreCase))
                 return InputDiagnostics.Run();
 
+            // Run the isolated clipboard/paste experiment without loading fixtures B1-B7.
+            if (args.Contains("--clipboard-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return ClipboardDiagnostics.Run();
+
             string fixtures = Directory.Exists(FixturesRoot) ? FixturesRoot : Path.Combine(Environment.CurrentDirectory, "fixtures");
             var loaded = FixtureLoader.Discover(fixtures).Select(FixtureLoader.Load).ToArray();
             if (loaded.Length != 7)
