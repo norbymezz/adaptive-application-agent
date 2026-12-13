@@ -124,7 +124,7 @@ E1 inserts only `INSERTED-LINE` (ASCII, no line break). After the usual explicit
 
 The report records the clipboard formats before and after restoration, plus the post-staging UIA snapshot and individual revalidation results. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
 
-E1 is deliberately limited to plain ASCII text without line breaks. If it passes, subsequent tests can add Unicode and line breaks separately. It does not select clipboard/paste as the production mechanism for `text.insert`.
+E1 is deliberately limited to plain ASCII text without line breaks. E1, E2, and E3 have passed on the owner's tested Windows/Notepad environment; their payload-specific results and limitations are recorded below. The additional post-staging revalidation guard is implemented but still requires owner-side build and repeat execution. These diagnostics do not select clipboard/paste as the production mechanism for `text.insert`.
 
 Reports are written under:
 
