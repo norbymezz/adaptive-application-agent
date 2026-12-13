@@ -29,6 +29,8 @@ internal static class ClipboardDiagnostics
         public DocumentSnapshot? FinalPreSubmissionObservation { get; set; }
         public List<PreconditionCondition> FinalValidations { get; } = [];
         public List<string> ClipboardFormatsBefore { get; } = [];
+        public List<string> ClipboardFormatsAfter { get; } = [];
+        public bool ClipboardFormatsMatch { get; set; }
         public bool ClipboardSnapshotCaptured { get; set; }
         public bool ClipboardReplacementCompleted { get; set; }
         public int RequestedEventCount { get; set; }
@@ -220,7 +222,19 @@ internal static class ClipboardDiagnostics
                     else
                         Clipboard.SetDataObject(originalClipboard, copy: true);
 
-                    report.ClipboardRestorationSucceeded = true;
+                    IDataObject? restoredClipboard = Clipboard.GetDataObject();
+                    if (restoredClipboard is not null)
+                        report.ClipboardFormatsAfter.AddRange(restoredClipboard.GetFormats(autoConvert: false));
+
+                    report.ClipboardFormatsMatch = report.ClipboardFormatsBefore
+                        .OrderBy(format => format, StringComparer.Ordinal)
+                        .SequenceEqual(report.ClipboardFormatsAfter.OrderBy(format => format, StringComparer.Ordinal), StringComparer.Ordinal);
+                    report.ClipboardRestorationSucceeded = report.ClipboardFormatsMatch;
+                    if (!report.ClipboardRestorationSucceeded)
+                    {
+                        report.ClipboardRestorationError = "Los formatos disponibles después de restaurar no coinciden con los formatos originales.";
+                        report.Diagnostics.Add(report.ClipboardRestorationError);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -359,7 +373,7 @@ internal static class ClipboardDiagnostics
         Console.WriteLine($"Resultado E1: {report.Outcome}");
         Console.WriteLine($"Ctrl+V: {report.AcceptedEventCount}/{report.RequestedEventCount} eventos aceptados; error nativo={report.NativeErrorCode}");
         Console.WriteLine($"Coincidencia exacta: {report.ExactMatch}");
-        Console.WriteLine($"Restauración del portapapeles: {report.ClipboardRestorationSucceeded}");
+        Console.WriteLine($"Restauración del portapapeles (formatos): {report.ClipboardRestorationSucceeded}");
         if (report.ActualText is not null)
             Console.WriteLine("Documento observado: " + Escape(report.ActualText));
         foreach (string diagnostic in report.Diagnostics)
@@ -431,8 +445,8 @@ internal static class PasteExecutor
         if (accepted > 0 && accepted < inputs.Length)
         {
             var cleanup = new List<Native.INPUT>();
-            if (accepted >= 2) cleanup.Add(Create(VirtualKeyV, KeyUp));
-            if (accepted >= 1) cleanup.Add(Create(VirtualKeyControl, KeyUp));
+            if (accepted >= 2 && accepted < 3) cleanup.Add(Create(VirtualKeyV, KeyUp));
+            if (accepted >= 1 && accepted < 4) cleanup.Add(Create(VirtualKeyControl, KeyUp));
             if (cleanup.Count > 0)
             {
                 uint cleanupAccepted = Native.SendInput((uint)cleanup.Count, cleanup.ToArray(), size);
