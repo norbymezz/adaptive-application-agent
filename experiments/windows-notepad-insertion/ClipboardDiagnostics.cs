@@ -561,8 +561,8 @@ internal static class ClipboardDiagnostics
         var data = new DataObject();
         data.SetData(DataFormats.UnicodeText, "SYNTHETIC-UNICODE-BASELINE", autoConvert: false);
         data.SetData(DataFormats.Text, "SYNTHETIC-ASCII-BASELINE", autoConvert: false);
-        data.SetData("HTML Format", "<html><body><b>SYNTHETIC-HTML</b></body></html>", autoConvert: false);
-        data.SetData(DataFormats.Rtf, @"{\rtf1\ansi SYNTHETIC-RTF}", autoConvert: false);
+        data.SetData("HTML Format", Encoding.UTF8.GetBytes("<html><body><b>SYNTHETIC-HTML</b></body></html>"), autoConvert: false);
+        data.SetData(DataFormats.Rtf, Encoding.ASCII.GetBytes(@"{\rtf1\ansi SYNTHETIC-RTF}"), autoConvert: false);
         data.SetData("AdaptiveApplicationAgent.BinaryFixture", new byte[] { 0x00, 0x17, 0x7F, 0x80, 0xFE, 0xFF }, autoConvert: false);
         return data;
     }
@@ -571,8 +571,8 @@ internal static class ClipboardDiagnostics
     {
         [DataFormats.UnicodeText] = "System.String:SYNTHETIC-UNICODE-BASELINE",
         [DataFormats.Text] = "System.String:SYNTHETIC-ASCII-BASELINE",
-        ["HTML Format"] = "System.String:<html><body><b>SYNTHETIC-HTML</b></body></html>",
-        [DataFormats.Rtf] = @"System.String:{\rtf1\ansi SYNTHETIC-RTF}",
+        ["HTML Format"] = "base64:PGh0bWw+PGJvZHk+PGI+U1lOVEhFVElDLUhUTUw8L2I+PC9ib2R5PjwvaHRtbD4=",
+        [DataFormats.Rtf] = "base64:e1xydGYxXGFuc2kgU1lOVEhFVElDLVJURn0=" ,
         ["AdaptiveApplicationAgent.BinaryFixture"] = "base64:ABd/gP7/"
     };
 
