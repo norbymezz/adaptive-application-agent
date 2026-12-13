@@ -406,6 +406,12 @@ internal static class ClipboardDiagnostics
         Console.WriteLine($"Resultado {report.TestId}: {report.Outcome}");
         Console.WriteLine($"Ctrl+V: {report.AcceptedEventCount}/{report.RequestedEventCount} eventos aceptados; error nativo={report.NativeErrorCode}");
         Console.WriteLine($"Coincidencia exacta: {report.ExactMatch}");
+        if (report.TestId == "E3")
+        {
+            Console.WriteLine($"Payload del portapapeles exacto: {report.ClipboardPayloadExact}");
+            if (report.ClipboardTextReadBack is not null)
+                Console.WriteLine("Texto leído del portapapeles: " + Escape(report.ClipboardTextReadBack));
+        }
         Console.WriteLine($"Restauración del portapapeles (formatos): {report.ClipboardRestorationSucceeded}");
         if (report.ActualText is not null)
             Console.WriteLine("Documento observado: " + Escape(report.ActualText));
