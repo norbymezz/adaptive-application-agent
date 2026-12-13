@@ -29,6 +29,10 @@ internal static class Program
             if (args.Contains("--input-diagnostics", StringComparer.OrdinalIgnoreCase))
                 return InputDiagnostics.Run();
 
+            // Run the isolated multiline clipboard/paste diagnostic without loading fixtures B1-B7.
+            if (args.Contains("--clipboard-multiline-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return ClipboardDiagnostics.Run("E3");
+
             // Run the isolated Unicode clipboard/paste diagnostic without loading fixtures B1-B7.
             if (args.Contains("--clipboard-unicode-diagnostics", StringComparer.OrdinalIgnoreCase))
                 return ClipboardDiagnostics.Run("E2");
