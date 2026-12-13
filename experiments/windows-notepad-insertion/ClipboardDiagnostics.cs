@@ -35,6 +35,8 @@ internal static class ClipboardDiagnostics
         public bool AuthorizationGranted { get; set; }
         public DocumentSnapshot? FinalPreSubmissionObservation { get; set; }
         public List<PreconditionCondition> FinalValidations { get; } = [];
+        public DocumentSnapshot? ClipboardStagingObservation { get; set; }
+        public List<PreconditionCondition> ClipboardStagingValidations { get; } = [];
         public List<string> ClipboardFormatsBefore { get; } = [];
         public List<string> ClipboardFormatsAfter { get; } = [];
         public bool ClipboardFormatsMatch { get; set; }
@@ -215,26 +217,40 @@ internal static class ClipboardDiagnostics
             }
             else
             {
-                InputSubmission submission = PasteExecutor.SubmitCtrlV();
-                report.RequestedEventCount = submission.RequestedEventCount;
-                report.AcceptedEventCount = submission.AcceptedEventCount;
-                report.NativeErrorCode = submission.NativeErrorCode;
-                report.SubmissionStarted = submission.SubmissionStarted;
-                report.SubmissionCompleted = submission.SubmissionCompleted;
-                report.Diagnostics.AddRange(submission.Diagnostics);
+                // Revalidate after clipboard staging, immediately before global Ctrl+V input.
+                // Any target, document, caret, selection, editability, or focus change blocks paste.
+                DocumentSnapshot staged = NotepadInspector.Observe(target);
+                report.ClipboardStagingObservation = staged;
+                report.ClipboardStagingValidations.AddRange(Validate(staged, final, requireFocus: true));
 
-                if (submission.SubmissionStarted)
+                if (!Ready(report.ClipboardStagingValidations))
                 {
-                    // Poll only for the expected result; never issue a second paste.
-                    DateTime deadline = DateTime.UtcNow.AddMilliseconds(PasteTimeoutMs);
-                    while (DateTime.UtcNow < deadline)
+                    report.Diagnostics.Add(
+                        "La revalidación posterior a preparar el portapapeles bloqueó Ctrl+V; no se envió entrada.");
+                }
+                else
+                {
+                    InputSubmission submission = PasteExecutor.SubmitCtrlV();
+                    report.RequestedEventCount = submission.RequestedEventCount;
+                    report.AcceptedEventCount = submission.AcceptedEventCount;
+                    report.NativeErrorCode = submission.NativeErrorCode;
+                    report.SubmissionStarted = submission.SubmissionStarted;
+                    report.SubmissionCompleted = submission.SubmissionCompleted;
+                    report.Diagnostics.AddRange(submission.Diagnostics);
+
+                    if (submission.SubmissionStarted)
                     {
-                        DocumentSnapshot current = NotepadInspector.Observe(target);
-                        if (current.Target is not null &&
-                            Equals(current.Target, final.Target) &&
-                            string.Equals(current.DocumentText, report.ExpectedText, StringComparison.Ordinal))
-                            break;
-                        Thread.Sleep(100);
+                        // Poll only for the expected result; never issue a second paste.
+                        DateTime deadline = DateTime.UtcNow.AddMilliseconds(PasteTimeoutMs);
+                        while (DateTime.UtcNow < deadline)
+                        {
+                            DocumentSnapshot current = NotepadInspector.Observe(target);
+                            if (current.Target is not null &&
+                                Equals(current.Target, final.Target) &&
+                                string.Equals(current.DocumentText, report.ExpectedText, StringComparison.Ordinal))
+                                break;
+                            Thread.Sleep(100);
+                        }
                     }
                 }
             }
