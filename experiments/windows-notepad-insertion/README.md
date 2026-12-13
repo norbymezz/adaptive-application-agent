@@ -8,7 +8,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
 - Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
 - Separate E1-E6 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration or guarded non-execution.
-- E4 (tabs), E5 (synthetic multi-format clipboard restoration), and E6 (focus-change guard) are implemented but have not yet been run on the owner's Windows/Notepad environment.
+- E4-E6 have been executed on the owner's Windows/Notepad environment; results and unresolved limitations are recorded in the corresponding sections below. No production `text.insert` implementation is claimed.
 - E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
 - E3 (one CRLF line break in an ASCII clipboard payload) passed on the owner's Windows/Notepad environment. Ctrl+V accepted 4/4 events (native error 0); clipboard readback matched the exact CRLF payload; the complete UIA-observed document matched exactly with the inserted line break exposed as CR; clipboard format-list restoration was confirmed. Run ID: `20261212-220519-471`.
 - The post-staging target/focus revalidation guard was subsequently built and exercised by repeating E3 successfully. Run ID: `20261213-122447-954`.
@@ -220,6 +220,8 @@ The exact payload is TAB-A<TAB>TAB-B<TAB><TAB>TAB-C; each <TAB> represents one U
 
 The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E4.json\`. A passing result characterizes only this payload in the tested Windows/Notepad environment.
 
+**Owner-side execution (2026-12-13):** run `20261213-181705-290` inserted the complete tab payload exactly: the UIA-observed document matched the expected document and Ctrl+V accepted 4/4 events (native error 0). Clipboard restoration failed with `CLIPBRD_E_CANT_OPEN`; the report recorded an empty post-restoration format list. An earlier E4 execution that day had confirmed format-list restoration, so the restoration failure is intermittent. E4 is therefore only partially validated: tab insertion passed in the later run, but the full diagnostic did not.
+
 ## Synthetic multi-format clipboard restoration diagnostic (E5)
 
 E5 tests whether the diagnostic's clipboard save/restore path preserves the contents of a known synthetic clipboard object across a paste. It does not use the user's real clipboard as the test baseline.
@@ -242,7 +244,9 @@ After authorization and final Notepad validation, the runner:
 
 The JSON report records the synthetic format contents before and after restoration, the real clipboard format lists before and after the test, and the complete document verification. The synthetic baseline comparison is exact for the values exposed by the WPF data object. The final restoration check for the real clipboard compares format names only; it is not a byte-for-byte guarantee for arbitrary delayed-rendered or proprietary formats. The test does not characterize every OLE clipboard provider or format.
 
-The expected document insertion and synthetic clipboard restoration must both succeed for E5 to be Passed. The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E5.json\`.
+The expected document insertion and synthetic clipboard restoration must both succeed for E5 to be Passed.
+
+**Owner-side execution (2026-12-13):** run `20261213-182800-764` ended `NotExecuted`. The synthetic baseline exposed the five expected format names, but its exact content validation failed before clipboard staging or Ctrl+V; the document remained unchanged. The real user's clipboard format list was restored and matched its initial list. The report represents HTML and RTF payload readback as `System.String:System.Byte[]`, but this observation alone does not establish the root cause. E5's synthetic-baseline validation remains unresolved; the paste and synthetic restoration stages were not exercised. The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E5.json\`.
 
 ## Focus-change guard diagnostic (E6)
 
@@ -259,6 +263,8 @@ Prepare the same initial Notepad document and caret position as E1-E4. After aut
 The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E6.json\`. The diagnostic expectation is satisfied only when the guard blocked submission, SubmissionStarted is false, the complete document is unchanged, and clipboard restoration is confirmed. The process exits successfully when those conditions hold, while the report retains Outcome: NotExecuted.
 
 E6 verifies detection of a focus change that occurs before the final validation. It does not eliminate the residual race between the final observation and global input injection.
+
+**Owner-side execution (2026-12-13):** run `20261213-183148-518` detected focus loss and blocked submission (`FocusLossDetected=true`, `FocusGuardBlockedSubmission=true`, `SubmissionStarted=false`). The complete document remained unchanged. Clipboard restoration failed with `CLIPBRD_E_CANT_OPEN`, so `DiagnosticExpectationMet=false` and the overall diagnostic was not passed. The focus guard behavior itself was observed to work in this run; clipboard restoration remains an independent unresolved defect.
 
 ## Fixture format
 
