@@ -1629,9 +1629,16 @@ The supervision responsibility does not prescribe a polling interval, timer, bac
 
 ## 19. Initial experimental boundary
 
-Windows and Notepad are the initial experimental environment. They provide a constrained setting in which to validate perception, elementary actions, semantic operation mapping, and verification.
+The initial experimental universe is Windows desktop applications. It includes complementary targets with different experimental purposes:
 
-They do not define the system's permanent scope. The conceptual model should remain open to other applications, operating systems, and interaction modalities.
+- **Notepad** provides a deliberately constrained environment for validating elementary perception, input, focus handling, and text insertion.
+- **Microsoft Office desktop applications**—Word, Excel, and PowerPoint—provide richer environments for investigating application structure, document content, interface state, semantic operations, and verification. PowerPoint is the first application with a separately documented observation design. Outlook may be considered later.
+
+The Notepad experiments and Office experiments are complementary; the expansion to Office does not invalidate or replace the elementary work performed with Notepad.
+
+A subsequent experimental universe is web applications and Google Workspace. Its inclusion does not decide whether browser-based interaction or direct service APIs should be preferred. That choice must be evaluated against the capabilities and requirements of each task.
+
+These experimental targets do not define the system's permanent scope. The conceptual model remains open to other applications, operating systems, services, and interaction modalities.
 
 ## 20. Open design questions
 
