@@ -6,7 +6,11 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 
 - Runtime: .NET 9, Windows.
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
-- Input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
+- Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
+- Separate E1/E2/E3 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
+- E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
+- E3 (one CRLF line break in an ASCII clipboard payload) passed on the owner's Windows/Notepad environment. Ctrl+V accepted 4/4 events (native error 0); clipboard readback matched the exact CRLF payload; the complete UIA-observed document matched exactly with the inserted line break exposed as CR; clipboard format-list restoration was confirmed. Run ID: `20261212-220519-471`.
+- The post-staging target/focus revalidation guard was subsequently built and exercised by repeating E3 successfully. Run ID: `20261213-122447-954`.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -15,7 +19,8 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - `fixtures/B1-ascii` through `fixtures/B7-tabs`: independent fixtures.
 - `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
 - `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
-- `InputExecutor`: one Unicode `SendInput` call; no retry.
+- `InputExecutor`: one Unicode `SendInput` call for ordinary B1-B7 tests; no retry.
+- `ClipboardDiagnostics`: isolated E1 (ASCII), E2 (Unicode), and E3 (multiline) clipboard/paste tests; they do not change the ordinary runner path.
 - `Verification`: exact document comparison and outcome classification.
 - `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
 
@@ -48,7 +53,7 @@ For an individual test, the runner inspects the initial state before displaying 
 
 After authorization, a five-second countdown allows switching to Notepad. The runner then rechecks target identity, complete document content, caret, selection, editability, foreground window, and focused editor. If any condition is false or unknown, it does not call `SendInput`.
 
-The runner does not bring Notepad to the foreground or move the caret.
+The runner does not bring Notepad to the foreground or move the caret. The ordinary B1-B7 path does not use the clipboard.
 
 ## Isolated input-sequence diagnostics (D1-D3)
 
@@ -87,6 +92,107 @@ artifacts/notepad-insertion/diagnostics/runs/<run-id>/<D1-D3>.json
 ```
 
 Run D1, D2, and D3 separately, restoring the exact initial document and caret before each test. If any test is Failed, NotExecuted, or Indeterminate, stop and inspect its report before deciding whether another test should be run. No document restoration, retry, or automatic continuation occurs.
+
+## Isolated clipboard/paste diagnostic (E1)
+
+E1 tests a different actuation path without changing B1-B7, C1-C3, or D1-D3.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-diagnostics
+```
+
+Prepare the same initial document used by C1-C3 and D1-D3:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17: immediately after LINE-TWO and before the existing line break preceding LINE-THREE. Ensure there is no non-empty selection.
+
+E1 inserts only `INSERTED-LINE` (ASCII, no line break). After the usual explicit authorization, five-second countdown, and final UIA validation, it:
+
+1. Captures the current WPF clipboard data object and records its available formats.
+2. Places exactly `INSERTED-LINE` on the clipboard as Unicode text and verifies an ordinal exact readback.
+3. Re-observes the same Notepad target through UIA immediately after clipboard staging. It revalidates target identity, complete document text, caret, empty selection, editability, foreground window, and focused editor against the pre-staging snapshot.
+4. Sends Ctrl+V once through a single `SendInput` call only if every staging revalidation passes; otherwise it skips the paste and records `NotExecuted`.
+5. Waits up to five seconds for the expected complete document to become observable; it never repeats the paste.
+6. Restores the captured clipboard data object in a `finally` path, including when paste or observation fails.
+7. Re-observes the document through UIA and compares the complete text ordinally with the expected result.
+
+The report records the clipboard formats before and after restoration, plus the post-staging UIA snapshot and individual revalidation results. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
+
+E1 is deliberately limited to plain ASCII text without line breaks. E1, E2, and E3 have passed on the owner's tested Windows/Notepad environment; their payload-specific results and limitations are recorded below. The post-staging revalidation guard was also built and validated by a successful repeat E3 execution (run `20261213-122447-954`). These diagnostics do not select clipboard/paste as the production mechanism for `text.insert`.
+
+Reports are written under:
+
+```text
+artifacts/notepad-insertion/clipboard/runs/<run-id>/E1.json
+```
+
+## Isolated Unicode clipboard/paste diagnostic (E2)
+
+E2 extends the successful E1 path with a Unicode payload while keeping the document, caret position, paste shortcut, and clipboard-restoration procedure unchanged. It does not modify E1 or the ordinary B1-B7 runner.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-unicode-diagnostics
+```
+
+Prepare exactly the same initial document as E1:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17, immediately after LINE-TWO and before the existing line break. Ensure there is no non-empty selection.
+
+The exact payload is:
+
+```text
+áéíóú ñ Ñ ü Ü | € Ω © | 😀 𐐷 🧪 𝄞
+```
+
+There are no line breaks or tabs in this payload. It covers Latin characters with diacritics, euro and Greek/copyright symbols, and supplementary Unicode characters (including emoji and musical notation). E2 uses the same explicit authorization, five-second countdown, final UIA validation, one Ctrl+V submission, bounded observation, and clipboard restoration as E1. It compares the complete UIA-observed document ordinally against the exact expected text.
+
+The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E2.json`. E2 passed on the owner's Windows/Notepad environment on 2026-12-12: Ctrl+V accepted 4/4 events (native error 0), the complete UIA-observed document matched exactly, and clipboard format-list restoration was confirmed. The report is `artifacts/notepad-insertion/clipboard/runs/20261212-220004-305/E2.json`. This establishes only the tested payload/configuration; it does not characterize line breaks, tabs, arbitrary Unicode, or a production insertion mechanism.
+
+## Isolated multiline clipboard/paste diagnostic (E3)
+
+E3 tests a single line break inside an ASCII clipboard payload. It keeps the E1/E2 target, initial document, caret, Ctrl+V path, authorization, countdown, UIA checks, and clipboard restoration procedure unchanged. It does not modify E1, E2, or the ordinary B1-B7 runner.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-multiline-diagnostics
+```
+
+Prepare exactly the same initial document as E1 and E2:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17, immediately after LINE-TWO and before the existing line break. Ensure there is no non-empty selection.
+
+The exact clipboard payload is two ASCII lines separated by CRLF:
+
+```text
+INSERTED-FIRST
+INSERTED-SECOND
+```
+
+The test records the clipboard text read back and requires an ordinal exact match with the CRLF payload before sending Ctrl+V. For post-action verification, the expected UIA document explicitly represents the inserted line break as an isolated CR, consistent with the representation observed in the earlier Notepad document-inspection experiment. This is a declared test expectation, not an automatic conversion: the report records the clipboard payload, read-back text, line-ending policy, and complete UIA-observed document. Any mismatch is retained as evidence and is not normalized or retried.
+
+The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E3.json`. E3 isolates one CRLF line break; it does not test tabs, mixed line-ending sequences, or establish a production insertion mechanism. A Passed result applies only to this tested Windows/Notepad configuration.
 
 ## Fixture format
 
@@ -152,8 +258,8 @@ Each JSON report retains the initial snapshot, precondition evaluations, authori
 - Caret offsets are compared against UIA range offsets. The fixture's initial text is ASCII to avoid uncharacterized offset mappings before the insertion point.
 - Generic desktop input is not atomically bound to a document. The final focus check narrows but cannot eliminate the race between observation and injection.
 - The first version does not validate every Windows/Notepad version or every UIA provider.
-- Tabs, control characters, line breaks, and supplementary Unicode characters remain experimental until the owner runs the fixtures on the target Windows environment.
-- The runner has not been executed on the project owner's Windows machine merely by building this repository change.
+- Tabs and untested control characters remain uncharacterized. Supplementary Unicode was exercised by E2, and one CRLF clipboard line break was exercised by E3; neither result establishes general compatibility for all payloads or Notepad versions.
+- The owner-side E3 repeat validates the added staging guard on the tested Windows/Notepad configuration; it does not establish compatibility across other Windows/Notepad versions.
 
 ## Relationship to the design
 

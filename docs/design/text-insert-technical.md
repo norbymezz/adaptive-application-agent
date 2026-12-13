@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; follow-up D1-D3 diagnostics and several broader compatibility cases remain pending. The semantic `text.insert` operation and a production implementation remain unimplemented.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; the D1 diagnostic has also been executed and failed to resolve the mixed-input substitution; D2/D3 and broader compatibility cases remain pending. An isolated clipboard/paste diagnostic E1 passed on the project owner's Windows/Notepad environment for plain ASCII insertion, with exact document comparison and clipboard-format-list restoration. E2 passed on the project owner's Windows/Notepad environment for a fixed payload containing Latin diacritics, symbols, and supplementary Unicode characters without line breaks. Ctrl+V accepted 4/4 events (native error 0), the complete UIA-observed document matched exactly, and clipboard format-list restoration was confirmed. The report is `artifacts/notepad-insertion/clipboard/runs/20261212-220004-305/E2.json`. E3 passed on the project owner's Windows/Notepad environment for one CRLF line break in an ASCII clipboard payload. Ctrl+V accepted 4/4 events (native error 0), clipboard readback matched the exact CRLF payload, the complete UIA-observed document matched exactly with the inserted line break exposed as CR, and clipboard format-list restoration was confirmed. Run ID: `20261212-220519-471`. The post-staging UIA revalidation guard was subsequently built and validated by a successful E3 repeat on the owner's Windows/Notepad environment (run `20261213-122447-954`). Tabs and broader compatibility remain untested. The semantic `text.insert` operation and a production implementation remain unimplemented.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
@@ -319,7 +319,7 @@ The following tests validate the proposed mechanism, not merely the functional c
 12. Exercise concurrent user input and focus changes during the execution window; record what can and cannot be detected.
 13. Simulate zero and partial `SendInput` counts; verify outcome classification and absence of text retries.
 14. Test integrity-level mismatch and held modifier keys; verify fail-closed behavior.
-15. Confirm that clipboard contents remain unchanged and no save/file operation occurs.
+15. For the isolated E1 experiment, confirm that the original clipboard formats are restored after temporary clipboard use; separately confirm that no save/file operation occurs.
 16. Verify that API acceptance alone never produces a `Succeeded` result.
 
 A passing result applies only to the exact tested Windows build, Notepad variant/version, provider behavior, and input conditions.
@@ -339,7 +339,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 - UI Automation as the primary observation mechanism beyond the specific tested Notepad behavior recorded above.
 - Win32 `SendInput` with Unicode keyboard events for actuation.
 - One complete input submission per attempt, followed by independent observation.
-- No clipboard, whole-document assignment, automatic focus activation, or automatic retry.
+- No clipboard use in the ordinary B1-B7 runner path, whole-document assignment, automatic focus activation, or automatic retry. E1 is a separate diagnostic that temporarily uses the clipboard and attempts to restore it; this does not select clipboard/paste for production.
 
 ### Deferred decisions
 
@@ -388,7 +388,7 @@ The harness is an implementation of the experiment protocol, not evidence that t
 - The D1-D3 follow-up sequence diagnostics still require owner-side build and execution. Tabs and broader line-ending compatibility remain unverified; B6's current line-break mapping failed in the tested mixed sequence.
 - The runner does not implement the general agent core, application-independent adapter contracts, capability registration, or production `text.insert`.
 
-The next owner-side action is to pull the D1-D3 extension, build it, and run each diagnostic independently under the authorization and fail-closed rules in the experiment README.
+The ordinary B1-B7 runner and the D1-D3 diagnostics remain separate from the new E1 experiment. E1 uses the same UIA target/caret validation, temporary clipboard text, one Ctrl+V submission, post-action UIA verification, and clipboard restoration. It is an experimental candidate only; it does not establish a production input mechanism.
 
 
 ### 12.1 C1-C3 results: isolated input-event controls
@@ -416,3 +416,30 @@ D1 tests whether separating the two input types into different API calls changes
 Each test uses a fresh initial document and caret, separate authorization, the existing countdown and final precondition checks, and exact post-action UIA comparison. Reports preserve each API call and its event trace separately. If a call is not started, later calls are not attempted. If a call has partial acceptance, later calls are not attempted and the document is still observed. No retry or automatic document restoration occurs.
 
 The D1-D3 implementation is an experiment extension only. Its build and execution on the owner's Windows environment remain pending. The results will help isolate the observed input interaction; they do not settle the production input mechanism.
+
+
+### 12.3 D1 result: separate Enter and Unicode submissions
+
+The owner executed D1 using two consecutive `SendInput` calls: isolated `VK_RETURN`, followed by the 13-character Unicode payload `INSERTED-LINE`.
+
+Both calls accepted all requested events (2/2 and 26/26), with native error code 0. The pre-submission target, document, caret, empty selection, editability, foreground, and editor-focus validations passed. The post-action UIA document preserved the prefix and suffix and had the expected total length (42 UTF-16 units), but the requested payload appeared as thirteen repeated `E` characters. D1 therefore Failed.
+
+Separating the two input types into consecutive API calls did not resolve the substitution. This result does not identify its cause. D2 and D3 remain unexecuted; E1 was selected as a different actuation candidate rather than continuing the same input-event sequence diagnostics.
+
+### 12.4 E1: isolated clipboard/paste candidate
+
+E1, E2, and E3 are separate, explicitly authorized diagnostics. They do not change the ordinary B1-B7 runner or the `text.insert` semantic contract.
+
+The tests use the same initial document and caret as C1-C3/D1-D3. E1 inserts plain ASCII `INSERTED-LINE`; E2 inserts a fixed Unicode payload containing Latin diacritics, symbols, and supplementary characters without line breaks; E3 inserts two ASCII lines separated by a CRLF clipboard payload. Each test captures the current WPF clipboard data object and its available formats, stages and reads back the exact Unicode text, revalidates the Notepad target and focus after clipboard staging, sends Ctrl+V at most once, restores the captured clipboard data object in a `finally` path, and verifies the complete document through UIA. E3 records the CRLF clipboard payload separately from the CR representation observed by UIA; no runtime normalization is performed.
+
+The owner executed E1, E2, and E3 successfully on the tested Windows/Notepad environment. Each complete-document comparison matched exactly, and clipboard format-list restoration was confirmed. E2 additionally covered the fixed Unicode payload; E3 covered one CRLF line break. These results apply only to those payloads and that environment. Format-list equality is a limited restoration check; it is not a byte-for-byte guarantee for proprietary or delayed-rendered formats.
+
+Clipboard staging revalidation was added after review identified that focus could change between the original validation and the global Ctrl+V submission. The new snapshot checks target identity, document text, caret, empty selection, editability, foreground window, and focused editor against the pre-staging snapshot. If any check fails or is unknown, paste is skipped. The owner rebuilt the updated branch successfully and repeated E3 with the guard: Ctrl+V accepted 4/4 events (native error 0), the clipboard payload readback was exact, the complete UIA-observed document matched exactly, and clipboard format-list restoration was confirmed. Run ID: `20261213-122447-954`. This does not adopt clipboard/paste as the production mechanism.
+
+### 12.5 Clipboard staging revalidation
+
+A review identified a time-of-check/time-of-use gap: the initial foreground/focus validation occurred before the clipboard snapshot, replacement, and readback, while Ctrl+V is global input. The E1/E2/E3 diagnostic now takes another UIA snapshot after the clipboard payload has been staged and read back, immediately before submitting Ctrl+V.
+
+The second validation compares the same target identity, complete initial document, caret position, single empty selection, editability, foreground window, and focused editor against the pre-staging snapshot. If any required value is failed or unknown, the paste is skipped, the outcome remains `NotExecuted`, and the original clipboard restoration path still runs. The report retains this staging snapshot and its individual validation results.
+
+This narrows the race window but does not make global keyboard input atomic with the target document or eliminate a focus change between the final observation and `SendInput`. The updated code has been built and E3 has been repeated successfully on the owner's Windows/Notepad environment (run `20261213-122447-954`). This validates the guard in that execution; it does not eliminate the residual race or adopt clipboard/paste as the production mechanism.
