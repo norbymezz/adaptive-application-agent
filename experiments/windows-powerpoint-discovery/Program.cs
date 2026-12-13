@@ -219,8 +219,8 @@ internal static class Program
                     series.Add(new
                     {
                         properties = ReadProperties(item, "Name", "Formula"),
-                        values = TryRead(() => Convert.ToString(item.Values)),
-                        x_values = TryRead(() => Convert.ToString(item.XValues))
+                        values = TryRead(() => Normalize((object?)item.Values)),
+                        x_values = TryRead(() => Normalize((object?)item.XValues))
                     });
                 }
                 catch (Exception ex) { series.Add(new { index = k, error = Error(ex) }); }
