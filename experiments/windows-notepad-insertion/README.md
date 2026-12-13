@@ -7,7 +7,8 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Runtime: .NET 9, Windows.
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
 - Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
-- Separate E1 diagnostic candidate: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
+- Separate E1/E2 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
+- E1 (ASCII) passed on the owner's Windows/Notepad environment; E2 (Unicode, no line breaks) is implemented and awaits owner-side execution.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -17,7 +18,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
 - `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
 - `InputExecutor`: one Unicode `SendInput` call for ordinary B1-B7 tests; no retry.
-- `ClipboardDiagnostics`: isolated E1 clipboard/paste test; it does not change the ordinary runner path.
+- `ClipboardDiagnostics`: isolated E1 (ASCII) and E2 (Unicode) clipboard/paste tests; they do not change the ordinary runner path.
 - `Verification`: exact document comparison and outcome classification.
 - `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
 
@@ -128,6 +129,36 @@ Reports are written under:
 ```text
 artifacts/notepad-insertion/clipboard/runs/<run-id>/E1.json
 ```
+
+## Isolated Unicode clipboard/paste diagnostic (E2)
+
+E2 extends the successful E1 path with a Unicode payload while keeping the document, caret position, paste shortcut, and clipboard-restoration procedure unchanged. It does not modify E1 or the ordinary B1-B7 runner.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-unicode-diagnostics
+```
+
+Prepare exactly the same initial document as E1:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17, immediately after LINE-TWO and before the existing line break. Ensure there is no non-empty selection.
+
+The exact payload is:
+
+```text
+áéíóú ñ Ñ ü Ü | € Ω © | 😀 𐐷 🧪 𝄞
+```
+
+There are no line breaks or tabs in this payload. It covers Latin characters with diacritics, euro and Greek/copyright symbols, and supplementary Unicode characters (including emoji and musical notation). E2 uses the same explicit authorization, five-second countdown, final UIA validation, one Ctrl+V submission, bounded observation, and clipboard restoration as E1. It compares the complete UIA-observed document ordinally against the exact expected text.
+
+The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E2.json`. A Passed result establishes only this payload on the tested Windows/Notepad configuration; it does not yet characterize line breaks, tabs, arbitrary Unicode, or a production insertion mechanism.
 
 ## Fixture format
 
