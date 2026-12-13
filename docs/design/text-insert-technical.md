@@ -428,13 +428,13 @@ Separating the two input types into consecutive API calls did not resolve the su
 
 ### 12.4 E1: isolated clipboard/paste candidate
 
-E1 is a separate, explicitly authorized diagnostic. It does not change the ordinary B1-B7 runner or the `text.insert` semantic contract.
+E1, E2, and E3 are separate, explicitly authorized diagnostics. They do not change the ordinary B1-B7 runner or the `text.insert` semantic contract.
 
-The test uses the same initial document and caret as C1-C3/D1-D3, with the plain ASCII payload `INSERTED-LINE`. It captures the current WPF clipboard data object and its available formats, places the payload on the clipboard as Unicode text, sends Ctrl+V once, waits for the expected document to become observable, restores the captured clipboard data object in a `finally` path, and then verifies the complete document through UIA.
+The tests use the same initial document and caret as C1-C3/D1-D3. E1 inserts plain ASCII `INSERTED-LINE`; E2 inserts a fixed Unicode payload containing Latin diacritics, symbols, and supplementary characters without line breaks; E3 inserts two ASCII lines separated by a CRLF clipboard payload. Each test captures the current WPF clipboard data object and its available formats, stages and reads back the exact Unicode text, revalidates the Notepad target and focus after clipboard staging, sends Ctrl+V at most once, restores the captured clipboard data object in a `finally` path, and verifies the complete document through UIA. E3 records the CRLF clipboard payload separately from the CR representation observed by UIA; no runtime normalization is performed.
 
-The report records clipboard formats before and after restoration. Format-list equality is a limited restoration check; it is not a byte-for-byte guarantee for proprietary or delayed-rendered formats. Restoration failure or format mismatch prevents a Passed result. The first test deliberately excludes Unicode edge cases and line breaks so that it isolates whether clipboard paste avoids the substitution seen with mixed `SendInput` text events.
+The owner executed E1, E2, and E3 successfully on the tested Windows/Notepad environment. Each complete-document comparison matched exactly, and clipboard format-list restoration was confirmed. E2 additionally covered the fixed Unicode payload; E3 covered one CRLF line break. These results apply only to those payloads and that environment. Format-list equality is a limited restoration check; it is not a byte-for-byte guarantee for proprietary or delayed-rendered formats.
 
-E1 has been implemented in the experimental branch but has not yet been built or executed on the owner's Windows environment. Its result will determine whether to extend this candidate to Unicode and line breaks. It does not adopt clipboard/paste as the production mechanism.
+Clipboard staging revalidation was added after review identified that focus could change between the original validation and the global Ctrl+V submission. The new snapshot checks target identity, document text, caret, empty selection, editability, foreground window, and focused editor against the pre-staging snapshot. If any check fails or is unknown, paste is skipped. Owner-side build and repeat execution of E3 with this additional guard remain pending. This does not adopt clipboard/paste as the production mechanism.
 
 ### 12.5 Clipboard staging revalidation
 
