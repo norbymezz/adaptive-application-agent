@@ -435,3 +435,11 @@ The test uses the same initial document and caret as C1-C3/D1-D3, with the plain
 The report records clipboard formats before and after restoration. Format-list equality is a limited restoration check; it is not a byte-for-byte guarantee for proprietary or delayed-rendered formats. Restoration failure or format mismatch prevents a Passed result. The first test deliberately excludes Unicode edge cases and line breaks so that it isolates whether clipboard paste avoids the substitution seen with mixed `SendInput` text events.
 
 E1 has been implemented in the experimental branch but has not yet been built or executed on the owner's Windows environment. Its result will determine whether to extend this candidate to Unicode and line breaks. It does not adopt clipboard/paste as the production mechanism.
+
+### 12.5 Clipboard staging revalidation
+
+A review identified a time-of-check/time-of-use gap: the initial foreground/focus validation occurred before the clipboard snapshot, replacement, and readback, while Ctrl+V is global input. The E1/E2/E3 diagnostic now takes another UIA snapshot after the clipboard payload has been staged and read back, immediately before submitting Ctrl+V.
+
+The second validation compares the same target identity, complete initial document, caret position, single empty selection, editability, foreground window, and focused editor against the pre-staging snapshot. If any required value is failed or unknown, the paste is skipped, the outcome remains `NotExecuted`, and the original clipboard restoration path still runs. The report retains this staging snapshot and its individual validation results.
+
+This narrows the race window but does not make global keyboard input atomic with the target document or eliminate a focus change between the final observation and `SendInput`. The code change requires owner-side build and execution before it is considered verified. It does not adopt clipboard/paste as the production mechanism.
