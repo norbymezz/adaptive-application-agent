@@ -46,11 +46,13 @@ internal static class ClipboardDiagnostics
         public Dictionary<string, string> ClipboardPayloadsBefore { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, string> ClipboardPayloadsAfter { get; } = new(StringComparer.Ordinal);
         public bool? ClipboardPayloadsMatch { get; set; }
+        public bool? SyntheticClipboardBaselineExact { get; set; }
         public List<string> UserClipboardFormatsBefore { get; } = [];
         public List<string> UserClipboardFormatsAfter { get; } = [];
         public bool? UserClipboardRestorationSucceeded { get; set; }
         public bool? DocumentUnchanged { get; set; }
         public bool? FocusGuardBlockedSubmission { get; set; }
+        public bool? FocusLossDetected { get; set; }
         public bool? DiagnosticExpectationMet { get; set; }
         public bool ClipboardSnapshotCaptured { get; set; }
         public bool ClipboardReplacementCompleted { get; set; }
@@ -236,6 +238,10 @@ internal static class ClipboardDiagnostics
                 report.ClipboardPayloadsBefore.Clear();
                 CopyClipboardPayloads(originalClipboard, report.ClipboardPayloadsBefore);
                 report.ClipboardFormatsBefore.AddRange(originalClipboard.GetFormats(autoConvert: false));
+                report.SyntheticClipboardBaselineExact = DictionariesEqual(
+                    CreateSyntheticClipboardExpectedPayloads(), report.ClipboardPayloadsBefore);
+                if (report.SyntheticClipboardBaselineExact != true)
+                    throw new InvalidOperationException("El portapapeles sintético no expuso exactamente los cinco formatos y contenidos previstos.");
             }
             else
             {
@@ -276,7 +282,13 @@ internal static class ClipboardDiagnostics
                 {
                     report.Diagnostics.Add(
                         "La revalidación posterior a preparar el portapapeles bloqueó Ctrl+V; no se envió entrada.");
-                    if (testId == "E6") report.FocusGuardBlockedSubmission = true;
+                    if (testId == "E6")
+                    {
+                        report.FocusLossDetected = report.ClipboardStagingValidations.Any(condition =>
+                            (condition.ConditionId == "Foreground" || condition.ConditionId == "EditorFocus") &&
+                            condition.Status == ConditionStatus.Failed);
+                        report.FocusGuardBlockedSubmission = true;
+                    }
                 }
                 else
                 {
@@ -420,7 +432,7 @@ internal static class ClipboardDiagnostics
         if (testId == "E6")
         {
             report.DiagnosticExpectationMet = report.FocusGuardBlockedSubmission == true &&
-                report.SubmissionStarted == false && report.DocumentUnchanged == true &&
+                report.FocusLossDetected == true && report.SubmissionStarted == false && report.DocumentUnchanged == true &&
                 report.ClipboardRestorationSucceeded;
             if (!report.DiagnosticExpectationMet.Value)
                 report.Diagnostics.Add("E6 no confirmó el bloqueo esperado, la integridad del documento y la restauración del portapapeles.");
@@ -528,11 +540,12 @@ internal static class ClipboardDiagnostics
         Console.WriteLine($"Restauración del portapapeles (formatos): {report.ClipboardRestorationSucceeded}");
         if (report.TestId == "E5")
         {
+            Console.WriteLine($"Baseline sintético exacto: {report.SyntheticClipboardBaselineExact}");
             Console.WriteLine($"Restauración de contenidos sintéticos: {report.ClipboardPayloadsMatch}");
             Console.WriteLine($"Restauración del portapapeles real (formatos): {report.UserClipboardRestorationSucceeded}");
         }
         if (report.TestId == "E6")
-            Console.WriteLine($"Guardia bloqueó Ctrl+V: {report.FocusGuardBlockedSubmission}; documento intacto: {report.DocumentUnchanged}");
+            Console.WriteLine($"Pérdida de foco detectada: {report.FocusLossDetected}; guardia bloqueó Ctrl+V: {report.FocusGuardBlockedSubmission}; documento intacto: {report.DocumentUnchanged}");
         if (report.ActualText is not null)
             Console.WriteLine("Documento observado: " + Escape(report.ActualText));
         foreach (string diagnostic in report.Diagnostics)
@@ -553,6 +566,15 @@ internal static class ClipboardDiagnostics
         data.SetData("AdaptiveApplicationAgent.BinaryFixture", new byte[] { 0x00, 0x17, 0x7F, 0x80, 0xFE, 0xFF }, autoConvert: false);
         return data;
     }
+
+    private static Dictionary<string, string> CreateSyntheticClipboardExpectedPayloads() => new(StringComparer.Ordinal)
+    {
+        [DataFormats.UnicodeText] = "System.String:SYNTHETIC-UNICODE-BASELINE",
+        [DataFormats.Text] = "System.String:SYNTHETIC-ASCII-BASELINE",
+        ["HTML Format"] = "System.String:<html><body><b>SYNTHETIC-HTML</b></body></html>",
+        [DataFormats.Rtf] = @"System.String:{\rtf1\ansi SYNTHETIC-RTF}",
+        ["AdaptiveApplicationAgent.BinaryFixture"] = "base64:ABd/gP7/"
+    };
 
     private static void CopyClipboardPayloads(IDataObject data, IDictionary<string, string> destination)
     {
