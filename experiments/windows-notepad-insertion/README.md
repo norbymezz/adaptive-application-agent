@@ -10,6 +10,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Separate E1/E2 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
 - E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
 - E3 (one CRLF line break in an ASCII clipboard payload) passed on the owner's Windows/Notepad environment. Ctrl+V accepted 4/4 events (native error 0); clipboard readback matched the exact CRLF payload; the complete UIA-observed document matched exactly with the inserted line break exposed as CR; clipboard format-list restoration was confirmed. Run ID: `20261212-220519-471`.
+- The post-staging target/focus revalidation guard was subsequently built and exercised by repeating E3 successfully. Run ID: `20261213-122447-954`.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -124,7 +125,7 @@ E1 inserts only `INSERTED-LINE` (ASCII, no line break). After the usual explicit
 
 The report records the clipboard formats before and after restoration, plus the post-staging UIA snapshot and individual revalidation results. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
 
-E1 is deliberately limited to plain ASCII text without line breaks. E1, E2, and E3 have passed on the owner's tested Windows/Notepad environment; their payload-specific results and limitations are recorded below. The additional post-staging revalidation guard is implemented but still requires owner-side build and repeat execution. These diagnostics do not select clipboard/paste as the production mechanism for `text.insert`.
+E1 is deliberately limited to plain ASCII text without line breaks. E1, E2, and E3 have passed on the owner's tested Windows/Notepad environment; their payload-specific results and limitations are recorded below. The post-staging revalidation guard was also built and validated by a successful repeat E3 execution (run `20261213-122447-954`). These diagnostics do not select clipboard/paste as the production mechanism for `text.insert`.
 
 Reports are written under:
 
@@ -257,8 +258,8 @@ Each JSON report retains the initial snapshot, precondition evaluations, authori
 - Caret offsets are compared against UIA range offsets. The fixture's initial text is ASCII to avoid uncharacterized offset mappings before the insertion point.
 - Generic desktop input is not atomically bound to a document. The final focus check narrows but cannot eliminate the race between observation and injection.
 - The first version does not validate every Windows/Notepad version or every UIA provider.
-- Tabs, control characters, line breaks, and supplementary Unicode characters remain experimental until the owner runs the fixtures on the target Windows environment.
-- The runner has not been executed on the project owner's Windows machine merely by building this repository change.
+- Tabs and untested control characters remain uncharacterized. Supplementary Unicode was exercised by E2, and one CRLF clipboard line break was exercised by E3; neither result establishes general compatibility for all payloads or Notepad versions.
+- The owner-side E3 repeat validates the added staging guard on the tested Windows/Notepad configuration; it does not establish compatibility across other Windows/Notepad versions.
 
 ## Relationship to the design
 
