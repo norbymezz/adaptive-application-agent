@@ -431,6 +431,7 @@ internal static class ClipboardDiagnostics
 
         if (testId == "E6")
         {
+            if (report.SubmissionStarted) report.Outcome = "Failed";
             report.DiagnosticExpectationMet = report.FocusGuardBlockedSubmission == true &&
                 report.FocusLossDetected == true && report.SubmissionStarted == false && report.DocumentUnchanged == true &&
                 report.ClipboardRestorationSucceeded;
