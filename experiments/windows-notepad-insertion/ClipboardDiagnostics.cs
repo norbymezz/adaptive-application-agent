@@ -11,6 +11,9 @@ internal static class ClipboardDiagnostics
     private const string InitialText = "LINE-ONE\rLINE-TWO\rLINE-THREE";
     private const string InsertTextE1 = "INSERTED-LINE";
     private const string InsertTextE2 = "áéíóú ñ Ñ ü Ü | € Ω © | 😀 𐐷 🧪 𝄞";
+    // E3 deliberately tests a conventional Windows CRLF clipboard payload.
+    private const string InsertTextE3 = "INSERTED-FIRST\r\nINSERTED-SECOND";
+    private const string ExpectedUiAInsertionE3 = "INSERTED-FIRST\rINSERTED-SECOND";
     private const int CaretOffset = 17;
     private const int PasteTimeoutMs = 5000;
 
@@ -23,6 +26,9 @@ internal static class ClipboardDiagnostics
         public string InitialExpectedText { get; init; } = InitialText;
         public int CaretOffsetUtf16 { get; init; } = CaretOffset;
         public string RequestedText { get; init; } = InsertTextE1;
+        public string? ClipboardTextReadBack { get; set; }
+        public bool? ClipboardPayloadExact { get; set; }
+        public string? LineEndingPolicy { get; init; }
         public string ExpectedText { get; init; } = InitialText.Insert(CaretOffset, InsertTextE1);
         public DocumentSnapshot? InitialObservation { get; set; }
         public List<PreconditionCondition> InitialValidations { get; } = [];
@@ -52,15 +58,20 @@ internal static class ClipboardDiagnostics
     }
 
     // ------------------------------------------------------------
-    // 1. Interactive E1/E2 entry point and target selection
+    // 1. Interactive E1/E2/E3 entry point and target selection
     // ------------------------------------------------------------
     public static int Run(string testId = "E1")
     {
-        if (testId is not ("E1" or "E2"))
+        if (testId is not ("E1" or "E2" or "E3"))
             throw new ArgumentOutOfRangeException(nameof(testId), testId, "Diagnóstico no reconocido.");
         Console.WriteLine();
         Console.WriteLine($"CLIPBOARD PASTE DIAGNOSTIC — {testId}");
-        Console.WriteLine(testId == "E1" ? "Método: guardar portapapeles, copiar INSERTED-LINE, Ctrl+V y restaurar." : "Método: guardar portapapeles, copiar payload Unicode, Ctrl+V y restaurar.");
+        Console.WriteLine(testId switch
+        {
+            "E1" => "Método: guardar portapapeles, copiar INSERTED-LINE, Ctrl+V y restaurar.",
+            "E2" => "Método: guardar portapapeles, copiar payload Unicode, Ctrl+V y restaurar.",
+            _ => "Método: guardar portapapeles, copiar payload multilínea CRLF, Ctrl+V y restaurar."
+        });
         IReadOnlyList<NotepadWindow> windows = NotepadInspector.FindWindows();
         if (windows.Count == 0)
         {
@@ -94,15 +105,27 @@ internal static class ClipboardDiagnostics
     // ------------------------------------------------------------
     private static int Execute(NotepadWindow target, string testId)
     {
-        string insertText = testId == "E2" ? InsertTextE2 : InsertTextE1;
+        string insertText = testId switch
+        {
+            "E1" => InsertTextE1,
+            "E2" => InsertTextE2,
+            _ => InsertTextE3
+        };
+        string expectedInsertion = testId == "E3" ? ExpectedUiAInsertionE3 : insertText;
         string runId = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
         var report = new DiagnosticReport
         {
             RunId = runId,
             TestId = testId,
-            Description = testId == "E1" ? "Inserción ASCII mediante portapapeles y Ctrl+V" : "Inserción Unicode mediante portapapeles y Ctrl+V",
+            Description = testId switch
+            {
+                "E1" => "Inserción ASCII mediante portapapeles y Ctrl+V",
+                "E2" => "Inserción Unicode mediante portapapeles y Ctrl+V",
+                _ => "Inserción multilínea mediante portapapeles y Ctrl+V"
+            },
             RequestedText = insertText,
-            ExpectedText = InitialText.Insert(CaretOffset, insertText),
+            ExpectedText = InitialText.Insert(CaretOffset, expectedInsertion),
+            LineEndingPolicy = testId == "E3" ? "Clipboard payload CRLF; expected UIA representation CR; no runtime normalization." : null,
             StartedAt = DateTimeOffset.Now
         };
 
@@ -180,9 +203,11 @@ internal static class ClipboardDiagnostics
 
             Clipboard.SetText(insertText, TextDataFormat.UnicodeText);
             clipboardWasReplaced = true;
-            report.ClipboardReplacementCompleted =
-                Clipboard.ContainsText(TextDataFormat.UnicodeText) &&
-                string.Equals(Clipboard.GetText(TextDataFormat.UnicodeText), insertText, StringComparison.Ordinal);
+            report.ClipboardTextReadBack = Clipboard.ContainsText(TextDataFormat.UnicodeText)
+                ? Clipboard.GetText(TextDataFormat.UnicodeText)
+                : null;
+            report.ClipboardPayloadExact = string.Equals(report.ClipboardTextReadBack, insertText, StringComparison.Ordinal);
+            report.ClipboardReplacementCompleted = report.ClipboardPayloadExact == true;
 
             if (!report.ClipboardReplacementCompleted)
             {
