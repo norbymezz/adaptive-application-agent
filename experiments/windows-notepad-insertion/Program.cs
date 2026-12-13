@@ -33,6 +33,18 @@ internal static class Program
             if (args.Contains("--clipboard-multiline-diagnostics", StringComparer.OrdinalIgnoreCase))
                 return ClipboardDiagnostics.Run("E3");
 
+            // Run the isolated tab clipboard/paste diagnostic without loading fixtures B1-B7.
+            if (args.Contains("--clipboard-tabs-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return ClipboardDiagnostics.Run("E4");
+
+            // Run the synthetic multi-format clipboard restoration diagnostic without loading fixtures B1-B7.
+            if (args.Contains("--clipboard-multiformat-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return ClipboardDiagnostics.Run("E5");
+
+            // Run the post-staging focus-change guard diagnostic without loading fixtures B1-B7.
+            if (args.Contains("--clipboard-focus-guard-diagnostics", StringComparer.OrdinalIgnoreCase))
+                return ClipboardDiagnostics.Run("E6");
+
             // Run the isolated Unicode clipboard/paste diagnostic without loading fixtures B1-B7.
             if (args.Contains("--clipboard-unicode-diagnostics", StringComparer.OrdinalIgnoreCase))
                 return ClipboardDiagnostics.Run("E2");

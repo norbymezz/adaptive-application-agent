@@ -14,6 +14,9 @@ internal static class ClipboardDiagnostics
     // E3 deliberately tests a conventional Windows CRLF clipboard payload.
     private const string InsertTextE3 = "INSERTED-FIRST\r\nINSERTED-SECOND";
     private const string ExpectedUiAInsertionE3 = "INSERTED-FIRST\rINSERTED-SECOND";
+    private const string InsertTextE4 = "TAB-A\tTAB-B\t\tTAB-C";
+    private const string InsertTextE5 = "E5-RESTORE-CHECK";
+    private const string InsertTextE6 = "E6-FOCUS-GUARD";
     private const int CaretOffset = 17;
     private const int PasteTimeoutMs = 5000;
 
@@ -40,6 +43,17 @@ internal static class ClipboardDiagnostics
         public List<string> ClipboardFormatsBefore { get; } = [];
         public List<string> ClipboardFormatsAfter { get; } = [];
         public bool ClipboardFormatsMatch { get; set; }
+        public Dictionary<string, string> ClipboardPayloadsBefore { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, string> ClipboardPayloadsAfter { get; } = new(StringComparer.Ordinal);
+        public bool? ClipboardPayloadsMatch { get; set; }
+        public bool? SyntheticClipboardBaselineExact { get; set; }
+        public List<string> UserClipboardFormatsBefore { get; } = [];
+        public List<string> UserClipboardFormatsAfter { get; } = [];
+        public bool? UserClipboardRestorationSucceeded { get; set; }
+        public bool? DocumentUnchanged { get; set; }
+        public bool? FocusGuardBlockedSubmission { get; set; }
+        public bool? FocusLossDetected { get; set; }
+        public bool? DiagnosticExpectationMet { get; set; }
         public bool ClipboardSnapshotCaptured { get; set; }
         public bool ClipboardReplacementCompleted { get; set; }
         public int RequestedEventCount { get; set; }
@@ -60,11 +74,11 @@ internal static class ClipboardDiagnostics
     }
 
     // ------------------------------------------------------------
-    // 1. Interactive E1/E2/E3 entry point and target selection
+    // 1. Interactive E1-E6 entry point and target selection
     // ------------------------------------------------------------
     public static int Run(string testId = "E1")
     {
-        if (testId is not ("E1" or "E2" or "E3"))
+        if (testId is not ("E1" or "E2" or "E3" or "E4" or "E5" or "E6"))
             throw new ArgumentOutOfRangeException(nameof(testId), testId, "Diagnóstico no reconocido.");
         Console.WriteLine();
         Console.WriteLine($"CLIPBOARD PASTE DIAGNOSTIC — {testId}");
@@ -72,7 +86,10 @@ internal static class ClipboardDiagnostics
         {
             "E1" => "Método: guardar portapapeles, copiar INSERTED-LINE, Ctrl+V y restaurar.",
             "E2" => "Método: guardar portapapeles, copiar payload Unicode, Ctrl+V y restaurar.",
-            _ => "Método: guardar portapapeles, copiar payload multilínea CRLF, Ctrl+V y restaurar."
+            "E3" => "Método: guardar portapapeles, copiar payload multilínea CRLF, Ctrl+V y restaurar.",
+            "E4" => "Método: insertar tabulaciones simples y consecutivas mediante Ctrl+V.",
+            "E5" => "Método: verificar restauración de un portapapeles sintético multiformato.",
+            _ => "Método: provocar cambio de foco y verificar que la guardia bloquee Ctrl+V."
         });
         IReadOnlyList<NotepadWindow> windows = NotepadInspector.FindWindows();
         if (windows.Count == 0)
@@ -111,7 +128,10 @@ internal static class ClipboardDiagnostics
         {
             "E1" => InsertTextE1,
             "E2" => InsertTextE2,
-            _ => InsertTextE3
+            "E3" => InsertTextE3,
+            "E4" => InsertTextE4,
+            "E5" => InsertTextE5,
+            _ => InsertTextE6
         };
         string expectedInsertion = testId == "E3" ? ExpectedUiAInsertionE3 : insertText;
         string runId = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
@@ -123,7 +143,10 @@ internal static class ClipboardDiagnostics
             {
                 "E1" => "Inserción ASCII mediante portapapeles y Ctrl+V",
                 "E2" => "Inserción Unicode mediante portapapeles y Ctrl+V",
-                _ => "Inserción multilínea mediante portapapeles y Ctrl+V"
+                "E3" => "Inserción multilínea mediante portapapeles y Ctrl+V",
+                "E4" => "Inserción de tabulaciones mediante portapapeles y Ctrl+V",
+                "E5" => "Restauración de contenidos de portapapeles sintético multiformato",
+                _ => "Guardia de foco ante cambio de ventana durante staging"
             },
             RequestedText = insertText,
             ExpectedText = InitialText.Insert(CaretOffset, expectedInsertion),
@@ -155,7 +178,9 @@ internal static class ClipboardDiagnostics
 
         Console.WriteLine();
         Console.WriteLine($"{testId} modificará temporalmente el portapapeles y pegará el texto indicado.");
-        Console.WriteLine("El contenido anterior del portapapeles se conservará en memoria para intentar restaurarlo al terminar.");
+        Console.WriteLine(testId == "E5"
+            ? "E5 usará datos sintéticos multiformato y restaurará después el portapapeles real del usuario."
+            : "El contenido anterior del portapapeles se conservará en memoria para intentar restaurarlo al terminar.");
         Console.Write("Autorizás esta prueba? Enter = autorizar; otra tecla + Enter = cancelar: ");
         report.AuthorizationGranted = Console.ReadLine() == "";
         if (!report.AuthorizationGranted)
@@ -194,13 +219,36 @@ internal static class ClipboardDiagnostics
         // 4. Clipboard snapshot, temporary payload, paste, and restoration
         // ------------------------------------------------------------
         IDataObject? originalClipboard = null;
+        IDataObject? userClipboard = null;
         bool clipboardWasReplaced = false;
 
         try
         {
-            originalClipboard = Clipboard.GetDataObject();
-            if (originalClipboard is not null)
+            if (testId == "E5")
+            {
+                // Preserve the real user clipboard outside the synthetic save/restore test.
+                userClipboard = Clipboard.GetDataObject();
+                if (userClipboard is not null)
+                    report.UserClipboardFormatsBefore.AddRange(userClipboard.GetFormats(autoConvert: false));
+                IDataObject synthetic = CreateSyntheticClipboard();
+                Clipboard.SetDataObject(synthetic, copy: true);
+                originalClipboard = Clipboard.GetDataObject();
+                if (originalClipboard is null)
+                    throw new InvalidOperationException("No se pudo recuperar el portapapeles sintético.");
+                report.ClipboardPayloadsBefore.Clear();
+                CopyClipboardPayloads(originalClipboard, report.ClipboardPayloadsBefore);
                 report.ClipboardFormatsBefore.AddRange(originalClipboard.GetFormats(autoConvert: false));
+                report.SyntheticClipboardBaselineExact = DictionariesEqual(
+                    CreateSyntheticClipboardExpectedPayloads(), report.ClipboardPayloadsBefore);
+                if (report.SyntheticClipboardBaselineExact != true)
+                    throw new InvalidOperationException("El portapapeles sintético no expuso exactamente los cinco formatos y contenidos previstos.");
+            }
+            else
+            {
+                originalClipboard = Clipboard.GetDataObject();
+                if (originalClipboard is not null)
+                    report.ClipboardFormatsBefore.AddRange(originalClipboard.GetFormats(autoConvert: false));
+            }
             report.ClipboardSnapshotCaptured = true;
 
             Clipboard.SetText(insertText, TextDataFormat.UnicodeText);
@@ -217,6 +265,13 @@ internal static class ClipboardDiagnostics
             }
             else
             {
+                if (testId == "E6")
+                {
+                    Console.WriteLine("E6: cambiá el foco a otra ventana y luego volvé a PowerShell para confirmar la continuación.");
+                    Console.Write("Presioná Enter cuando el foco esté fuera de Notepad: ");
+                    Console.ReadLine();
+                }
+
                 // Revalidate after clipboard staging, immediately before global Ctrl+V input.
                 // Any target, document, caret, selection, editability, or focus change blocks paste.
                 DocumentSnapshot staged = NotepadInspector.Observe(target);
@@ -227,6 +282,13 @@ internal static class ClipboardDiagnostics
                 {
                     report.Diagnostics.Add(
                         "La revalidación posterior a preparar el portapapeles bloqueó Ctrl+V; no se envió entrada.");
+                    if (testId == "E6")
+                    {
+                        report.FocusLossDetected = report.ClipboardStagingValidations.Any(condition =>
+                            (condition.ConditionId == "Foreground" || condition.ConditionId == "EditorFocus") &&
+                            condition.Status == ConditionStatus.Failed);
+                        report.FocusGuardBlockedSubmission = true;
+                    }
                 }
                 else
                 {
@@ -278,7 +340,13 @@ internal static class ClipboardDiagnostics
                     report.ClipboardFormatsMatch = report.ClipboardFormatsBefore
                         .OrderBy(format => format, StringComparer.Ordinal)
                         .SequenceEqual(report.ClipboardFormatsAfter.OrderBy(format => format, StringComparer.Ordinal), StringComparer.Ordinal);
-                    report.ClipboardRestorationSucceeded = report.ClipboardFormatsMatch;
+                    if (testId == "E5" && restoredClipboard is not null)
+                    {
+                        CopyClipboardPayloads(restoredClipboard, report.ClipboardPayloadsAfter);
+                        report.ClipboardPayloadsMatch = DictionariesEqual(report.ClipboardPayloadsBefore, report.ClipboardPayloadsAfter);
+                    }
+                    report.ClipboardRestorationSucceeded = report.ClipboardFormatsMatch &&
+                        (testId != "E5" || report.ClipboardPayloadsMatch == true);
                     if (!report.ClipboardRestorationSucceeded)
                     {
                         report.ClipboardRestorationError = "Los formatos disponibles después de restaurar no coinciden con los formatos originales.";
@@ -295,6 +363,29 @@ internal static class ClipboardDiagnostics
             {
                 report.Diagnostics.Add("El portapapeles fue modificado, pero no se obtuvo una instantánea restaurable.");
             }
+
+            if (testId == "E5")
+            {
+                // Restore the real clipboard after the synthetic multi-format baseline was checked.
+                try
+                {
+                    if (userClipboard is null) Clipboard.Clear();
+                    else Clipboard.SetDataObject(userClipboard, copy: true);
+                    IDataObject? userRestored = Clipboard.GetDataObject();
+                    if (userRestored is not null)
+                        report.UserClipboardFormatsAfter.AddRange(userRestored.GetFormats(autoConvert: false));
+                    report.UserClipboardRestorationSucceeded = report.UserClipboardFormatsBefore
+                        .OrderBy(format => format, StringComparer.Ordinal)
+                        .SequenceEqual(report.UserClipboardFormatsAfter.OrderBy(format => format, StringComparer.Ordinal), StringComparer.Ordinal);
+                    if (report.UserClipboardRestorationSucceeded != true)
+                        report.Diagnostics.Add("La restauración del portapapeles real no pudo confirmarse por lista de formatos.");
+                }
+                catch (Exception ex)
+                {
+                    report.UserClipboardRestorationSucceeded = false;
+                    report.Diagnostics.Add("Error al restaurar el portapapeles real: " + ex.Message);
+                }
+            }
         }
 
         // ------------------------------------------------------------
@@ -302,6 +393,12 @@ internal static class ClipboardDiagnostics
         // ------------------------------------------------------------
         DocumentSnapshot after = NotepadInspector.Observe(target);
         report.PostActionObservation = after;
+        if (after.DocumentText is not null)
+        {
+            report.ActualText = after.DocumentText;
+            report.ActualUtf16Length = after.DocumentText.Length;
+            report.DocumentUnchanged = string.Equals(InitialText, after.DocumentText, StringComparison.Ordinal);
+        }
 
         if (!report.SubmissionStarted)
         {
@@ -321,7 +418,8 @@ internal static class ClipboardDiagnostics
             report.ExactMatch = string.Equals(report.ExpectedText, after.DocumentText, StringComparison.Ordinal);
             report.FirstDifferenceUtf16 = FirstDifference(report.ExpectedText, after.DocumentText);
 
-            report.Outcome = report.ExactMatch.Value && report.ClipboardRestorationSucceeded
+            report.Outcome = report.ExactMatch.Value && report.ClipboardRestorationSucceeded &&
+                (testId != "E5" || report.UserClipboardRestorationSucceeded == true)
                 ? "Passed"
                 : "Failed";
 
@@ -331,9 +429,21 @@ internal static class ClipboardDiagnostics
                 report.Diagnostics.Add("La inserción puede haberse aplicado, pero la restauración del portapapeles no quedó confirmada.");
         }
 
+        if (testId == "E6")
+        {
+            if (report.SubmissionStarted) report.Outcome = "Failed";
+            report.DiagnosticExpectationMet = report.FocusGuardBlockedSubmission == true &&
+                report.FocusLossDetected == true && report.SubmissionStarted == false && report.DocumentUnchanged == true &&
+                report.ClipboardRestorationSucceeded;
+            if (!report.DiagnosticExpectationMet.Value)
+                report.Diagnostics.Add("E6 no confirmó el bloqueo esperado, la integridad del documento y la restauración del portapapeles.");
+        }
+
         Save(report);
         Print(report);
-        return report.Outcome == "Passed" ? 0 : 1;
+        return testId == "E6"
+            ? (report.DiagnosticExpectationMet == true ? 0 : 1)
+            : (report.Outcome == "Passed" ? 0 : 1);
     }
 
     // ------------------------------------------------------------
@@ -429,11 +539,80 @@ internal static class ClipboardDiagnostics
                 Console.WriteLine("Texto leído del portapapeles: " + Escape(report.ClipboardTextReadBack));
         }
         Console.WriteLine($"Restauración del portapapeles (formatos): {report.ClipboardRestorationSucceeded}");
+        if (report.TestId == "E5")
+        {
+            Console.WriteLine($"Baseline sintético exacto: {report.SyntheticClipboardBaselineExact}");
+            Console.WriteLine($"Restauración de contenidos sintéticos: {report.ClipboardPayloadsMatch}");
+            Console.WriteLine($"Restauración del portapapeles real (formatos): {report.UserClipboardRestorationSucceeded}");
+        }
+        if (report.TestId == "E6")
+            Console.WriteLine($"Pérdida de foco detectada: {report.FocusLossDetected}; guardia bloqueó Ctrl+V: {report.FocusGuardBlockedSubmission}; documento intacto: {report.DocumentUnchanged}");
         if (report.ActualText is not null)
             Console.WriteLine("Documento observado: " + Escape(report.ActualText));
         foreach (string diagnostic in report.Diagnostics)
             Console.WriteLine("Diagnóstico: " + diagnostic);
     }
+
+
+    // ------------------------------------------------------------
+    // 8. Synthetic multi-format clipboard fixture and exact snapshot
+    // ------------------------------------------------------------
+    private static IDataObject CreateSyntheticClipboard()
+    {
+        var data = new DataObject();
+        data.SetData(DataFormats.UnicodeText, "SYNTHETIC-UNICODE-BASELINE", autoConvert: false);
+        data.SetData(DataFormats.Text, "SYNTHETIC-ASCII-BASELINE", autoConvert: false);
+        data.SetData("HTML Format", Encoding.UTF8.GetBytes("<html><body><b>SYNTHETIC-HTML</b></body></html>"), autoConvert: false);
+        data.SetData(DataFormats.Rtf, Encoding.ASCII.GetBytes(@"{\rtf1\ansi SYNTHETIC-RTF}"), autoConvert: false);
+        data.SetData("AdaptiveApplicationAgent.BinaryFixture", new byte[] { 0x00, 0x17, 0x7F, 0x80, 0xFE, 0xFF }, autoConvert: false);
+        return data;
+    }
+
+    private static Dictionary<string, string> CreateSyntheticClipboardExpectedPayloads() => new(StringComparer.Ordinal)
+    {
+        [DataFormats.UnicodeText] = "System.String:SYNTHETIC-UNICODE-BASELINE",
+        [DataFormats.Text] = "System.String:SYNTHETIC-ASCII-BASELINE",
+        ["HTML Format"] = "base64:PGh0bWw+PGJvZHk+PGI+U1lOVEhFVElDLUhUTUw8L2I+PC9ib2R5PjwvaHRtbD4=",
+        [DataFormats.Rtf] = "base64:e1xydGYxXGFuc2kgU1lOVEhFVElDLVJURn0=" ,
+        ["AdaptiveApplicationAgent.BinaryFixture"] = "base64:ABd/gP7/"
+    };
+
+    private static void CopyClipboardPayloads(IDataObject data, IDictionary<string, string> destination)
+    {
+        foreach (string format in data.GetFormats(autoConvert: false).OrderBy(value => value, StringComparer.Ordinal))
+        {
+            object? value = data.GetData(format, autoConvert: false);
+            if (value is null)
+            {
+                destination[format] = "<null>";
+            }
+            else if (value is byte[] bytes)
+            {
+                destination[format] = "base64:" + Convert.ToBase64String(bytes);
+            }
+            else if (value is MemoryStream stream)
+            {
+                destination[format] = "base64:" + Convert.ToBase64String(stream.ToArray());
+            }
+            else if (value is Stream readable)
+            {
+                using var copy = new MemoryStream();
+                readable.CopyTo(copy);
+                destination[format] = "base64:" + Convert.ToBase64String(copy.ToArray());
+            }
+            else
+            {
+                destination[format] = value.GetType().FullName + ":" + Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+    }
+
+    private static bool DictionariesEqual(
+        IReadOnlyDictionary<string, string> expected,
+        IReadOnlyDictionary<string, string> actual) =>
+        expected.Count == actual.Count &&
+        expected.All(pair => actual.TryGetValue(pair.Key, out string? value) &&
+            string.Equals(pair.Value, value, StringComparison.Ordinal));
 
     private static int? FirstDifference(string expected, string actual)
     {
