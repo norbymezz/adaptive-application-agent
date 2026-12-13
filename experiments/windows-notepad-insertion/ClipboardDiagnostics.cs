@@ -51,6 +51,7 @@ internal static class ClipboardDiagnostics
         public bool? UserClipboardRestorationSucceeded { get; set; }
         public bool? DocumentUnchanged { get; set; }
         public bool? FocusGuardBlockedSubmission { get; set; }
+        public bool? DiagnosticExpectationMet { get; set; }
         public bool ClipboardSnapshotCaptured { get; set; }
         public bool ClipboardReplacementCompleted { get; set; }
         public int RequestedEventCount { get; set; }
@@ -380,6 +381,12 @@ internal static class ClipboardDiagnostics
         // ------------------------------------------------------------
         DocumentSnapshot after = NotepadInspector.Observe(target);
         report.PostActionObservation = after;
+        if (after.DocumentText is not null)
+        {
+            report.ActualText = after.DocumentText;
+            report.ActualUtf16Length = after.DocumentText.Length;
+            report.DocumentUnchanged = string.Equals(InitialText, after.DocumentText, StringComparison.Ordinal);
+        }
 
         if (!report.SubmissionStarted)
         {
@@ -397,7 +404,6 @@ internal static class ClipboardDiagnostics
             report.ActualText = after.DocumentText;
             report.ActualUtf16Length = after.DocumentText.Length;
             report.ExactMatch = string.Equals(report.ExpectedText, after.DocumentText, StringComparison.Ordinal);
-            report.DocumentUnchanged = string.Equals(InitialText, after.DocumentText, StringComparison.Ordinal);
             report.FirstDifferenceUtf16 = FirstDifference(report.ExpectedText, after.DocumentText);
 
             report.Outcome = report.ExactMatch.Value && report.ClipboardRestorationSucceeded &&
@@ -411,9 +417,20 @@ internal static class ClipboardDiagnostics
                 report.Diagnostics.Add("La inserción puede haberse aplicado, pero la restauración del portapapeles no quedó confirmada.");
         }
 
+        if (testId == "E6")
+        {
+            report.DiagnosticExpectationMet = report.FocusGuardBlockedSubmission == true &&
+                report.SubmissionStarted == false && report.DocumentUnchanged == true &&
+                report.ClipboardRestorationSucceeded;
+            if (!report.DiagnosticExpectationMet.Value)
+                report.Diagnostics.Add("E6 no confirmó el bloqueo esperado, la integridad del documento y la restauración del portapapeles.");
+        }
+
         Save(report);
         Print(report);
-        return report.Outcome == "Passed" ? 0 : 1;
+        return testId == "E6"
+            ? (report.DiagnosticExpectationMet == true ? 0 : 1)
+            : (report.Outcome == "Passed" ? 0 : 1);
     }
 
     // ------------------------------------------------------------
