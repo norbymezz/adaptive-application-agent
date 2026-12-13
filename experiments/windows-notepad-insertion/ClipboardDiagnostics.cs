@@ -23,7 +23,7 @@ internal static class ClipboardDiagnostics
         public string InitialExpectedText { get; init; } = InitialText;
         public int CaretOffsetUtf16 { get; init; } = CaretOffset;
         public string RequestedText { get; init; } = InsertTextE1;
-        public string ExpectedText { get; init; } = InitialText.Insert(CaretOffset, InsertText);
+        public string ExpectedText { get; init; } = InitialText.Insert(CaretOffset, InsertTextE1);
         public DocumentSnapshot? InitialObservation { get; set; }
         public List<PreconditionCondition> InitialValidations { get; } = [];
         public bool AuthorizationGranted { get; set; }
@@ -52,7 +52,7 @@ internal static class ClipboardDiagnostics
     }
 
     // ------------------------------------------------------------
-    // 1. Interactive E1 entry point and target selection
+    // 1. Interactive E1/E2 entry point and target selection
     // ------------------------------------------------------------
     public static int Run(string testId = "E1")
     {
@@ -166,7 +166,7 @@ internal static class ClipboardDiagnostics
         }
 
         // ------------------------------------------------------------
-        // 4. Clipboard snapshot, temporary text, paste, and restoration
+        // 4. Clipboard snapshot, temporary payload, paste, and restoration
         // ------------------------------------------------------------
         IDataObject? originalClipboard = null;
         bool clipboardWasReplaced = false;
