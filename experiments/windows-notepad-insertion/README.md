@@ -7,7 +7,8 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Runtime: .NET 9, Windows.
 - Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
 - Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
-- Separate E1/E2/E3 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
+- Separate E1-E6 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration or guarded non-execution.
+- E4 (tabs), E5 (synthetic multi-format clipboard restoration), and E6 (focus-change guard) are implemented but have not yet been run on the owner's Windows/Notepad environment.
 - E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
 - E3 (one CRLF line break in an ASCII clipboard payload) passed on the owner's Windows/Notepad environment. Ctrl+V accepted 4/4 events (native error 0); clipboard readback matched the exact CRLF payload; the complete UIA-observed document matched exactly with the inserted line break exposed as CR; clipboard format-list restoration was confirmed. Run ID: `20261212-220519-471`.
 - The post-staging target/focus revalidation guard was subsequently built and exercised by repeating E3 successfully. Run ID: `20261213-122447-954`.
@@ -20,7 +21,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
 - `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
 - `InputExecutor`: one Unicode `SendInput` call for ordinary B1-B7 tests; no retry.
-- `ClipboardDiagnostics`: isolated E1 (ASCII), E2 (Unicode), and E3 (multiline) clipboard/paste tests; they do not change the ordinary runner path.
+- `ClipboardDiagnostics`: isolated E1-E6 clipboard/paste diagnostics; they do not change the ordinary runner path.
 - `Verification`: exact document comparison and outcome classification.
 - `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
 
@@ -193,6 +194,71 @@ INSERTED-SECOND
 The test records the clipboard text read back and requires an ordinal exact match with the CRLF payload before sending Ctrl+V. For post-action verification, the expected UIA document explicitly represents the inserted line break as an isolated CR, consistent with the representation observed in the earlier Notepad document-inspection experiment. This is a declared test expectation, not an automatic conversion: the report records the clipboard payload, read-back text, line-ending policy, and complete UIA-observed document. Any mismatch is retained as evidence and is not normalized or retried.
 
 The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E3.json`. E3 isolates one CRLF line break; it does not test tabs, mixed line-ending sequences, or establish a production insertion mechanism. A Passed result applies only to this tested Windows/Notepad configuration.
+
+
+## Isolated tab clipboard/paste diagnostic (E4)
+
+E4 checks whether a clipboard paste preserves tab characters, including consecutive tabs. It does not modify E1-E3 or B1-B7.
+
+Run from this directory:
+
+\`\`\`powershell
+dotnet run -- --clipboard-tabs-diagnostics
+\`\`\`
+
+Prepare the same initial Notepad document as E1-E3:
+
+\`\`\`text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+\`\`\`
+
+Place the caret at UTF-16 offset 17, immediately after LINE-TWO and before the existing line break. Ensure there is no non-empty selection.
+
+The exact payload is TAB-A<TAB>TAB-B<TAB><TAB>TAB-C; each <TAB> represents one U+0009 character, not the literal marker. The runner displays escaped tabs as \`\\t\`. After authorization and the five-second countdown, it stages the payload, revalidates the same Notepad target and focus, sends one Ctrl+V, restores the clipboard, and compares the complete UIA-observed document ordinally with the expected text. It does not normalize tabs or whitespace.
+
+The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E4.json\`. A passing result characterizes only this payload in the tested Windows/Notepad environment.
+
+## Synthetic multi-format clipboard restoration diagnostic (E5)
+
+E5 tests whether the diagnostic's clipboard save/restore path preserves the contents of a known synthetic clipboard object across a paste. It does not use the user's real clipboard as the test baseline.
+
+Run:
+
+\`\`\`powershell
+dotnet run -- --clipboard-multiformat-diagnostics
+\`\`\`
+
+Prepare the same initial Notepad document and caret position as E1-E4. The inserted payload is E5-RESTORE-CHECK.
+
+After authorization and final Notepad validation, the runner:
+1. Retains the real user clipboard object in memory.
+2. Places a synthetic clipboard object containing UnicodeText, Text, HTML Format, Rich Text Format, and a custom binary format.
+3. Reads and records the exact contents of those formats as the restoration baseline.
+4. Replaces the synthetic clipboard with the temporary insertion payload, verifies the readback, revalidates Notepad, and sends Ctrl+V once.
+5. Restores the synthetic object and compares both the available format list and the captured format contents.
+6. Restores the real user clipboard object and checks its available format list.
+
+The JSON report records the synthetic format contents before and after restoration, the real clipboard format lists before and after the test, and the complete document verification. The synthetic baseline comparison is exact for the values exposed by the WPF data object. The final restoration check for the real clipboard compares format names only; it is not a byte-for-byte guarantee for arbitrary delayed-rendered or proprietary formats. The test does not characterize every OLE clipboard provider or format.
+
+The expected document insertion and synthetic clipboard restoration must both succeed for E5 to be Passed. The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E5.json\`.
+
+## Focus-change guard diagnostic (E6)
+
+E6 verifies that the post-staging UIA guard blocks Ctrl+V when focus has moved away from Notepad. It is expected to finish with Outcome: NotExecuted; that is the intended safe result, not a failed paste.
+
+Run:
+
+\`\`\`powershell
+dotnet run -- --clipboard-focus-guard-diagnostics
+\`\`\`
+
+Prepare the same initial Notepad document and caret position as E1-E4. After authorization and the countdown, the runner stages E6-FOCUS-GUARD on the clipboard and pauses. When prompted, switch to another window, then return to PowerShell and press Enter. The runner observes Notepad without bringing it to the foreground. If the guard detects the changed foreground/editor focus, it must not call Ctrl+V. It then restores the clipboard and verifies that the Notepad document is unchanged.
+
+The report is stored under \`artifacts/notepad-insertion/clipboard/runs/<run-id>/E6.json\`. The diagnostic expectation is satisfied only when the guard blocked submission, SubmissionStarted is false, the complete document is unchanged, and clipboard restoration is confirmed. The process exits successfully when those conditions hold, while the report retains Outcome: NotExecuted.
+
+E6 verifies detection of a focus change that occurs before the final validation. It does not eliminate the residual race between the final observation and global input injection.
 
 ## Fixture format
 
