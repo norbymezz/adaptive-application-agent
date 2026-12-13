@@ -50,7 +50,8 @@ No particular programming language, automation framework, model provider, or int
 - [Functional validation scenarios](docs/validation-scenarios.md)
 - [First operation design: text.insert](docs/design/text-insert.md)
 - [Technical design proposal: Windows/Notepad text.insert](docs/design/text-insert-technical.md)
+- [Windows Notepad insertion experiment runner](experiments/windows-notepad-insertion/README.md)
 
 ## Project status
 
-The repository is at the foundational design stage. The concepts described in the documentation are design agreements and working principles; the validation scenarios are conceptual specifications, not implemented functionality or executable tests. Neither should be read as claims that the corresponding functionality has already been implemented.
+The repository combines foundational design with isolated Windows/Notepad experiments. The document-discovery experiment has been run and its observed results are documented. An insertion-test runner, seven fixtures, and C1-C3 input-event diagnostics have been executed on the project owner's Windows environment: Unicode-only input and isolated Enter passed, while their mixed sequence reproduced a text-substitution failure. Follow-up D1-D3 sequence diagnostics are implemented but await owner-side build and execution. These experiments do not establish a verified `text.insert` capability or production implementation. The general validation-scenario catalog remains a conceptual specification, not an executable test suite.

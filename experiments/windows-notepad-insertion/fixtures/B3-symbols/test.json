@@ -1,0 +1,10 @@
+{
+  "TestId": "B3",
+  "Description": "Currency, copyright, Greek and typographic symbols",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 13,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}

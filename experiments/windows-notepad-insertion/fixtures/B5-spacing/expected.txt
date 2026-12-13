@@ -1,0 +1,1 @@
+START|SPACE-  alpha   beta ,,,  !!!  DOCUMENT|END

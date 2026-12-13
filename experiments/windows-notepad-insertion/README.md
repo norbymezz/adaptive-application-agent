@@ -1,0 +1,160 @@
+# Windows Notepad insertion experiment
+
+## Status
+
+Experimental runner for the isolated characterization of Unicode text insertion in Windows Notepad.
+
+- Runtime: .NET 9, Windows.
+- Observation: UI Automation, reusing the behavior characterized by `windows-notepad-discovery`.
+- Input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
+- No production `text.insert` implementation is claimed.
+- The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
+
+## Contents
+
+- `fixtures/B1-ascii` through `fixtures/B7-tabs`: independent fixtures.
+- `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
+- `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
+- `InputExecutor`: one Unicode `SendInput` call; no retry.
+- `Verification`: exact document comparison and outcome classification.
+- `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
+
+## Run
+
+From this directory in PowerShell:
+
+```powershell
+dotnet build
+dotnet run -- --validate-fixtures
+```
+
+The validation-only command checks all seven fixture files and exits without requiring Notepad or sending input. To start an interactive test session:
+
+```powershell
+dotnet run
+```
+
+The interactive application first validates all fixture files. Then choose an individual test or the complete battery and select the Notepad window to inspect.
+
+For each test, prepare Notepad manually:
+
+1. Use an editable document.
+2. Set its complete content to the fixture's `initial.txt` representation.
+3. Place the caret at the fixture's `caret_offset` (UTF-16 code units).
+4. Ensure there is no non-empty selection.
+5. Do not leave a dialog open.
+
+For an individual test, the runner inspects the initial state before displaying the insertion payload and requesting authorization. For a batch, authorization is requested once; each fixture is then prepared and validated independently. A failed or uncertain test stops the batch. Remaining tests are pending, not failed.
+
+After authorization, a five-second countdown allows switching to Notepad. The runner then rechecks target identity, complete document content, caret, selection, editability, foreground window, and focused editor. If any condition is false or unknown, it does not call `SendInput`.
+
+The runner does not bring Notepad to the foreground or move the caret.
+
+## Isolated input-sequence diagnostics (D1-D3)
+
+The initial C1-C3 tests established that Unicode-only input and an isolated Enter event each pass independently, while Enter followed by Unicode in one call reproduces the substitution failure. D1-D3 isolate call boundaries, a short delay, and event ordering without changing fixtures B1-B7 or the ordinary runner path.
+
+Run from this directory:
+
+```powershell
+dotnet run -- --input-diagnostics
+```
+
+Select exactly one test per invocation. Each test requires its own manual preparation, authorization, five-second countdown, final focus/state validation, the specified SendInput call sequence, and post-action UIA observation. A test result never authorizes the next test.
+
+Use this exact initial document for all three tests:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17: immediately after LINE-TWO and before the existing line break preceding LINE-THREE. There must be no non-empty selection.
+
+| Test | Submission sequence | Expected UIA-observed document |
+|---|---|---|
+| D1 | Call 1: isolated CR to VK_RETURN; immediately call 2: INSERTED-LINE to Unicode events. | LINE-ONE\rLINE-TWO\rINSERTED-LINE\rLINE-THREE |
+| D2 | Same two calls as D1, with a 150 ms pause between calls. | LINE-ONE\rLINE-TWO\rINSERTED-LINE\rLINE-THREE |
+| D3 | One call: INSERTED-LINE followed by CR; Unicode events precede the VK_RETURN pair. | LINE-ONE\rLINE-TWOINSERTED-LINE\r\rLINE-THREE |
+
+D1 distinguishes one SendInput call from two consecutive calls. D2 tests whether a 150 ms separation changes the result. D3 tests the reverse event order in one call. The pause is a diagnostic variable, not a proposed production delay.
+
+Each JSON report records every SendInput call separately, including requested/accepted event counts, native error, and the exact constructed event trace. It also records the initial/final snapshots, expected and actual text, exact-match result, and first differing UTF-16 position. Reports are stored under:
+
+```text
+artifacts/notepad-insertion/diagnostics/runs/<run-id>/<D1-D3>.json
+```
+
+Run D1, D2, and D3 separately, restoring the exact initial document and caret before each test. If any test is Failed, NotExecuted, or Indeterminate, stop and inspect its report before deciding whether another test should be run. No document restoration, retry, or automatic continuation occurs.
+
+## Fixture format
+
+Each fixture contains:
+
+- `initial.txt`: exact initial document content.
+- `insert.txt`: exact requested insertion.
+- `expected.txt`: exact expected document after insertion.
+- `test.json`: fixture metadata, UTF-16 caret offset, encoding, and line-ending policy.
+
+All text files are UTF-8 without BOM. Decoding is strict. No newline conversion, Unicode normalization, trimming, or whitespace normalization occurs. The loader verifies:
+
+```text
+expected == initial.Insert(caret_offset, insert)
+```
+
+The document prefix before the caret is restricted to ASCII in this first battery so the absolute UIA range offset maps unambiguously to the declared UTF-16 offset. Text after the caret is not subject to that offset restriction. B4 exercises supplementary characters in the inserted payload.
+
+`Exact` compares the UIA-observed representation literally. `UiAObserved` is an explicit fixture declaration for cases where the expected file contains the provider representation established for that experiment. Neither policy authorizes implicit conversion. B6 uses isolated CR characters in its fixture files, reflecting the representation previously observed from UIA; this is an experiment-specific test input, not a general Notepad line-ending rule.
+
+## Input and safety behavior
+
+- Ordinary text is submitted as UTF-16 code units using Unicode keyboard events.
+- Supplementary characters are emitted as their ordered surrogate code units.
+- An isolated CR (`\r`) is mapped explicitly to a `VK_RETURN` key-down/key-up pair. This is an input mapping for the experiment; fixture bytes and expected UIA text remain unchanged.
+- LF (`\n`), including CRLF payloads, is rejected before submission in this version. No newline conversion is performed.
+- Tabs remain on the Unicode-event path and are not yet characterized.
+- A held Shift, Ctrl, Alt, or Windows key blocks submission.
+- The runner makes one `SendInput` call for the complete payload.
+- It records requested and accepted event counts and the native error code.
+- It never retries or completes a partial submission, changes focus, moves the caret, or uses the clipboard. If an odd partial event count leaves a synthetic Unicode key-down unmatched, it sends only that key's key-up as cleanup and records the cleanup result.
+- Full event acceptance is not treated as proof of insertion.
+
+## Outcome classification
+
+| Outcome | Meaning |
+|---|---|
+| `Passed` | Complete post-action document exactly equals `expected.txt`. |
+| `NotExecuted` | Authorization or a precondition blocked submission. |
+| `Failed` | Post-action document was observed but does not match expected and no exact partial-prefix insertion was established. |
+| `PartiallyApplied` | A non-empty prefix of the requested text was inserted at the declared position while original prefix and suffix remain intact. |
+| `Indeterminate` | The post-action target or complete document could not be established. |
+
+A partial `SendInput` count does not by itself mean `PartiallyApplied`; classification is based on the observed document. A full count does not by itself mean `Passed`.
+
+## Reports
+
+Reports are written beneath:
+
+```text
+artifacts/notepad-insertion/
+  batch-summary.csv
+  runs/
+    <run-id>/
+      B1.json
+```
+
+Each JSON report retains the initial snapshot, precondition evaluations, authorization, final pre-submission snapshot, native input result, post-action snapshot, exact verification, differences, and final outcome. The cumulative CSV is reconstructible from individual reports.
+
+## Known experimental limitations
+
+- The UIA document/editor identity is the combination of process, top-level window, and editor RuntimeId. If a window exposes more than one Document element, the test is blocked rather than guessing the active tab.
+- Caret offsets are compared against UIA range offsets. The fixture's initial text is ASCII to avoid uncharacterized offset mappings before the insertion point.
+- Generic desktop input is not atomically bound to a document. The final focus check narrows but cannot eliminate the race between observation and injection.
+- The first version does not validate every Windows/Notepad version or every UIA provider.
+- Tabs, control characters, line breaks, and supplementary Unicode characters remain experimental until the owner runs the fixtures on the target Windows environment.
+- The runner has not been executed on the project owner's Windows machine merely by building this repository change.
+
+## Relationship to the design
+
+The runner implements the agreed isolated experiment protocol. It does not broaden the functional contract in `docs/design/text-insert.md` and does not establish that `SendInput` is suitable for the eventual application adapter.

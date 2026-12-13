@@ -1,0 +1,10 @@
+{
+  "TestId": "B1",
+  "Description": "ASCII letters, digits and punctuation",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 12,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}

@@ -1,0 +1,10 @@
+{
+  "TestId": "B4",
+  "Description": "Supplementary Unicode characters outside the BMP",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 20,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "Exact"
+}

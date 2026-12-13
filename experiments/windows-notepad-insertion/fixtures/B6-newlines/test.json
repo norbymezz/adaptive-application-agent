@@ -1,0 +1,10 @@
+{
+  "TestId": "B6",
+  "Description": "Carriage-return line breaks using the previously observed UIA representation",
+  "InitialFile": "initial.txt",
+  "InsertFile": "insert.txt",
+  "ExpectedFile": "expected.txt",
+  "CaretOffset": 17,
+  "Encoding": "UTF-8",
+  "LineEndingPolicy": "UiAObserved"
+}

@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The proposal remains unimplemented; other technical choices remain subject to validation and approval.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; follow-up D1-D3 diagnostics and several broader compatibility cases remain pending. The semantic `text.insert` operation and a production implementation remain unimplemented.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
@@ -116,6 +116,8 @@ The initial implementation must validate the actual Notepad variants in scope. T
 **Proposal:** use `SendInput` with keyboard input events as the initial text-injection mechanism, subject to validation.
 
 For ordinary Unicode text, the candidate is `KEYEVENTF_UNICODE` using paired key-down/key-up events. Logical line breaks require an explicitly tested mapping to the target editor's line-break behavior. Other control characters (for example tab) must have a validated mapping; otherwise the payload is incompatible and must not be sent.
+
+**Current experiment-specific mapping:** the B6 fixture represents line breaks as isolated CR characters because that is the representation previously observed through UIA. The runner maps each isolated CR to a `VK_RETURN` key-down/key-up pair. It rejects LF-containing payloads (including CRLF) before submission; it does not rewrite fixture bytes or expected text. This mapping is limited to the current experiment and is not a general `text.insert` or production-adapter decision.
 
 Submit the complete event sequence in one `SendInput` call when its size is within API and implementation limits. Windows documents that events in one call are inserted serially rather than interspersed with other keyboard or mouse input events. This reduces interleaving during the submitted sequence; it does not make the preceding observation and subsequent execution an atomic transaction.
 
@@ -330,6 +332,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 - Treat `TextPattern2.GetCaretRange` as optional diagnostic evidence only; `IsActive=True` and cross-checking against its range are not required.
 - Identify the target through process, window, and UIA editor; additionally establish the active tab/document relationship when multiple tabs share a window.
 - Use the explicit `Exact` or `UiAObserved` line-ending policy; do not convert line endings implicitly.
+- In the isolated insertion runner only, map an isolated CR payload character to a `VK_RETURN` key-down/key-up pair. Reject LF-containing payloads, including CRLF, before submission. This does not alter the fixture's stored or expected representation.
 
 ### Remaining technical proposals (not yet adopted)
 
@@ -340,7 +343,7 @@ A passing result applies only to the exact tested Windows build, Notepad variant
 
 ### Deferred decisions
 
-- Implementation language and runtime, selected in the context of the repository's actual implementation state.
+- Production implementation language and runtime. The isolated experiment runner currently uses C#/.NET 9 with a Windows target; this does not settle the production runtime.
 - Exact supported Windows build and Notepad variant/version.
 - Whether the selected Notepad provider exposes the required UIA patterns and properties reliably.
 - Exact UIA-to-logical-text offset mapping, including the relationship between UTF-16 offsets and provider-exposed line-ending representation.
@@ -370,3 +373,46 @@ The fail-closed behavior preserves the functional requirements when UIA cannot e
 - Microsoft Learn — [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput)
 - Microsoft Learn — [KEYBDINPUT and KEYEVENTF_UNICODE](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput)
 - Microsoft Learn — [UI Automation text and text range patterns](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-about-text-and-textrange-patterns)
+
+
+## 12. Experimental insertion runner status
+
+The isolated harness is implemented under [`experiments/windows-notepad-insertion/`](../../experiments/windows-notepad-insertion/README.md).
+
+It includes seven UTF-8 fixtures, strict fixture consistency checks, Notepad process/window/editor inspection, selection and caret validation, a five-second authorization-to-actuation countdown, one `SendInput` submission for each ordinary B1-B7 test, post-action document retrieval, exact comparison, outcome classification, and JSON/CSV reports. The separate D1-D3 diagnostics can submit two calls when testing call boundaries.
+
+The harness is an implementation of the experiment protocol, not evidence that the candidate mechanism works. Its current input mapping sends isolated CR as `VK_RETURN`; LF and CRLF payloads are blocked. In particular:
+
+- C#/.NET 9 is the runner's implementation choice only; production runtime remains open.
+- UIA observations and `SendInput` have been exercised together in C1-C3 and in the B1-B5 insertion fixtures on the owner's Windows/Notepad environment. C1 and C2 passed; C3 reproduced the mixed-event substitution failure.
+- The D1-D3 follow-up sequence diagnostics still require owner-side build and execution. Tabs and broader line-ending compatibility remain unverified; B6's current line-break mapping failed in the tested mixed sequence.
+- The runner does not implement the general agent core, application-independent adapter contracts, capability registration, or production `text.insert`.
+
+The next owner-side action is to pull the D1-D3 extension, build it, and run each diagnostic independently under the authorization and fail-closed rules in the experiment README.
+
+
+### 12.1 C1-C3 results: isolated input-event controls
+
+The owner executed the three diagnostics on the tested Windows/Notepad environment:
+
+- **C1 — Unicode only:** Passed. All 26 events were accepted; exact UIA-observed document comparison succeeded (41/41 UTF-16 units).
+- **C2 — isolated Enter:** Passed. Both VK_RETURN events were accepted; exact comparison succeeded (29/29 UTF-16 units).
+- **C3 — Enter followed by Unicode in one call:** Failed. All 28 events were accepted, but the 13 requested letters in INSERTED-LINE appeared as 13 repeated E characters. The line break, prefix, suffix, and total UTF-16 length were otherwise preserved.
+
+The C3 report confirmed that target identity, document, caret, empty selection, editability, foreground, and editor focus were valid immediately before submission. It does not identify why the substitution occurs.
+
+These observations establish that each event type works in isolation in the tested conditions, while the mixed sequence in one call reproduces the failure. They do not establish a general Windows input rule or a production-compatible mechanism.
+
+### 12.2 Follow-up sequence diagnostics D1-D3
+
+The runner extends --input-diagnostics with three independently authorized tests using the same initial document and caret:
+
+- **D1:** submit isolated CR as VK_RETURN in one SendInput call, then submit INSERTED-LINE as Unicode in a second consecutive call.
+- **D2:** same two calls as D1, with a 150 ms pause between them.
+- **D3:** submit INSERTED-LINE followed by isolated CR in one call, reversing the event order from C3.
+
+D1 tests whether separating the two input types into different API calls changes the result. D2 tests whether a short delay between those calls changes it. D3 tests whether the failure depends on event order within a single call. The pause is diagnostic only and does not imply a production timing requirement.
+
+Each test uses a fresh initial document and caret, separate authorization, the existing countdown and final precondition checks, and exact post-action UIA comparison. Reports preserve each API call and its event trace separately. If a call is not started, later calls are not attempted. If a call has partial acceptance, later calls are not attempted and the document is still observed. No retry or automatic document restoration occurs.
+
+The D1-D3 implementation is an experiment extension only. Its build and execution on the owner's Windows environment remain pending. The results will help isolate the observed input interaction; they do not settle the production input mechanism.
