@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; the D1 diagnostic has also been executed and failed to resolve the mixed-input substitution; D2/D3 and broader compatibility cases remain pending. An isolated clipboard/paste diagnostic E1 has been implemented but not yet run. The semantic `text.insert` operation and a production implementation remain unimplemented.
+**Status:** technical design proposal with selected observation and identity rules adopted for the experiment. The isolated runner has been built and its C1-C3 input diagnostics have been executed on the project owner's Windows/Notepad environment; the D1 diagnostic has also been executed and failed to resolve the mixed-input substitution; D2/D3 and broader compatibility cases remain pending. An isolated clipboard/paste diagnostic E1 passed on the project owner's Windows/Notepad environment for plain ASCII insertion, with exact document comparison and clipboard-format-list restoration. E2 has been implemented to test a broader Unicode payload without line breaks; owner-side execution is pending. The semantic `text.insert` operation and a production implementation remain unimplemented.
 
 This document translates the functional contract in [`text-insert.md`](text-insert.md) into a candidate technical realization for the first experiment: one insertion into the active, editable Notepad document on Windows.
 
