@@ -115,13 +115,14 @@ Place the caret at UTF-16 offset 17: immediately after LINE-TWO and before the e
 E1 inserts only `INSERTED-LINE` (ASCII, no line break). After the usual explicit authorization, five-second countdown, and final UIA validation, it:
 
 1. Captures the current WPF clipboard data object and records its available formats.
-2. Places exactly `INSERTED-LINE` on the clipboard as Unicode text.
-3. Sends Ctrl+V once through a single `SendInput` call.
-4. Waits up to five seconds for the expected complete document to become observable; it never repeats the paste.
-5. Restores the captured clipboard data object in a `finally` path, including when paste or observation fails.
-6. Re-observes the document through UIA and compares the complete text ordinally with the expected result.
+2. Places exactly `INSERTED-LINE` on the clipboard as Unicode text and verifies an ordinal exact readback.
+3. Re-observes the same Notepad target through UIA immediately after clipboard staging. It revalidates target identity, complete document text, caret, empty selection, editability, foreground window, and focused editor against the pre-staging snapshot.
+4. Sends Ctrl+V once through a single `SendInput` call only if every staging revalidation passes; otherwise it skips the paste and records `NotExecuted`.
+5. Waits up to five seconds for the expected complete document to become observable; it never repeats the paste.
+6. Restores the captured clipboard data object in a `finally` path, including when paste or observation fails.
+7. Re-observes the document through UIA and compares the complete text ordinally with the expected result.
 
-The report records the clipboard formats before and after restoration. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
+The report records the clipboard formats before and after restoration, plus the post-staging UIA snapshot and individual revalidation results. Matching format lists are a restoration check, not a byte-for-byte proof of every proprietary or delayed-rendered clipboard format. A restoration exception or format mismatch prevents E1 from being classified as Passed. The runner's main entry point is STA, as required by WPF clipboard access. Do not interact with the clipboard during the test.
 
 E1 is deliberately limited to plain ASCII text without line breaks. If it passes, subsequent tests can add Unicode and line breaks separately. It does not select clipboard/paste as the production mechanism for `text.insert`.
 
