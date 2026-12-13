@@ -9,6 +9,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - Ordinary B1-B7 input candidate: Win32 `SendInput` with `KEYEVENTF_UNICODE`; isolated CR is mapped to `VK_RETURN`.
 - Separate E1/E2 diagnostic candidates: temporary Unicode clipboard text followed by Ctrl+V, then clipboard restoration.
 - E1 (ASCII) and E2 (Unicode, no line breaks) passed on the owner's Windows/Notepad environment with exact full-document comparison and clipboard-format-list restoration.
+- E3 (one CRLF line break in an ASCII clipboard payload) is implemented and awaits owner-side build and execution.
 - No production `text.insert` implementation is claimed.
 - The runner does not open, save, close, restore, or modify fixture documents except for the one explicitly authorized insertion.
 
@@ -18,7 +19,7 @@ Experimental runner for the isolated characterization of Unicode text insertion 
 - `FixtureLoader`: strict UTF-8 loading and fixture consistency checks.
 - `NotepadInspector`: target, document, selection, caret, editability, and focus observations.
 - `InputExecutor`: one Unicode `SendInput` call for ordinary B1-B7 tests; no retry.
-- `ClipboardDiagnostics`: isolated E1 (ASCII) and E2 (Unicode) clipboard/paste tests; they do not change the ordinary runner path.
+- `ClipboardDiagnostics`: isolated E1 (ASCII), E2 (Unicode), and E3 (multiline) clipboard/paste tests; they do not change the ordinary runner path.
 - `Verification`: exact document comparison and outcome classification.
 - `ReportManager`: immutable per-test JSON reports and cumulative CSV summary.
 
@@ -159,6 +160,37 @@ The exact payload is:
 There are no line breaks or tabs in this payload. It covers Latin characters with diacritics, euro and Greek/copyright symbols, and supplementary Unicode characters (including emoji and musical notation). E2 uses the same explicit authorization, five-second countdown, final UIA validation, one Ctrl+V submission, bounded observation, and clipboard restoration as E1. It compares the complete UIA-observed document ordinally against the exact expected text.
 
 The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E2.json`. E2 passed on the owner's Windows/Notepad environment on 2026-12-12: Ctrl+V accepted 4/4 events (native error 0), the complete UIA-observed document matched exactly, and clipboard format-list restoration was confirmed. The report is `artifacts/notepad-insertion/clipboard/runs/20261212-220004-305/E2.json`. This establishes only the tested payload/configuration; it does not characterize line breaks, tabs, arbitrary Unicode, or a production insertion mechanism.
+
+## Isolated multiline clipboard/paste diagnostic (E3)
+
+E3 tests a single line break inside an ASCII clipboard payload. It keeps the E1/E2 target, initial document, caret, Ctrl+V path, authorization, countdown, UIA checks, and clipboard restoration procedure unchanged. It does not modify E1, E2, or the ordinary B1-B7 runner.
+
+Run from this directory in PowerShell:
+
+```powershell
+dotnet run -- --clipboard-multiline-diagnostics
+```
+
+Prepare exactly the same initial document as E1 and E2:
+
+```text
+LINE-ONE
+LINE-TWO
+LINE-THREE
+```
+
+Place the caret at UTF-16 offset 17, immediately after LINE-TWO and before the existing line break. Ensure there is no non-empty selection.
+
+The exact clipboard payload is two ASCII lines separated by CRLF:
+
+```text
+INSERTED-FIRST
+INSERTED-SECOND
+```
+
+The test records the clipboard text read back and requires an ordinal exact match with the CRLF payload before sending Ctrl+V. For post-action verification, the expected UIA document explicitly represents the inserted line break as an isolated CR, consistent with the representation observed in the earlier Notepad document-inspection experiment. This is a declared test expectation, not an automatic conversion: the report records the clipboard payload, read-back text, line-ending policy, and complete UIA-observed document. Any mismatch is retained as evidence and is not normalized or retried.
+
+The report is stored as `artifacts/notepad-insertion/clipboard/runs/<run-id>/E3.json`. E3 isolates one CRLF line break; it does not test tabs, mixed line-ending sequences, or establish a production insertion mechanism. A Passed result applies only to this tested Windows/Notepad configuration.
 
 ## Fixture format
 
