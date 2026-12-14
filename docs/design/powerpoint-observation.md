@@ -21,11 +21,12 @@ The channels remain independent during acquisition. Their results may be correla
 
 The initial target is the desktop version of PowerPoint running on Windows, with a presentation already open.
 
-The test presentation will contain three slides:
+The test presentation contains four slides:
 
 1. **Slide 1:** title, subtitle, text box, and geometric shapes.
 2. **Slide 2:** image, table, and chart.
 3. **Slide 3:** multiple objects, overlapping objects, grouped objects, and different Z-order positions.
+4. **Slide 4:** *Image Sources*, including a picture, source text boxes, and an additional text box used in UIA/COM inspection.
 
 Speaker notes and animations are deferred to a later stage.
 
@@ -239,7 +240,7 @@ When observations may refer to different application states, obtain a fresh obse
 
 ### 6.1 P8 — Validate the observation design
 
-Use the three-slide test presentation described in Section 2 to validate:
+Use the four-slide test presentation described in Section 2 to validate:
 
 - P1: application and presentation identification;
 - P2: slide inventory and identity;
