@@ -1,6 +1,6 @@
 # Windows PowerPoint UI Automation discovery experiment
 
-**Status:** initial UIA discovery runner prepared; execution and observed results are pending on the project owner's Windows environment.
+**Status:** the initial passive UIA discovery runner has been executed on the project owner's Windows environment. This revision adds read-only selection-state queries; the revised runner still requires a Windows build and execution.
 
 This is a separate, passive experiment for P5 of the approved PowerPoint observation design. It complements the COM inspector without sharing or merging their observations.
 
