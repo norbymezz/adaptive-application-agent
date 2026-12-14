@@ -50,10 +50,19 @@ Defaults are depth 14 and 12,000 nodes per view and window. Limits prevent an un
 Each run creates:
 
 ```text
-artifacts/powerpoint-uia-discovery/<run-id>/inspection.json
+artifacts/powerpoint-uia-discovery/<run-id>/
+  inspection.json
+  selection-summary.json
+  selection-comparison.json   # when a previous inspection exists
 ```
 
-The report keeps each view independent and records property-level and traversal errors. A property access error is not interpreted as an empty value. Raw View may contain substantially more elements than Control View or Content View.
+- `inspection.json` preserves the complete UIA trees and all recorded observations.
+- `selection-summary.json` extracts only selected elements, selection containers with selected items, keyboard-focused elements, and directly reported property errors.
+- `selection-comparison.json` compares the current inspection with the immediately preceding run directory. It reports additions, removals, and unchanged counts for selected elements, selection containers, and focused elements.
+
+The comparison is structural: UIA element identity is approximated by window handle, view, tree path, AutomationId, ControlType, and Name. A changed tree can therefore appear as an addition/removal even if the underlying application object is the same. The comparison is a diagnostic aid, not proof of object identity.
+
+The full report keeps each view independent and records property-level and traversal errors. A property access error is not interpreted as an empty value. Raw View may contain substantially more elements than Control View or Content View.
 
 ## Interpretation
 
@@ -67,4 +76,4 @@ The report keeps each view independent and records property-level and traversal 
 
 ## Next step
 
-Run the experiment while the test presentation is open in PowerPoint. Review the JSON report and use the actual tree structure and pattern availability to determine the next targeted observation tests. The runner may query selection state through read-only UIA properties and `GetSelection()`. Do not invoke state-changing patterns during this observation pass.
+Run the experiment while the test presentation is open in PowerPoint. For controlled selection tests, run once with no object selected and again after selecting the target object. Review the second run's `selection-summary.json` and `selection-comparison.json`; retain `inspection.json` as the complete evidence record. The runner may query selection state through read-only UIA properties and `GetSelection()`. Do not invoke state-changing patterns during this observation pass.
