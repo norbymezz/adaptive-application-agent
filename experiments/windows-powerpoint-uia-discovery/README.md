@@ -13,9 +13,9 @@ The runner:
 - obtains a UI Automation root for each window;
 - independently traverses Control View, Content View, and Raw View;
 - records accessible element properties, including Name, AutomationId, ControlType, ClassName, BoundingRectangle, IsEnabled, IsOffscreen, HasKeyboardFocus, IsKeyboardFocusable, FrameworkId, and ProcessId;
-- records supported UIA patterns as metadata.
+- records supported UIA patterns as metadata;\n- queries `SelectionItemPattern.IsSelected` and `SelectionItemPattern.SelectionContainer` where supported;\n- queries `SelectionPattern.CanSelectMultiple`, `IsSelectionRequired`, and `GetSelection()` where supported;\n- records keyboard focus separately from selection state.
 
-Supported patterns are only discovered and listed. The runner does **not** call `Invoke`, `Select`, `ExpandCollapse`, `SetFocus`, or any other pattern method. It does not send keyboard or mouse input, change the active window, open panes, or alter selection or focus.
+Supported patterns are discovered and listed. Selection-related patterns are queried read-only to observe current selection; the runner does **not** call `Select`, `AddToSelection`, `RemoveFromSelection`, `Invoke`, `ExpandCollapse`, `SetFocus`, or any other state-changing pattern method. It does not send keyboard or mouse input, change the active window, open panes, or alter selection or focus.
 
 ## Requirements
 
@@ -60,8 +60,8 @@ The report keeps each view independent and records property-level and traversal 
 - The three trees are separate observations; this experiment does not merge them or use COM to fill UIA gaps.
 - Window discovery is limited to top-level windows owned by processes named `POWERPNT`; it does not enumerate every desktop window.
 - Tree limits may truncate a view. Inspect the report's `truncated` and `traversal_errors` fields.
-- No active-slide, selected-object, or focus correlation is claimed by this initial P5 pass.
+- Selection state and keyboard focus are recorded as separate UIA observations. Their reliability and coverage must be validated against controlled manual changes; no COM/UIA object correlation is claimed.
 
 ## Next step
 
-Run the experiment while the test presentation is open in PowerPoint. Review the JSON report and use the actual tree structure and pattern availability to determine the next targeted observation tests. Do not invoke patterns during this discovery pass.
+Run the experiment while the test presentation is open in PowerPoint. Review the JSON report and use the actual tree structure and pattern availability to determine the next targeted observation tests. The runner may query selection state through read-only UIA properties and `GetSelection()`. Do not invoke state-changing patterns during this observation pass.
