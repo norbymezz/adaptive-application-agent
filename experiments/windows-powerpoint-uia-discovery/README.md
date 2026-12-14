@@ -13,7 +13,10 @@ The runner:
 - obtains a UI Automation root for each window;
 - independently traverses Control View, Content View, and Raw View;
 - records accessible element properties, including Name, AutomationId, ControlType, ClassName, BoundingRectangle, IsEnabled, IsOffscreen, HasKeyboardFocus, IsKeyboardFocusable, FrameworkId, and ProcessId;
-- records supported UIA patterns as metadata;\n- queries `SelectionItemPattern.IsSelected` and `SelectionItemPattern.SelectionContainer` where supported;\n- queries `SelectionPattern.CanSelectMultiple`, `IsSelectionRequired`, and `GetSelection()` where supported;\n- records keyboard focus separately from selection state.
+- records supported UIA patterns as metadata;
+- queries `SelectionItemPattern.IsSelected` and `SelectionItemPattern.SelectionContainer` where supported;
+- queries `SelectionPattern.CanSelectMultiple`, `IsSelectionRequired`, and `GetSelection()` where supported;
+- records keyboard focus separately from selection state.
 
 Supported patterns are discovered and listed. Selection-related patterns are queried read-only to observe current selection; the runner does **not** call `Select`, `AddToSelection`, `RemoveFromSelection`, `Invoke`, `ExpandCollapse`, `SetFocus`, or any other state-changing pattern method. It does not send keyboard or mouse input, change the active window, open panes, or alter selection or focus.
 
