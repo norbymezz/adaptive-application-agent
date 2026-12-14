@@ -77,3 +77,16 @@ The full report keeps each view independent and records property-level and trave
 ## Next step
 
 Run the experiment while the test presentation is open in PowerPoint. For controlled selection tests, run once with no object selected and again after selecting the target object. Review the second run's `selection-summary.json` and `selection-comparison.json`; retain `inspection.json` as the complete evidence record. The runner may query selection state through read-only UIA properties and `GetSelection()`. Do not invoke state-changing patterns during this observation pass.
+
+## Observed selection and accessibility findings
+
+**Owner-environment observations — 2026-12-14.** The revised runner was executed repeatedly against the test presentation. The following findings are limited to the observed PowerPoint build, presentation, and interface states; they are not a claim about every PowerPoint version or configuration.
+
+- In runs where a chart or picture was selected, UIA exposed selection-related state for the selected element or its containing slide. The chart selection disappeared and an unnamed `ControlType.Image` appeared after the user selected a picture. The slide thumbnail remained selected. This demonstrates that selection observations can change with the user's interaction, but the structural tree paths were unstable between runs; the comparison's `unchanged_count: 0` must not be interpreted as every object having changed identity.
+- On slide 4, UIA reported the slide thumbnail as selected. In the editing area, the `SlidePane` contained a `Custom` element named `Diapositiva 4`; its `SelectionPattern` was available, but `GetSelection()` returned an empty collection. That element had no child elements in the inspected Control, Content, or Raw view trees. The corresponding run did not expose individual slide objects as UIA descendants.
+- An independent COM inspection of slide 4 identified five shapes. In particular, `TextBox 7` was a text box (`Type = 17`, `HasTextFrame = true`, `HasText = true`) and COM recovered its exact text: `Prueba text box uia`.
+- In the UIA run associated with the empty slide selection, the user had not selected that text box. Therefore, these observations do **not** establish a direct COM/UIA identity correspondence for `TextBox 7`. They establish that COM exposed the slide's semantic objects while the inspected UIA tree did not expose individual objects in that editing-area state.
+
+**Interpretation:** for this observed state, UIA provides useful information about windows, panes, thumbnails, focus, and some selection state, but it does not provide a complete object-level representation of the slide. COM and UIA remain independent and complementary observation channels. The object-level correspondence status for `TextBox 7` is **not established**, not contradictory.
+
+The findings are evidence about this experiment only. They do not establish that UIA never exposes PowerPoint slide objects, nor that selection patterns are universally reliable or executable. No state-changing UIA pattern was invoked by the inspector.
