@@ -185,8 +185,22 @@ internal static class Program
 
         if (depth >= state.MaxDepth)
         {
-            node["children_omitted"] = "maximum_depth_reached";
-            state.Truncated = true;
+            try
+            {
+                if (walker.GetFirstChild(element) is not null)
+                {
+                    node["children_omitted"] = "maximum_depth_reached";
+                    state.Truncated = true;
+                }
+                else
+                {
+                    node["children"] = new List<object?>();
+                }
+            }
+            catch (Exception ex)
+            {
+                state.Errors.Add($"depth {depth}: {Error(ex)}");
+            }
             return node;
         }
 
