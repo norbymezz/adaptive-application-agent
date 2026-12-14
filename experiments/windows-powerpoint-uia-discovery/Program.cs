@@ -70,13 +70,233 @@ internal static class Program
             }),
             new UTF8Encoding(false));
 
+        string summaryPath = Path.Combine(outputDirectory, "selection-summary.json");
+        using (JsonDocument currentDocument = JsonDocument.Parse(File.ReadAllText(jsonPath)))
+        {
+            object summary = BuildSelectionSummary(currentDocument.RootElement);
+            File.WriteAllText(summaryPath,
+                JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+        }
+
+        string? previousReportPath = FindPreviousReport(
+            Path.GetDirectoryName(outputDirectory)!, runId);
+        string? comparisonPath = null;
+        if (previousReportPath is not null)
+        {
+            using JsonDocument previousDocument = JsonDocument.Parse(File.ReadAllText(previousReportPath));
+            using JsonDocument currentDocument = JsonDocument.Parse(File.ReadAllText(jsonPath));
+            object comparison = BuildSelectionComparison(
+                previousDocument.RootElement, currentDocument.RootElement);
+            comparisonPath = Path.Combine(outputDirectory, "selection-comparison.json");
+            File.WriteAllText(comparisonPath,
+                JsonSerializer.Serialize(comparison, new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+        }
+
         Console.WriteLine("WINDOWS POWERPOINT UI AUTOMATION DISCOVERY");
         Console.WriteLine($"Estado: {report["status"]}");
         Console.WriteLine($"Ventanas encontradas: {report.GetValueOrDefault("window_count") ?? 0}");
-        Console.WriteLine($"Informe: {jsonPath}");
+        Console.WriteLine($"Informe completo: {jsonPath}");
+        Console.WriteLine($"Resumen de selección: {summaryPath}");
+        if (comparisonPath is not null)
+            Console.WriteLine($"Comparación con ejecución anterior: {comparisonPath}");
         Console.WriteLine("No se ejecutaron patrones UIA que modifiquen el estado ni se envió entrada.");
         return Equals(report["status"], "inspection_failed") ? 1 : 0;
     }
+
+    private static string? FindPreviousReport(string parentDirectory, string currentRunId)
+    {
+        return Directory.GetDirectories(parentDirectory)
+            .Select(Path.GetFileName)
+            .Where(name => name is not null && string.CompareOrdinal(name, currentRunId) < 0)
+            .OrderByDescending(name => name, StringComparer.Ordinal)
+            .Select(name => Path.Combine(parentDirectory, name!, "inspection.json"))
+            .FirstOrDefault(File.Exists);
+    }
+
+    private static object BuildSelectionSummary(JsonElement report)
+    {
+        var selected = new List<Dictionary<string, object?>>();
+        var containers = new List<Dictionary<string, object?>>();
+        var focused = new List<Dictionary<string, object?>>();
+        var errors = new List<Dictionary<string, object?>>();
+
+        if (report.TryGetProperty("windows", out JsonElement windows))
+        {
+            foreach (JsonElement window in windows.EnumerateArray())
+            {
+                string hwnd = GetString(window, "hwnd") ?? "";
+                string title = GetString(window, "title") ?? "";
+                if (!window.TryGetProperty("views", out JsonElement views)) continue;
+
+                foreach (JsonProperty view in views.EnumerateObject())
+                {
+                    if (!view.Value.TryGetProperty("nodes", out JsonElement nodes)) continue;
+                    int index = 0;
+                    foreach (JsonElement node in nodes.EnumerateArray())
+                        CollectSelection(node, hwnd, title, view.Name, index++.ToString(),
+                            selected, containers, focused, errors);
+                }
+            }
+        }
+
+        return new
+        {
+            run_id = GetString(report, "run_id"),
+            status = GetString(report, "status"),
+            window_count = report.TryGetProperty("window_count", out JsonElement count) ? count.GetInt32() : 0,
+            selected_elements = selected,
+            selection_containers = containers,
+            focused_elements = focused,
+            property_errors = errors
+        };
+    }
+
+    private static void CollectSelection(
+        JsonElement node, string hwnd, string windowTitle, string view, string path,
+        List<Dictionary<string, object?>> selected,
+        List<Dictionary<string, object?>> containers,
+        List<Dictionary<string, object?>> focused,
+        List<Dictionary<string, object?>> errors)
+    {
+        if (node.TryGetProperty("element", out JsonElement element))
+        {
+            var identity = new Dictionary<string, object?>
+            {
+                ["window_hwnd"] = hwnd,
+                ["window_title"] = windowTitle,
+                ["view"] = view,
+                ["path"] = path,
+                ["name"] = GetString(element, "name"),
+                ["automation_id"] = GetString(element, "automation_id"),
+                ["control_type"] = GetString(element, "control_type"),
+                ["class_name"] = GetString(element, "class_name"),
+                ["process_id"] = GetInt(element, "process_id")
+            };
+
+            if (IsTrue(element, "has_keyboard_focus"))
+                focused.Add(new Dictionary<string, object?>(identity));
+
+            if (element.TryGetProperty("selection_item_state", out JsonElement itemState) &&
+                IsTrue(itemState, "is_selected"))
+                selected.Add(new Dictionary<string, object?>(identity));
+
+            if (element.TryGetProperty("selection_container_state", out JsonElement containerState) &&
+                containerState.ValueKind == JsonValueKind.Object &&
+                containerState.TryGetProperty("supported", out JsonElement supported) &&
+                supported.ValueKind == JsonValueKind.True)
+            {
+                int selectedCount = containerState.TryGetProperty("selected_items", out JsonElement items) &&
+                    items.ValueKind == JsonValueKind.Array ? items.GetArrayLength() : 0;
+                if (selectedCount > 0)
+                {
+                    var entry = new Dictionary<string, object?>(identity)
+                    {
+                        ["selected_item_count"] = selectedCount,
+                        ["selected_items"] = items.EnumerateArray()
+                            .Select(item => JsonSerializer.Deserialize<object>(item.GetRawText()))
+                            .ToArray()
+                    };
+                    containers.Add(entry);
+                }
+            }
+
+            CollectPropertyErrors(element, identity, errors);
+        }
+
+        if (node.TryGetProperty("children", out JsonElement children) &&
+            children.ValueKind == JsonValueKind.Array)
+        {
+            int index = 0;
+            foreach (JsonElement child in children.EnumerateArray())
+                CollectSelection(child, hwnd, windowTitle, view, $"{path}/{index++}",
+                    selected, containers, focused, errors);
+        }
+    }
+
+    private static void CollectPropertyErrors(
+        JsonElement element, Dictionary<string, object?> identity,
+        List<Dictionary<string, object?>> errors)
+    {
+        foreach (JsonProperty property in element.EnumerateObject())
+        {
+            if (property.Value.ValueKind == JsonValueKind.Object &&
+                property.Value.TryGetProperty("unavailable", out JsonElement unavailable) &&
+                unavailable.ValueKind == JsonValueKind.True)
+            {
+                var entry = new Dictionary<string, object?>(identity)
+                {
+                    ["property"] = property.Name,
+                    ["error"] = GetString(property.Value, "error")
+                };
+                errors.Add(entry);
+            }
+        }
+    }
+
+    private static object BuildSelectionComparison(JsonElement previous, JsonElement current)
+    {
+        using JsonDocument previousSummary = JsonDocument.Parse(
+            JsonSerializer.Serialize(BuildSelectionSummary(previous)));
+        using JsonDocument currentSummary = JsonDocument.Parse(
+            JsonSerializer.Serialize(BuildSelectionSummary(current)));
+
+        var categories = new[] { "selected_elements", "selection_containers", "focused_elements" };
+        var differences = new Dictionary<string, object>();
+        foreach (string category in categories)
+        {
+            var before = ReadIdentitySet(previousSummary.RootElement, category);
+            var after = ReadIdentitySet(currentSummary.RootElement, category);
+            differences[category] = new
+            {
+                added = after.Except(before).OrderBy(x => x).ToArray(),
+                removed = before.Except(after).OrderBy(x => x).ToArray(),
+                unchanged_count = before.Intersect(after).Count()
+            };
+        }
+
+        return new
+        {
+            previous_run_id = GetString(previous, "run_id"),
+            current_run_id = GetString(current, "run_id"),
+            previous_status = GetString(previous, "status"),
+            current_status = GetString(current, "status"),
+            differences
+        };
+    }
+
+    private static HashSet<string> ReadIdentitySet(JsonElement summary, string property)
+    {
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        if (!summary.TryGetProperty(property, out JsonElement items) ||
+            items.ValueKind != JsonValueKind.Array) return result;
+
+        foreach (JsonElement item in items.EnumerateArray())
+        {
+            string identity = string.Join("|", new[]
+            {
+                GetString(item, "window_hwnd"), GetString(item, "view"),
+                GetString(item, "path"), GetString(item, "automation_id"),
+                GetString(item, "control_type"), GetString(item, "name")
+            });
+            result.Add(identity);
+        }
+        return result;
+    }
+
+    private static string? GetString(JsonElement element, string property) =>
+        element.TryGetProperty(property, out JsonElement value) &&
+        value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static int? GetInt(JsonElement element, string property) =>
+        element.TryGetProperty(property, out JsonElement value) &&
+        value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number)
+            ? number : null;
+
+    private static bool IsTrue(JsonElement element, string property) =>
+        element.TryGetProperty(property, out JsonElement value) &&
+        value.ValueKind == JsonValueKind.True;
 
     private static int ReadLimit(string[] args, string name, int fallback)
     {
