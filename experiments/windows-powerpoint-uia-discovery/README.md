@@ -1,6 +1,6 @@
 # Windows PowerPoint UI Automation discovery experiment
 
-**Status:** the initial passive UIA discovery runner has been executed on the project owner's Windows environment. This revision adds read-only selection-state queries; the revised runner still requires a Windows build and execution.
+**Status:** the passive UIA discovery runner, including read-only selection-state queries and selection summaries/comparisons, has been built and executed on the project owner's Windows environment. The observations and limitations from the manual selection tests are recorded below.
 
 This is a separate, passive experiment for P5 of the approved PowerPoint observation design. It complements the COM inspector without sharing or merging their observations.
 
@@ -72,11 +72,11 @@ The full report keeps each view independent and records property-level and trave
 - The three trees are separate observations; this experiment does not merge them or use COM to fill UIA gaps.
 - Window discovery is limited to top-level windows owned by processes named `POWERPNT`; it does not enumerate every desktop window.
 - Tree limits may truncate a view. Inspect the report's `truncated` and `traversal_errors` fields.
-- Selection state and keyboard focus are recorded as separate UIA observations. Their reliability and coverage must be validated against controlled manual changes; no COM/UIA object correlation is claimed.
+- Selection state and keyboard focus are recorded as separate UIA observations. Their coverage is limited to the tested application states; the findings below document the observed behavior. No direct COM/UIA object correlation is claimed.
 
-## Next step
+## Validation performed
 
-Run the experiment while the test presentation is open in PowerPoint. For controlled selection tests, run once with no object selected and again after selecting the target object. Review the second run's `selection-summary.json` and `selection-comparison.json`; retain `inspection.json` as the complete evidence record. The runner may query selection state through read-only UIA properties and `GetSelection()`. Do not invoke state-changing patterns during this observation pass.
+The revised runner was executed repeatedly against the test presentation. The recorded runs include manual selection changes involving a chart and a picture, and inspection of the slide-4 editing area. The complete `inspection.json` files and the derived summaries were reviewed. The findings and their interpretation are documented below. The experiment remains passive: no state-changing UIA patterns were invoked.
 
 ## Observed selection and accessibility findings
 
