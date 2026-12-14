@@ -241,7 +241,19 @@ internal static class Program
             ["bounding_rectangle"] = Read(() =>
             {
                 var r = element.Current.BoundingRectangle;
-                return new { x = r.X, y = r.Y, width = r.Width, height = r.Height };
+                bool isFinite = double.IsFinite(r.X) &&
+                    double.IsFinite(r.Y) &&
+                    double.IsFinite(r.Width) &&
+                    double.IsFinite(r.Height);
+
+                return new
+                {
+                    x = FiniteOrNull(r.X),
+                    y = FiniteOrNull(r.Y),
+                    width = FiniteOrNull(r.Width),
+                    height = FiniteOrNull(r.Height),
+                    is_finite = isFinite
+                };
             }),
             ["is_enabled"] = Read(() => element.Current.IsEnabled),
             ["is_offscreen"] = Read(() => element.Current.IsOffscreen),
@@ -261,6 +273,9 @@ internal static class Program
 
         return properties;
     }
+
+    private static double? FiniteOrNull(double value) =>
+        double.IsFinite(value) ? value : null;
 
     private static object? Read<T>(Func<T> read)
     {
