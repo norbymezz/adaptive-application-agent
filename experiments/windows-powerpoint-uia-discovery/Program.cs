@@ -219,19 +219,38 @@ internal static class Program
         JsonElement element, Dictionary<string, object?> identity,
         List<Dictionary<string, object?>> errors)
     {
-        foreach (JsonProperty property in element.EnumerateObject())
+        ScanErrors(element, "", identity, errors);
+    }
+
+    private static void ScanErrors(
+        JsonElement value, string propertyPath,
+        Dictionary<string, object?> identity,
+        List<Dictionary<string, object?>> errors)
+    {
+        if (value.ValueKind == JsonValueKind.Object)
         {
-            if (property.Value.ValueKind == JsonValueKind.Object &&
-                property.Value.TryGetProperty("unavailable", out JsonElement unavailable) &&
+            if (value.TryGetProperty("unavailable", out JsonElement unavailable) &&
                 unavailable.ValueKind == JsonValueKind.True)
             {
                 var entry = new Dictionary<string, object?>(identity)
                 {
-                    ["property"] = property.Name,
-                    ["error"] = GetString(property.Value, "error")
+                    ["property"] = propertyPath,
+                    ["error"] = GetString(value, "error")
                 };
                 errors.Add(entry);
+                return;
             }
+
+            foreach (JsonProperty property in value.EnumerateObject())
+                ScanErrors(property.Value,
+                    string.IsNullOrEmpty(propertyPath) ? property.Name : $"{propertyPath}.{property.Name}",
+                    identity, errors);
+        }
+        else if (value.ValueKind == JsonValueKind.Array)
+        {
+            int index = 0;
+            foreach (JsonElement item in value.EnumerateArray())
+                ScanErrors(item, $"{propertyPath}[{index++}]", identity, errors);
         }
     }
 
