@@ -135,7 +135,7 @@ internal static class Program
                     if (!view.Value.TryGetProperty("nodes", out JsonElement nodes)) continue;
                     int index = 0;
                     foreach (JsonElement node in nodes.EnumerateArray())
-                        CollectSelection(node, hwnd, title, view.Name, index++.ToString(),
+                        CollectSelection(node, hwnd, title, view.Name, (index++).ToString(),
                             selected, containers, focused, errors);
                 }
             }
