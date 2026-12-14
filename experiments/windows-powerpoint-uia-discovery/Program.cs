@@ -271,8 +271,58 @@ internal static class Program
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .ToArray());
 
+        properties["selection_item_state"] = ReadSelectionItemState(element);
+        properties["selection_container_state"] = ReadSelectionContainerState(element);
+
         return properties;
     }
+
+    private static object ReadSelectionItemState(AutomationElement element)
+    {
+        if (!element.TryGetCurrentPattern(
+                SelectionItemPattern.Pattern, out object patternObject))
+            return new { supported = false };
+
+        var pattern = (SelectionItemPattern)patternObject;
+        return new
+        {
+            supported = true,
+            is_selected = Read(() => pattern.Current.IsSelected),
+            selection_container = Read(() =>
+                pattern.Current.SelectionContainer is AutomationElement container
+                    ? DescribeElement(container)
+                    : null)
+        };
+    }
+
+    private static object ReadSelectionContainerState(AutomationElement element)
+    {
+        if (!element.TryGetCurrentPattern(
+                SelectionPattern.Pattern, out object patternObject))
+            return new { supported = false };
+
+        var pattern = (SelectionPattern)patternObject;
+        return new
+        {
+            supported = true,
+            can_select_multiple = Read(() => pattern.Current.CanSelectMultiple),
+            is_selection_required = Read(() => pattern.Current.IsSelectionRequired),
+            selected_items = Read(() => pattern.Current.GetSelection()
+                .Select(DescribeElement)
+                .ToArray())
+        };
+    }
+
+    private static object DescribeElement(AutomationElement element) => new
+    {
+        name = Read(() => element.Current.Name),
+        automation_id = Read(() => element.Current.AutomationId),
+        control_type = Read(() => element.Current.ControlType.ProgrammaticName),
+        class_name = Read(() => element.Current.ClassName),
+        process_id = Read(() => element.Current.ProcessId),
+        native_window_handle = Read(() =>
+            $"0x{element.Current.NativeWindowHandle:X}")
+    };
 
     private static double? FiniteOrNull(double value) =>
         double.IsFinite(value) ? value : null;
