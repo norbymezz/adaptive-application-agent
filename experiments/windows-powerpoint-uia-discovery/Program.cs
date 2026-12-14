@@ -74,7 +74,7 @@ internal static class Program
         Console.WriteLine($"Estado: {report["status"]}");
         Console.WriteLine($"Ventanas encontradas: {report.GetValueOrDefault("window_count") ?? 0}");
         Console.WriteLine($"Informe: {jsonPath}");
-        Console.WriteLine("No se invocaron patrones UIA ni se modificó el foco o la selección.");
+        Console.WriteLine("No se ejecutaron patrones UIA que modifiquen el estado ni se envió entrada.");
         return Equals(report["status"], "inspection_failed") ? 1 : 0;
     }
 
@@ -271,8 +271,8 @@ internal static class Program
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .ToArray());
 
-        properties["selection_item_state"] = ReadSelectionItemState(element);
-        properties["selection_container_state"] = ReadSelectionContainerState(element);
+        properties["selection_item_state"] = Read(() => ReadSelectionItemState(element));
+        properties["selection_container_state"] = Read(() => ReadSelectionContainerState(element));
 
         return properties;
     }
